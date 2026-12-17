@@ -73,7 +73,7 @@ function doPost(e) {
     const TINDAKAN_TULIS = ["signup", "createWeek", "saveGroup", "updateGroup", "deleteGroup",
       "resetUserPassword", "changePassword", "deleteUser", "reorderWeeks", "renameWeek",
       "deleteWeek", "deleteFile", "rateStar", "saveReflection", "setLicense",
-      "updatePDF", "saveStickyNote", "clearStickyNote"];
+      "updatePDF", "saveStickyNote", "clearStickyNote", "setMyAiUrl"];
     const jalankan = function() {
 
     if (action === "login") result = verifyUserLogin(data.email || data.ic, data.password);
@@ -117,6 +117,8 @@ function doPost(e) {
     else if (action === "setLicense") result = backendSetLicense(data);
     else if (action === "saveStickyNote") result = backendSaveStickyNote(data);
     else if (action === "clearStickyNote") result = backendClearStickyNote(data);
+    else if (action === "getMyAiUrl") result = backendGetMyAiUrl(data);
+    else if (action === "setMyAiUrl") result = backendSetMyAiUrl(data);
     else result = { status: "error", message: "Action tidak dikenali: " + action };
     return result;
     };
@@ -322,6 +324,37 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
 
 const KEPALA_RATINGS = ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating",
   "Comment", "AIRating", "Reflection", "EditedBy", "EditedAt", "StickyNote", "StickyBy", "StickyAt"];
+// Link penjana AI sendiri setiap pengguna (kolum G tab user: AiUrl).
+// Kosong = guna link default admin dalam index.html baris ke-6.
+function barisPenggunaEmel_(email) {
+  const sheet = getSheetSafe(SHEET_NAME_USER, ["Timestamp", "Nama", "Email", "Password", "Role", "Group", "AiUrl"]);
+  if (sheet.getLastColumn() < 7) sheet.getRange(1, 7).setValue("AiUrl");
+  const raw = sheet.getDataRange().getValues();
+  const emel = String(email || "").toLowerCase().trim();
+  for (let i = 1; i < raw.length; i++) {
+    if (String(raw[i][2]).toLowerCase().trim() === emel) return { sheet: sheet, row: i + 1, aiUrl: String(raw[i][6] || "") };
+  }
+  return { sheet: sheet, row: -1, aiUrl: "" };
+}
+function backendGetMyAiUrl(data) {
+  try {
+    const b = barisPenggunaEmel_(data.email);
+    return { status: "success", aiUrl: b.aiUrl || "" };
+  } catch (e) { return { status: "error", message: e.toString() }; }
+}
+function backendSetMyAiUrl(data) {
+  try {
+    const url = String(data.aiUrl || "").trim();
+    if (url && !/^https:\/\/[^\s]+\.[^\s]+/.test(url))
+      return { status: "error", message: "Link tidak sah. Mesti bermula https:// dan lengkap." };
+    const b = barisPenggunaEmel_(data.email);
+    if (b.row === -1) return { status: "error", message: "Akaun emel tidak jumpa. Daftar akaun dahulu." };
+    b.sheet.getRange(b.row, 7).setValue(url);
+    return { status: "success", aiUrl: url,
+      message: url ? "Link penjana AI anda dikunci pada akaun." : "Link sendiri dipadam. Kembali kepada link default admin." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
+}
+
 function getRatingsMap(rawSediaAda) {
   const data = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 15);
   let map = {};

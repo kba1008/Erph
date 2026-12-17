@@ -3,7 +3,7 @@
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
         API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
-        GEMINI_RPH_URL: "https://share.gemini.google/FmRfbLFZEAYZ"
+        GEMINI_RPH_URL: "https://share.gemini.google/r4ydslVkJJjV"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1369,6 +1369,15 @@
                 <button onclick="bukaGeminiRPH()" class="w-full mt-4 bg-white text-purple-800 py-3.5 rounded-2xl font-black shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-2">
                     <span class="material-icons">open_in_new</span> BUKA PENJANA RPH AI
                 </button>
+                <div id="statusLinkAI" class="mt-3 text-[11px] font-bold rounded-xl px-3 py-2" style="background:rgba(255,255,255,.16);color:#EDE9FE">Link semasa: Default Admin (Gemini)</div>
+                <div class="flex gap-2 mt-2">
+                    <button onclick="tetapkanLinkAISendiri()" class="flex-1 py-2.5 rounded-xl font-black text-xs text-white flex items-center justify-center gap-1" style="background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55)">
+                        <span class="material-icons" style="font-size:16px">lock</span> LETAK &amp; KUNCI LINK SAYA
+                    </button>
+                    <button id="btnPadamLinkAI" onclick="padamLinkAISendiri()" class="hidden py-2.5 px-4 rounded-xl font-black text-xs text-white flex items-center justify-center gap-1" style="background:rgba(220,38,38,.85);border:1.5px solid rgba(255,255,255,.55)">
+                        <span class="material-icons" style="font-size:16px">delete</span> PADAM LINK
+                    </button>
+                </div>
                 <p class="text-[11px] font-semibold mt-3" style="color:#DDD6FE">Langkah: 1) Buka Gemini &amp; log masuk akaun Google. 2) Jana RPH ikut subjek/tahun/tajuk. 3) Muat turun/simpan sebagai PDF. 4) Pilih minggu, muat naik fail dan tekan HANTAR FAIL.</p>
             </div>
 
@@ -2314,6 +2323,7 @@
         }
 
         function selectGroup(gName, gRole) {
+            setTimeout(muatLinkAISendiri, 300);
             user.activeGroup = gName;
             user.activeRole = gRole;
             user.activeView = gRole === "ADMIN_KUMPULAN" ? 'admin' : 'guru';
@@ -2335,8 +2345,81 @@
             }
         }
 
+        let linkAISendiri = '';
+        function paparStatusLinkAI() {
+            const el = document.getElementById('statusLinkAI');
+            const btnPadam = document.getElementById('btnPadamLinkAI');
+            if (!el) return;
+            if (linkAISendiri) {
+                el.innerHTML = '🔒 Link semasa: <b>Link Sendiri Terkunci</b> — ' +
+                    linkAISendiri.replace(/</g, '&lt;');
+                if (btnPadam) btnPadam.classList.remove('hidden');
+            } else {
+                el.innerHTML = 'Link semasa: <b>Default Admin (Gemini)</b>';
+                if (btnPadam) btnPadam.classList.add('hidden');
+            }
+        }
+        async function muatLinkAISendiri() {
+            linkAISendiri = '';
+            try {
+                const simpanan = localStorage.getItem('erph_link_ai_' + (user.email || ''));
+                if (simpanan) linkAISendiri = simpanan;
+            } catch (e) {}
+            paparStatusLinkAI();
+            if (!user.email) return;
+            const res = await runAPI('getMyAiUrl', { email: user.email });
+            if (res && res.status === 'success') {
+                linkAISendiri = res.aiUrl || '';
+                try {
+                    if (linkAISendiri) localStorage.setItem('erph_link_ai_' + user.email, linkAISendiri);
+                    else localStorage.removeItem('erph_link_ai_' + user.email);
+                } catch (e) {}
+                paparStatusLinkAI();
+            }
+        }
+        async function tetapkanLinkAISendiri() {
+            const { value: url } = await Swal.fire({
+                title: '🔒 Link Penjana AI Saya',
+                html: '<div style="text-align:left;font-size:13px;color:#475569">Tampal URL penjana AI anda sendiri. Link ini dikunci pada akaun anda dan digunakan setiap kali anda tekan BUKA PENJANA RPH AI. Padam link ini untuk kembali kepada link default admin.</div>',
+                input: 'url', inputValue: linkAISendiri || '',
+                inputPlaceholder: 'https://...',
+                showCancelButton: true, confirmButtonText: 'KUNCI LINK INI', cancelButtonText: 'BATAL',
+                confirmButtonColor: '#6D28D9',
+                inputValidator: v => {
+                    if (!v || !v.trim()) return 'Tampal link dahulu';
+                    if (!/^https:\/\/[^\s]+\.[^\s]+/.test(v.trim())) return 'Link mesti bermula https:// dan lengkap';
+                    return undefined;
+                }
+            });
+            if (!url) return;
+            const bersih = url.trim();
+            const res = await runAPI('setMyAiUrl', { email: user.email, aiUrl: bersih });
+            if (res && res.status === 'success') {
+                linkAISendiri = bersih;
+                try { localStorage.setItem('erph_link_ai_' + user.email, bersih); } catch (e) {}
+                paparStatusLinkAI();
+                Swal.fire('Link Dikunci 🔒', 'Penjana AI anda sendiri akan dibuka selepas ini.', 'success');
+            } else Swal.fire('Ralat', res ? res.message : 'Gagal simpan link', 'error');
+        }
+        async function padamLinkAISendiri() {
+            const sah = await Swal.fire({
+                title: 'Padam link sendiri?',
+                text: 'App akan kembali menggunakan link Gemini default admin.',
+                icon: 'warning', showCancelButton: true,
+                confirmButtonText: 'YA, PADAM', cancelButtonText: 'BATAL',
+                confirmButtonColor: '#DC2626'
+            });
+            if (!sah.isConfirmed) return;
+            const res = await runAPI('setMyAiUrl', { email: user.email, aiUrl: '' });
+            if (res && res.status === 'success') {
+                linkAISendiri = '';
+                try { localStorage.removeItem('erph_link_ai_' + user.email); } catch (e) {}
+                paparStatusLinkAI();
+                Swal.fire('Siap', 'Link sendiri dipadam. Kembali kepada link default admin (Gemini).', 'success');
+            } else Swal.fire('Ralat', res ? res.message : 'Gagal padam link', 'error');
+        }
         function bukaGeminiRPH() {
-            const url = (typeof CONFIG !== 'undefined' && CONFIG.GEMINI_RPH_URL) || '';
+            const url = linkAISendiri || ((typeof CONFIG !== 'undefined' && CONFIG.GEMINI_RPH_URL) || '');
             if (!url) return Swal.fire('Info', 'Link Gemini belum ditetapkan pada baris ke-6 index.html.', 'warning');
             window.open(url, '_blank', 'noopener');
         }
@@ -3240,6 +3323,7 @@
                 
                 document.getElementById('welcomeGuru').innerText = user.name;
                 document.getElementById('guruGroup').innerText = user.activeGroup;
+                muatLinkAISendiri();
                 doAction('getWeeksGuru');
             } else {
                 user.activeView = 'admin';
