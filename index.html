@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbym-HO7OQd_cBMCjHGZnG0gxphbm4p1_BBJJb7rNanxfIBxtpUntdHv2N52iktfpPq5ug/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -253,11 +253,42 @@
             #masterPanel.active-tab{grid-template-columns:repeat(3,1fr)}
             #masterPanel.active-tab>div:nth-of-type(5){grid-column:1/-1}
             #masterPanel.active-tab>div:nth-of-type(5) .space-y-4{
-                display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:end}
+                display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
             #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>*{margin-top:0!important}
             #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>.flex{grid-column:1/-1}
         }
 
+        /* borang kumpulan simetri: tagging penuh, Nama/Admin sama lebar,
+           Ahli penuh, butang penuh — tiada ruang kosong */
+        .borang-kumpulan{display:grid;grid-template-columns:1fr;gap:16px}
+        .borang-kumpulan>*{margin-top:0!important;min-width:0}
+        .borang-kumpulan label{display:block;margin:0 0 6px 2px}
+        .borang-kumpulan>div>input[type="text"]{width:100%;height:56px;margin-top:0!important}
+        #mGMembers{width:100%;height:112px;margin-top:0!important;resize:vertical}
+        .pemilih-emel,.medan-penuh,.baris-butang-kumpulan{grid-column:1/-1}
+        .baris-pemilih{display:grid;grid-template-columns:1fr;gap:10px}
+        .baris-pemilih>div{min-width:0}
+        .pemilih-emel select,.pemilih-emel input[type="text"]{height:56px}
+        .baris-tag{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .baris-tag button{width:100%;height:100%}
+        @media(max-width:640px){.baris-tag button{font-size:13px;letter-spacing:.02em;padding:10px 6px}}
+        .baris-butang-kumpulan{display:grid;grid-template-columns:1fr auto;gap:10px;padding-top:2px}
+        .baris-butang-kumpulan button{min-height:56px}
+        @media(min-width:900px){
+            .borang-kumpulan{grid-template-columns:1fr 1fr}
+            .baris-pemilih{grid-template-columns:2fr 1fr}
+        }
+        .pemilih-emel{grid-column:1/-1;background:linear-gradient(180deg,#F5FAFF,#EAF3FF);
+            border:1.5px solid var(--garis2);border-radius:18px;padding:16px;
+            box-shadow:0 10px 22px -16px rgba(11,31,74,.45)}
+        .pemilih-emel select,.pemilih-emel input[type="text"]{width:100%;padding:13px 14px;border-radius:13px}
+        .btn-tag-admin,.btn-tag-ahli{color:#fff!important;border-radius:12px!important;font-weight:800;
+            letter-spacing:.05em;min-height:48px;padding:0 18px;flex:1 1 160px}
+        .btn-tag-admin{background:linear-gradient(120deg,#7C2D12,#C2410C 58%,#EA580C)!important;
+            box-shadow:0 5px 0 rgba(124,45,18,.30),0 14px 24px -12px rgba(234,88,12,.60)!important}
+        .btn-tag-ahli{background:linear-gradient(120deg,var(--biru-tua),var(--biru) 58%,#0E7FB8)!important;
+            box-shadow:0 5px 0 rgba(11,31,74,.30),0 14px 24px -12px rgba(21,94,239,.65)!important}
+        #mGStatusEmel{font-weight:700;line-height:1.6}
         .btn-simpan-lesen{background:linear-gradient(120deg,var(--biru-tua),var(--biru) 58%,#0E7FB8)!important;
             color:#fff!important;border-radius:12px!important;font-weight:800;letter-spacing:.06em;min-height:48px;
             padding:0 20px;box-shadow:0 5px 0 rgba(11,31,74,.30),0 14px 24px -12px rgba(21,94,239,.65)!important}
@@ -536,9 +567,29 @@
 
             <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-inner">
                 <h3 id="masterFormTitle" class="text-sm font-bold text-green-400 mb-4 flex items-center uppercase tracking-wide"><span class="material-icons text-sm mr-1">add_circle</span> Daftar Kumpulan Baharu</h3>
-                <div class="space-y-4 text-black">
+                <div class="space-y-4 text-black borang-kumpulan">
                     <input type="hidden" id="mGMode" value="new">
                     
+                    <div class="pemilih-emel">
+                        <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Pilih Emel Berdaftar Untuk Tagging</label>
+                        <div class="baris-pemilih mt-2">
+                            <div>
+                                <select id="mGPilihEmel" onchange="paparStatusEmelPilihan()">
+                                    <option value="">— Memuatkan senarai emel berdaftar… —</option>
+                                </select>
+                            </div>
+                            <div>
+                                <input type="text" id="mGCariEmel" placeholder="Cari nama / emel / kumpulan" oninput="binaDropdownEmel()">
+                            </div>
+                        </div>
+                        <p id="mGStatusEmel" class="text-xs mt-3">Pilih satu emel untuk lihat status taggingnya.</p>
+                        <div class="baris-tag mt-3">
+                            <button type="button" onclick="tambahEmelPilihan('admin')" class="btn-tag-admin">+ JADI ADMIN</button>
+                            <button type="button" onclick="tambahEmelPilihan('ahli')" class="btn-tag-ahli">+ JADI AHLI (GURU)</button>
+                        </div>
+                        <p id="mGRingkasanEmel" class="text-[11px] text-gray-500 font-semibold mt-2"></p>
+                    </div>
+
                     <div>
                         <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Nama Kumpulan (Unik)</label>
                         <input type="text" id="mGName" placeholder="Contoh: PENTADBIR" class="w-full p-4 rounded-xl mt-1 bg-slate-100 focus:bg-white transition-all font-bold">
@@ -549,7 +600,7 @@
                         <input type="text" id="mGAdmin" placeholder="emel admin, pisahkan dengan koma jika lebih seorang" oninput="semakSenaraiEmel()" class="w-full p-4 rounded-xl mt-1 bg-slate-100 focus:bg-white transition-all font-bold">
                     </div>
                     
-                    <div>
+                    <div class="medan-penuh">
                         <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Senarai Emel Ahli (Guru)</label>
                         <textarea id="mGMembers" placeholder="emel guru, pisahkan dengan koma" oninput="semakSenaraiEmel()" class="w-full p-4 rounded-xl h-24 mt-1 bg-slate-100 focus:bg-white transition-all leading-relaxed font-mono text-xs"></textarea>
                         <div id="mGAmaranEmel" class="hidden mt-2 p-3 rounded-xl border border-red-200 bg-red-50 text-left">
@@ -559,7 +610,7 @@
                         <p class="text-[11px] text-gray-500 font-semibold mt-2">Emel sah sahaja. No. IC tidak lagi diterima kerana guru log masuk dengan akaun Google.</p>
                     </div>
 
-                    <div class="flex space-x-2 pt-2">
+                    <div class="baris-butang-kumpulan">
                         <button id="btnSaveGroup" onclick="submitMasterGroup()" class="flex-1 bg-red-600 text-white py-4 rounded-xl font-black shadow-lg hover:bg-red-500 transition-colors">DAFTAR KUMPULAN</button>
                         <button id="btnCancelEdit" onclick="resetMasterForm()" class="hidden bg-slate-500 text-white px-6 py-4 rounded-xl font-bold shadow-lg hover:bg-slate-400 transition-colors">BATAL</button>
                     </div>
@@ -1543,6 +1594,8 @@
             const res = await runAPI('getAllGroups', {});
 
             if (!res || res.status === "error") return cont.innerHTML = `<p class='text-xs text-red-500'>Ralat muat turun data.</p>`;
+            window.masterGroupsCache = res.data || [];
+            binaDropdownEmel();
             if (res.data.length === 0) return cont.innerHTML = `<p class='text-xs text-gray-500 italic'>Sistem kosong. Sila daftar sekolah pertama.</p>`;
 
             cont.innerHTML = "";
@@ -1567,6 +1620,8 @@
             const cont = document.getElementById('masterUserList');
             const res = await runAPI('getAllUsers', {});
             if(res && res.status === 'success') {
+                window.masterUsersCache = res.data || [];
+                binaDropdownEmel();
                 cont.innerHTML = "";
                 res.data.forEach(u => {
                     let gColor = u.group === 'PENDING' ? 'text-red-400' : 'text-green-400';
@@ -1637,6 +1692,7 @@
             document.getElementById('btnCancelEdit').classList.remove('hidden');
 
             semakSenaraiEmel();
+            paparStatusEmelPilihan();
             document.getElementById('mGAdmin').focus();
             window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
         }
@@ -1679,6 +1735,106 @@
             Swal.fire("Dibersihkan", sebelum + " entri bukan emel telah dibuang. Semak senarai, kemudian tekan SIMPAN PERUBAHAN.", "success");
         }
 
+
+        // --- DROPDOWN EMEL BERDAFTAR + STATUS TAGGING ---
+        window.masterUsersCache = window.masterUsersCache || [];
+        window.masterGroupsCache = window.masterGroupsCache || [];
+
+        function statusTagEmel(email) {
+            const e = String(email || '').trim().toLowerCase();
+            const tag = [];
+            (window.masterGroupsCache || []).forEach(g => {
+                if (pecahSenaraiEmel(g.adminEmail).sah.includes(e)) tag.push('Admin: ' + g.groupName);
+                if (pecahSenaraiEmel(g.members).sah.includes(e)) tag.push('Ahli: ' + g.groupName);
+            });
+            return tag;
+        }
+
+        function binaDropdownEmel() {
+            const sel = document.getElementById('mGPilihEmel');
+            if (!sel) return;
+            const pilihanSemasa = sel.value;
+            const cari = (document.getElementById('mGCariEmel') || {}).value || '';
+            const kata = cari.trim().toLowerCase();
+
+            const semua = (window.masterUsersCache || [])
+                .map(u => ({ name: String(u.name || '').trim(), email: String(u.email || u.ic || '').trim().toLowerCase() }))
+                .filter(u => emelSah(u.email));
+            const bukanEmel = (window.masterUsersCache || []).length - semua.length;
+            const unik = [];
+            const nampak = {};
+            semua.forEach(u => { if (!nampak[u.email]) { nampak[u.email] = 1; unik.push(u); } });
+            unik.forEach(u => { u.tag = statusTagEmel(u.email); });
+            const belumTag = unik.filter(u => u.tag.length === 0).length;
+
+            const senarai = unik
+                .filter(u => !kata || (u.name + ' ' + u.email + ' ' + u.tag.join(' ')).toLowerCase().includes(kata))
+                .sort((a, b) => (a.tag.length - b.tag.length) || a.name.localeCompare(b.name));
+
+            sel.innerHTML = '';
+            const kosong = document.createElement('option');
+            kosong.value = '';
+            kosong.textContent = senarai.length
+                ? '— Pilih emel berdaftar (' + senarai.length + ') —'
+                : '— Tiada emel berdaftar sepadan —';
+            sel.appendChild(kosong);
+            senarai.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.email;
+                opt.textContent = (u.name || u.email) + ' — ' + u.email
+                    + (u.tag.length ? '  [' + u.tag.join(' • ') + ']' : '  [BELUM DITAG]');
+                sel.appendChild(opt);
+            });
+            if (pilihanSemasa && senarai.some(u => u.email === pilihanSemasa)) sel.value = pilihanSemasa;
+
+            const ringkasan = document.getElementById('mGRingkasanEmel');
+            if (ringkasan) {
+                ringkasan.innerText = unik.length + ' emel berdaftar • ' + belumTag + ' belum ditag'
+                    + (bukanEmel > 0 ? ' • ' + bukanEmel + ' rekod lama bukan emel tidak dipaparkan' : '')
+                    + '. Emel belum ditag disenaraikan dahulu.';
+            }
+            paparStatusEmelPilihan();
+        }
+
+        function paparStatusEmelPilihan() {
+            const sel = document.getElementById('mGPilihEmel');
+            const el = document.getElementById('mGStatusEmel');
+            if (!sel || !el) return;
+            const email = sel.value;
+            if (!email) { el.innerText = 'Pilih satu emel untuk lihat status taggingnya.'; return; }
+            const pengguna = (window.masterUsersCache || []).find(u =>
+                String(u.email || u.ic || '').trim().toLowerCase() === email);
+            const tag = statusTagEmel(email);
+            const dalamAdmin = pecahSenaraiEmel((document.getElementById('mGAdmin') || {}).value).sah.includes(email);
+            const dalamAhli = pecahSenaraiEmel((document.getElementById('mGMembers') || {}).value).sah.includes(email);
+            let teks = (pengguna && pengguna.name ? pengguna.name + ' — ' : '') + email + ': '
+                + (tag.length ? 'sudah ditag sebagai ' + tag.join(', ') + '.' : 'BELUM DITAG dalam mana-mana kumpulan.');
+            if (dalamAdmin || dalamAhli) {
+                teks += ' Dalam borang ini sekarang: '
+                    + [dalamAdmin ? 'Admin' : '', dalamAhli ? 'Ahli' : ''].filter(Boolean).join(' + ')
+                    + ' (belum disimpan).';
+            }
+            el.innerText = teks;
+        }
+
+        function tambahEmelPilihan(peranan) {
+            const sel = document.getElementById('mGPilihEmel');
+            const email = sel ? sel.value : '';
+            if (!email) return Swal.fire("Pilih Emel", "Sila pilih emel berdaftar dalam dropdown dahulu.", "warning");
+            const medan = document.getElementById(peranan === 'admin' ? 'mGAdmin' : 'mGMembers');
+            const senarai = pecahSenaraiEmel(medan.value);
+            if (senarai.sah.includes(email)) {
+                return Swal.fire("Sudah Ada", email + " sudah ada dalam senarai "
+                    + (peranan === 'admin' ? 'Emel Admin' : 'Emel Ahli') + " borang ini.", "info");
+            }
+            senarai.sah.push(email);
+            medan.value = senarai.sah.concat(senarai.tidakSah).join(', ');
+            semakSenaraiEmel();
+            paparStatusEmelPilihan();
+            const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2200 });
+            Toast.fire({ icon: 'success', title: email + (peranan === 'admin' ? ' ditambah sebagai Admin' : ' ditambah sebagai Ahli') });
+        }
+
         function resetMasterForm() {
             document.getElementById('mGMode').value = "new";
             document.getElementById('mGName').value = "";
@@ -1690,6 +1846,7 @@
             document.getElementById('masterFormTitle').innerHTML = `<span class="material-icons text-sm mr-1">add_circle</span> DAFTAR KUMPULAN BAHARU`;
             document.getElementById('masterFormTitle').className = "text-sm font-bold text-green-400 mb-4 flex items-center";
             semakSenaraiEmel();
+            paparStatusEmelPilihan();
             document.getElementById('btnSaveGroup').innerText = "DAFTAR KUMPULAN";
             document.getElementById('btnSaveGroup').className = "flex-1 bg-red-600 text-white py-4 rounded-xl font-black shadow-lg hover:bg-red-500 transition-colors";
             document.getElementById('btnCancelEdit').classList.add('hidden');
