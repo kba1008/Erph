@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-    <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec"
+    <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec",
+        GEMINI_RPH_URL: "https://share.gemini.google/r4ydslVkJJjV"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1025,7 +1026,7 @@
         #overlayDashboard h2{color:#fff!important;text-transform:none!important;letter-spacing:.02em!important;font-size:22px!important}
 
         /* ===== SUPER EDITOR + FLIPBOOK ===== */
-        #superEditor{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;
+        #superEditor{position:fixed;inset:0;z-index:9600;display:none;flex-direction:column;
             background:radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.35),transparent 60%),
             radial-gradient(700px 420px at -5% 110%,rgba(245,158,11,.25),transparent 60%),
             linear-gradient(140deg,#050F22,#0A1E42 55%,#123B82);
@@ -1114,6 +1115,7 @@
         .kad-sticky .tajuk{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#92400E}
         .kad-sticky .isi{font-size:13px;font-weight:700;line-height:1.45;margin-top:4px;white-space:pre-wrap}
         .kad-sticky .kaki{font-size:10px;font-weight:900;color:#92400E;margin-top:8px;text-transform:uppercase;letter-spacing:.06em}
+        .swal2-container{z-index:10050!important}
         .se-thumb-bar{width:118px;flex:0 0 118px;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;
             background:rgba(5,15,34,.55);border-left:1px solid rgba(125,211,252,.25)}
         .se-thumb{cursor:pointer;border-radius:10px;overflow:hidden;border:2.5px solid rgba(191,219,254,.35);background:#fff;
@@ -1356,6 +1358,20 @@
             <input type="hidden" id="selectedWeek">
             <button onclick="uploadRPH()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-2xl font-black shadow-lg hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all">HANTAR FAIL</button>
 
+            <div class="mt-6 rounded-3xl p-5 text-white shadow-2xl" style="background:linear-gradient(130deg,#1E1B4B,#6D28D9 55%,#DB2777);border:1.5px solid rgba(255,255,255,.35)">
+                <div class="flex items-center gap-3">
+                    <span class="material-icons" style="font-size:34px;color:#FDE68A">auto_awesome</span>
+                    <div>
+                        <h3 class="font-black text-lg leading-tight">3. JANA RPH AI (GEMINI)</h3>
+                        <p class="text-xs font-semibold" style="color:#EDE9FE">Tiada RPH lagi? Jana RPH dengan AI Gemini, muat turun PDFnya, kemudian muat naik pada langkah 2 di atas.</p>
+                    </div>
+                </div>
+                <button onclick="bukaGeminiRPH()" class="w-full mt-4 bg-white text-purple-800 py-3.5 rounded-2xl font-black shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-2">
+                    <span class="material-icons">open_in_new</span> BUKA PENJANA RPH AI
+                </button>
+                <p class="text-[11px] font-semibold mt-3" style="color:#DDD6FE">Langkah: 1) Buka Gemini &amp; log masuk akaun Google. 2) Jana RPH ikut subjek/tahun/tajuk. 3) Muat turun/simpan sebagai PDF. 4) Pilih minggu, muat naik fail dan tekan HANTAR FAIL.</p>
+            </div>
+
             <div id="teacherFilesArea" class="mt-8 pt-6 border-t border-slate-200 hidden">
                 <div class="flex justify-between items-center mb-4">
                     <h3 class="text-sm font-bold text-slate-800 flex items-center uppercase tracking-wide"><span class="material-icons text-indigo-500 mr-1">history</span> Sejarah Hantaran:</h3>
@@ -1368,7 +1384,10 @@
         <div id="adminPanel" class="tab-content glass-panel p-6 rounded-3xl shadow-2xl mt-6">
             <div class="flex justify-between items-center mb-6 border-b pb-4">
                 <h2 id="adminGroupName" class="text-xl font-black text-slate-800 uppercase">Nama Sekolah</h2>
-                <button onclick="doAction('createWeek')" class="bg-indigo-600 text-white p-2 px-4 rounded-xl flex items-center shadow-lg hover:bg-indigo-500 font-bold text-xs"><span class="material-icons text-sm mr-1">add</span> Minggu</button>
+                <div class="flex gap-2">
+                    <button onclick="bukaGeminiRPH()" class="text-white p-2 px-4 rounded-xl flex items-center shadow-lg font-bold text-xs" style="background:linear-gradient(120deg,#6D28D9,#DB2777)"><span class="material-icons text-sm mr-1">auto_awesome</span> Jana RPH AI</button>
+                    <button onclick="doAction('createWeek')" class="bg-indigo-600 text-white p-2 px-4 rounded-xl flex items-center shadow-lg hover:bg-indigo-500 font-bold text-xs"><span class="material-icons text-sm mr-1">add</span> Minggu</button>
+                </div>
             </div>
             
             <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Senarai Folder</label>
@@ -2316,6 +2335,12 @@
             }
         }
 
+        function bukaGeminiRPH() {
+            const url = (typeof CONFIG !== 'undefined' && CONFIG.GEMINI_RPH_URL) || '';
+            if (!url) return Swal.fire('Info', 'Link Gemini belum ditetapkan pada baris ke-6 index.html.', 'warning');
+            window.open(url, '_blank', 'noopener');
+        }
+
         async function uploadRPH() {
             const wk = document.getElementById('selectedWeek').value;
             const fileInput = document.getElementById('fileInp');
@@ -3239,7 +3264,7 @@
         // ============================================================
         const SE = {
             fid: null, nama: '', mod: 'edit', muka: [], kini: 0, alat: 'pilih',
-            warna: '#DC2626', saiz: 4, fon: 20, tebal: true, bentuk: 'kotak', cop: '✓',
+            warna: '#12233F', saiz: 4, fon: 16, tebal: true, bentuk: 'kotak', cop: '✓',
             zum: 1, terpilih: null, undo: [], redo: [], melukis: null, seret: null,
             flipSibuk: false, kotor: false
         };
@@ -3354,7 +3379,6 @@
             const ed = document.getElementById('superEditor');
             ed.classList.add('buka');
             document.getElementById('seNama').innerText = SE.nama;
-            if (ed.requestFullscreen) { try { await ed.requestFullscreen(); } catch (e) {} }
             showLoading(true, 'MEMBUKA FAIL...');
             try {
                 let res;
@@ -3684,7 +3708,17 @@
                         const o = m.objek.find(x => x.id === el.dataset.id);
                         if (o) { o.teks = teks.innerText; SE.kotor = true; }
                     });
-                    teks.addEventListener('blur', () => { el.classList.remove('mengedit'); seUbah(); });
+                    teks.addEventListener('blur', () => {
+                        el.classList.remove('mengedit');
+                        const o = SE.muka[SE.kini].objek.find(x => x.id === el.dataset.id);
+                        if (o && (o.jenis === 'teks' || o.jenis === 'nota') &&
+                            (!o.teks.trim() || o.teks.trim() === 'Taip teks di sini' || o.teks.trim() === 'Nota...')) {
+                            SE.muka[SE.kini].objek = SE.muka[SE.kini].objek.filter(x => x.id !== o.id);
+                            if (SE.terpilih === o.id) SE.terpilih = null;
+                            seLukisObjek();
+                        }
+                        seUbah();
+                    });
                 }
             });
         }
@@ -4040,6 +4074,9 @@
         }
         async function seSimpan() {
             if (SE.fid === '__test__') { Swal.fire('Ujian', 'Mod ujian — tidak disimpan.', 'info'); return; }
+            const btnSimpan = document.querySelector('.se-btn.utama');
+            if (btnSimpan) { btnSimpan.disabled = true; btnSimpan.dataset.asal = btnSimpan.innerHTML;
+                btnSimpan.innerHTML = '<span class="material-icons" style="font-size:17px">hourglass_top</span> MENYIMPAN...'; }
             showLoading(true, 'MENYIMPAN FAIL...');
             try {
                 const bytes = await seBinaPDF();
@@ -4071,6 +4108,9 @@
             } catch (err) {
                 showLoading(false);
                 Swal.fire('Ralat Simpan', err.message, 'error');
+            } finally {
+                const b = document.querySelector('.se-btn.utama');
+                if (b) { b.disabled = false; if (b.dataset.asal) b.innerHTML = b.dataset.asal; }
             }
         }
         async function seMuatTurun() {
