@@ -215,12 +215,15 @@ function registerUserToDrive(data) {
 // Format nama folder minggu DIKUNCI: MINGGU 1 hingga MINGGU 44 sahaja
 // (MAKLUMAT UTAMA kekal dibenarkan sebagai folder khas sedia ada).
 function normalNamaMinggu_(nama) {
-  return String(nama || "").trim().replace(/\s+/g, " ").toUpperCase();
+  const n = String(nama || "").trim().replace(/\s+/g, " ").toUpperCase();
+  // Ketua hanya taip nombor sahaja: 10 -> MINGGU 10.
+  if (/^\d+$/.test(n)) return "MINGGU " + parseInt(n, 10);
+  return n;
 }
 function namaMingguSah_(nama) {
   return /^MINGGU (?:[1-9]|[1-3][0-9]|4[0-4])$/.test(nama) || nama === "MAKLUMAT UTAMA";
 }
-const MESEJ_FORMAT_MINGGU = "Nama folder tidak diterima. Format wajib: MINGGU 1 hingga MINGGU 44 (contoh: MINGGU 1, MINGGU 44).";
+const MESEJ_FORMAT_MINGGU = "Tidak diterima. Taip nombor minggu sahaja, 1 hingga 44 (contoh: 10 untuk folder MINGGU 10).";
 
 function backendCreateFolder(weekName, groupName) {
   weekName = normalNamaMinggu_(weekName);

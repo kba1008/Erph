@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbz_D733KU1uv3ZxQz6KRZ4RyrgmTeC8oi4_3GWf0w7CSPV3KXCxXzHsalQSJLCSkvhYdA/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -543,6 +543,487 @@
             *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
             html{scroll-behavior:auto}
         }
+
+        /* ============================================================
+           TEMA KORPORAT ANTARABANGSA — navy premium, flash & 3D
+           Lapisan akhir: menimpa gaya lama tanpa usik fungsi.
+           ============================================================ */
+        :root{
+            --navy:#081426; --navy2:#0C2145; --biru:#1D4ED8; --biru-tua:#0A1E42;
+            --cyan:#0EA5C6; --cyan-terang:#38BDF8; --emas:#B98A1C; --emas-terang:#D9B44A;
+            --teks:#12233F; --teks2:#4B5D78; --garis:#DCE6F2; --garis2:#C3D3E8;
+            --lembut:#EFF4FB;
+            --bayang-panel:0 1px 2px rgba(8,20,38,.05),0 12px 28px -12px rgba(8,20,38,.18),0 36px 64px -32px rgba(8,20,38,.35);
+            --bayang-butang:0 4px 0 rgba(8,20,38,.28),0 16px 28px -12px rgba(29,78,216,.55),inset 0 1px 0 rgba(255,255,255,.35);
+        }
+        body.tema-korporat{
+            font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+            color:var(--teks);letter-spacing:.002em;
+            background:
+                radial-gradient(1100px 520px at 85% -120px,rgba(56,189,248,.20),transparent 60%),
+                radial-gradient(900px 480px at -10% 12%,rgba(29,78,216,.14),transparent 58%),
+                radial-gradient(760px 420px at 55% 115%,rgba(217,180,74,.10),transparent 60%),
+                linear-gradient(180deg,#F4F8FD 0%,#EAF1F9 46%,#F7FAFD 100%);
+            background-attachment:fixed;
+        }
+        /* kilauan flash perlahan merentas latar */
+        body.tema-korporat::before{
+            content:"";position:fixed;inset:-40%;z-index:0;pointer-events:none;
+            background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%);
+            transform:translateX(-70%);animation:flashLatar 9s ease-in-out infinite;
+        }
+        @keyframes flashLatar{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}
+        body.tema-korporat>*{position:relative;z-index:1}
+        ::selection{background:#1D4ED8;color:#fff}
+        ::-webkit-scrollbar{width:10px;height:10px}
+        ::-webkit-scrollbar-track{background:#E7EEF7}
+        ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#0C2145,#1D4ED8);border-radius:99px;border:2px solid #E7EEF7}
+
+        /* ---------- bar atas: kaca navy gelap ---------- */
+        .glass-nav{
+            background:linear-gradient(100deg,#050F22,#0A1E42 55%,#0D2A5C)!important;
+            backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+            border-bottom:1px solid rgba(217,180,74,.45)!important;
+            box-shadow:0 18px 40px -18px rgba(8,20,38,.65)!important;
+        }
+        .glass-nav::after{
+            content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+            background:linear-gradient(90deg,transparent,#38BDF8 30%,#D9B44A 55%,transparent);
+            background-size:220% 100%;animation:garisFlash 5s linear infinite;
+        }
+        @keyframes garisFlash{from{background-position:180% 0}to{background-position:-60% 0}}
+        .jenama .nama{color:#fff!important;letter-spacing:.14em}
+        .jenama .sub{color:#9FC3F2!important;letter-spacing:.24em}
+        .logo-3d{
+            background:linear-gradient(145deg,#2563EB,#0A1E42 70%)!important;color:#fff!important;
+            border:1px solid rgba(255,255,255,.35);
+            box-shadow:0 6px 0 rgba(4,12,28,.55),0 16px 28px -10px rgba(37,99,235,.8),inset 0 1px 0 rgba(255,255,255,.55)!important;
+        }
+        .glass-nav button{border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(8px);
+            box-shadow:0 4px 0 rgba(4,12,28,.45),inset 0 1px 0 rgba(255,255,255,.35)!important}
+        #groupBtn{background:linear-gradient(120deg,#1D4ED8,#2563EB)!important}
+        #switchRoleBtn{background:linear-gradient(120deg,#0F766E,#14B8A6)!important}
+        #changePassBtn{background:linear-gradient(120deg,#B98A1C,#D9B44A)!important;color:#081426!important}
+        #logoutBtn{background:linear-gradient(120deg,#991B1B,#DC2626)!important;color:#fff!important}
+
+        /* ---------- hero: mesh navy + sapuan cahaya ---------- */
+        .hero{
+            position:relative;overflow:hidden;border-radius:28px!important;
+            background:
+                radial-gradient(720px 340px at 88% -20%,rgba(56,189,248,.38),transparent 60%),
+                radial-gradient(560px 300px at 8% 115%,rgba(217,180,74,.22),transparent 58%),
+                linear-gradient(118deg,#050F22 0%,#0A1E42 42%,#123B82 78%,#1D4ED8 115%)!important;
+            border:1px solid rgba(159,195,242,.35)!important;
+            box-shadow:0 2px 0 rgba(255,255,255,.25) inset,0 34px 70px -28px rgba(8,20,38,.75)!important;
+        }
+        .hero::before{
+            content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+            background:
+                linear-gradient(rgba(159,195,242,.13) 1px,transparent 1px),
+                linear-gradient(90deg,rgba(159,195,242,.13) 1px,transparent 1px);
+            background-size:44px 44px;
+            mask-image:radial-gradient(80% 90% at 70% 20%,#000 30%,transparent 78%);
+            -webkit-mask-image:radial-gradient(80% 90% at 70% 20%,#000 30%,transparent 78%);
+        }
+        .hero::after{
+            content:"";position:absolute;top:-30%;bottom:-30%;width:34%;left:-45%;pointer-events:none;
+            background:linear-gradient(105deg,transparent,rgba(255,255,255,.20) 48%,rgba(255,255,255,.04) 60%,transparent);
+            transform:skewX(-18deg);animation:flashHero 6.5s ease-in-out infinite;
+        }
+        @keyframes flashHero{0%,45%{left:-45%}80%,100%{left:125%}}
+        .hero h1{letter-spacing:-.015em;text-shadow:0 4px 26px rgba(0,0,0,.45)}
+        .hero h1 .emas{
+            background:linear-gradient(92deg,#F3D98B,#D9B44A 45%,#FFF3C4 70%,#B98A1C);
+            background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+            -webkit-text-fill-color:transparent;color:transparent;animation:emasFlash 4.5s linear infinite;
+        }
+        @keyframes emasFlash{from{background-position:180% 0}to{background-position:-60% 0}}
+        .hero p{color:#C9DBF5!important}
+        .hero .lencana{
+            background:rgba(255,255,255,.08)!important;border:1px solid rgba(217,180,74,.55)!important;
+            color:#F3D98B!important;letter-spacing:.22em;backdrop-filter:blur(8px);
+        }
+        .hero .cip{
+            background:rgba(255,255,255,.07)!important;border:1px solid rgba(159,195,242,.4)!important;
+            color:#EAF2FE!important;backdrop-filter:blur(10px);
+            box-shadow:0 8px 20px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3)!important;
+            transition:transform .2s ease,background .2s ease;
+        }
+        .hero .cip:hover{transform:translateY(-3px);background:rgba(255,255,255,.14)!important}
+
+        /* ---------- panel & kad kaca 3D ---------- */
+        .glass-panel,#masterPanel,#leaderboardAwam,#checklistAwam{
+            background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(248,251,255,.92))!important;
+            backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);
+            border:1px solid rgba(255,255,255,.9)!important;outline:1px solid var(--garis);
+            border-radius:26px!important;box-shadow:var(--bayang-panel)!important;
+        }
+        .card-week,#groupListContainer>div,#adminTeacherGrid>div,#teacherFileList>div,
+        #adminFilesContainer>div,#leaderboardList>div,.lb-baris,.ck-baris,.pilihan-emel-item{
+            background:linear-gradient(180deg,#FFFFFF,#F4F8FD)!important;
+            border:1px solid var(--garis)!important;border-radius:18px!important;
+            box-shadow:0 2px 0 rgba(8,20,38,.05),0 14px 28px -18px rgba(8,20,38,.35),inset 0 1px 0 #fff!important;
+            transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+        }
+        .card-week:hover,#groupListContainer>div:hover,#adminTeacherGrid>div:hover,
+        #teacherFileList>div:hover,#adminFilesContainer>div:hover,.lb-baris:hover{
+            transform:translateY(-4px);border-color:#9FC3F2!important;
+            box-shadow:0 4px 0 rgba(8,20,38,.06),0 26px 44px -20px rgba(10,30,66,.45),inset 0 1px 0 #fff!important;
+        }
+        .card-week.active,.card-week.aktif{border-color:#1D4ED8!important}
+
+        /* ---------- butang: gradien + kilauan flash semasa hover ---------- */
+        button{position:relative}
+        button[class*="bg-"],.btn-tag-admin,.btn-tag-ahli,.btn-simpan-lesen,#btnSaveGroup,
+        #btnDashboardUtama,.swal2-confirm{
+            overflow:hidden;isolation:isolate;
+        }
+        button[class*="bg-"]::after,.btn-tag-admin::after,.btn-tag-ahli::after,
+        .btn-simpan-lesen::after,#btnSaveGroup::after,#btnDashboardUtama::after{
+            content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;z-index:1;pointer-events:none;
+            background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);
+            transform:skewX(-20deg);transition:left .55s ease;
+        }
+        button[class*="bg-"]:hover::after,.btn-tag-admin:hover::after,.btn-tag-ahli:hover::after,
+        .btn-simpan-lesen:hover::after,#btnSaveGroup:hover::after,#btnDashboardUtama:hover::after{left:125%}
+        button[onclick="doAction('login')"],button[onclick="uploadRPH()"],button[onclick="doAction('signup')"],
+        button[onclick="doAction('createWeek')"],.btn-simpan-lesen{
+            background:linear-gradient(118deg,#0A1E42,#1D4ED8 62%,#2563EB)!important;
+            box-shadow:var(--bayang-butang)!important;letter-spacing:.1em;
+        }
+        #btnDashboardUtama{
+            background:linear-gradient(118deg,#050F22,#0A1E42 45%,#1D4ED8)!important;
+            border:1px solid rgba(217,180,74,.6)!important;
+            box-shadow:0 5px 0 rgba(4,12,28,.5),0 24px 42px -14px rgba(10,30,66,.8),inset 0 1px 0 rgba(255,255,255,.4)!important;
+        }
+
+        /* ---------- medan & fokus ---------- */
+        input,textarea,select{
+            background:linear-gradient(180deg,#FFFFFF,#F7FAFD)!important;
+            border:1.5px solid var(--garis2)!important;border-radius:14px!important;color:var(--teks)!important;
+            box-shadow:inset 0 2px 5px rgba(8,20,38,.05)!important;
+        }
+        input:focus,textarea:focus,select:focus{
+            border-color:#1D4ED8!important;outline:none!important;
+            box-shadow:0 0 0 4px rgba(29,78,216,.16),0 10px 24px -14px rgba(29,78,216,.55)!important;
+        }
+        label{color:#33475F!important;letter-spacing:.08em}
+
+        /* ---------- tajuk seksyen & jadual matrik ---------- */
+        .lb-kepala h2{letter-spacing:.01em}
+        .lb-kepala h2 .emas{
+            background:linear-gradient(92deg,#B98A1C,#D9B44A 55%,#8A6410);
+            -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+        }
+        .ck-matrik thead th{background:linear-gradient(180deg,#0C2145,#050F22)!important;letter-spacing:.1em}
+        .ck-matrik thead th.terkini{background:linear-gradient(180deg,#B98A1C,#8A6410)!important}
+        .ck-matrik thead .nama-guru{background:linear-gradient(180deg,#0C2145,#050F22)!important}
+        .ck-matrik-balut{border-radius:20px;box-shadow:0 18px 38px -22px rgba(8,20,38,.45)}
+        .podium-1{background:linear-gradient(180deg,#FFF8E1,#F7E7B4)!important;border-color:#D9B44A!important;
+            box-shadow:0 24px 44px -20px rgba(185,138,28,.65),inset 0 1px 0 #fff!important}
+
+        /* ---------- overlay, popup, loading ---------- */
+        #overlayDashboard{background:linear-gradient(180deg,rgba(234,242,251,.97),rgba(248,251,255,.98))!important;
+            backdrop-filter:blur(14px)}
+        .swal2-popup{border-radius:24px!important;border:1px solid var(--garis)!important;
+            box-shadow:0 40px 80px -30px rgba(8,20,38,.6)!important}
+        .swal2-confirm{background:linear-gradient(118deg,#0A1E42,#1D4ED8)!important;
+            box-shadow:0 4px 0 rgba(8,20,38,.3)!important}
+        #loading{background:radial-gradient(700px 400px at 50% 30%,rgba(56,189,248,.25),transparent 60%),
+            linear-gradient(160deg,#050F22,#0A1E42 60%,#123B82)!important}
+        #loading .animate-spin{border-color:rgba(159,195,242,.3)!important;border-top-color:#D9B44A!important}
+        .loading-overlay{background:rgba(5,15,34,.82)!important;backdrop-filter:blur(10px)}
+
+
+        .glass-nav{position:sticky;top:0;z-index:60;width:100%}
+        .glass-panel::before,#masterPanel::before{
+            background:linear-gradient(90deg,transparent,#0A1E42 18%,#1D4ED8 48%,#D9B44A 82%,transparent)!important;
+            height:3px!important}
+        #leaderboardAwam::before,#checklistAwam::before{
+            background:linear-gradient(90deg,transparent,#0A1E42 18%,#1D4ED8 48%,#D9B44A 82%,transparent)!important}
+        @media(prefers-reduced-motion:reduce){
+            body.tema-korporat::before,.hero::after,.glass-nav::after{animation:none!important}
+        }
+
+        /* ============================================================
+           DASHBOARD PROFESIONAL — laporan korporat, bukan mainan.
+           Rata, kemas, warna terkawal, tipografi matang.
+           ============================================================ */
+        #leaderboardAwam,#checklistAwam{
+            background:#fff!important;border:1px solid #D9E2EE!important;outline:none!important;
+            border-radius:16px!important;box-shadow:0 10px 30px -18px rgba(8,20,38,.28)!important;
+            padding:clamp(20px,3vw,32px)!important;
+        }
+        #leaderboardAwam::before,#checklistAwam::before{display:none!important}
+        .lb-kepala{text-align:left!important;margin-bottom:16px!important;
+            padding-bottom:14px;border-bottom:2px solid #0A1E42}
+        .lb-kepala h2{font-size:clamp(17px,2.4vw,21px)!important;font-weight:800!important;
+            letter-spacing:.14em!important;color:#0A1E42!important;text-transform:uppercase}
+        .lb-kepala h2 .emas{background:none!important;-webkit-text-fill-color:#8A6410!important;color:#8A6410!important}
+        .lb-kepala p{font-size:11px!important;font-weight:600!important;color:#64748B!important;
+            letter-spacing:.08em!important;margin-top:5px!important}
+
+        /* tapisan: kawalan bersegmen kemas */
+        .lb-tapis{justify-content:flex-start!important;gap:0!important;margin-bottom:12px!important}
+        .lb-cip{padding:8px 16px!important;border-radius:0!important;border:1px solid #CBD5E1!important;
+            margin-left:-1px;background:#fff!important;color:#475569!important;font-size:12px!important;
+            font-weight:700!important;letter-spacing:.04em;box-shadow:none!important}
+        .lb-cip:first-child{border-radius:8px 0 0 8px!important;margin-left:0}
+        .lb-cip:last-child{border-radius:0 8px 8px 0!important}
+        .lb-cip:hover{transform:none!important;color:#0A1E42!important;background:#F1F5F9!important}
+        .lb-cip.aktif,.lb-cip.tempoh.aktif{background:#0A1E42!important;color:#fff!important;
+            border-color:#0A1E42!important;box-shadow:none!important}
+        .lb-kumpulan-baris{justify-content:flex-start!important;padding:2px 2px 12px!important}
+        .lb-kumpulan-baris .lb-cip{border-radius:999px!important;margin-left:0}
+
+        /* tiga teratas: kad rata sama tinggi, nombor kedudukan */
+        .lb-podium{align-items:stretch!important;gap:12px!important;margin:6px 0 16px!important}
+        .lb-podium-kad,.lb-podium-kad.emas,.lb-podium-kad.perak,.lb-podium-kad.gangsa{
+            background:#F8FAFC!important;border:1px solid #D9E2EE!important;border-top:3px solid #94A3B8!important;
+            border-radius:12px!important;padding:16px 12px 14px!important;box-shadow:none!important;text-align:left!important}
+        .lb-podium-kad.emas{border-top-color:#B98A1C!important;background:#FDFBF5!important}
+        .lb-trofi{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+            border-radius:50%;background:#0A1E42;color:#fff;font-size:12px!important;font-weight:800}
+        .lb-podium-kad.emas .lb-trofi{background:#B98A1C;font-size:12px!important}
+        .lb-avatar,.lb-podium-kad.emas .lb-avatar,.lb-podium-kad.perak .lb-avatar,.lb-podium-kad.gangsa .lb-avatar{
+            width:40px!important;height:40px!important;margin:10px 0 8px!important;font-size:14px!important;
+            background:#E2E8F0!important;color:#0A1E42!important;border:1px solid #CBD5E1;box-shadow:none!important}
+        .lb-podium-nama{font-size:13px!important;font-weight:800!important;color:#0F2447!important}
+        .lb-podium-kumpulan{font-size:10px!important;color:#64748B!important}
+        .lb-podium-bintang{font-size:20px!important;font-weight:800!important;color:#0A1E42!important;margin-top:8px!important}
+        .lb-podium-bintang::after{content:" bintang";font-size:11px;font-weight:600;color:#64748B}
+
+        /* senarai kedudukan: baris jadual nipis */
+        .lb-senarai{max-height:420px;border:1px solid #E2E8F0;border-radius:12px;padding:0!important}
+        .lb-baris{border:none!important;border-bottom:1px solid #EDF2F7!important;border-radius:0!important;
+            margin:0!important;padding:11px 16px!important;background:#fff!important;box-shadow:none!important}
+        .lb-baris:last-child{border-bottom:none!important}
+        .lb-baris:hover{transform:none!important;background:#F8FAFC!important;box-shadow:none!important}
+        .lb-baris.atas{background:#FDFBF5!important;border-color:#EDF2F7!important}
+        .lb-kedudukan{flex:0 0 30px!important;height:30px!important;background:#F1F5F9!important;
+            color:#475569!important;font-size:12px;border:1px solid #E2E8F0;box-shadow:none!important}
+        .lb-baris.atas .lb-kedudukan{background:#0A1E42!important;color:#fff!important;border-color:#0A1E42}
+        .lb-nama{font-weight:700!important;color:#12233F!important;font-size:13.5px}
+        .lb-sub{color:#64748B!important;font-weight:600!important}
+        .lb-bintang{font-size:15px!important;color:#0A1E42!important}
+        .lb-bintang small{color:#94A3B8!important}
+
+        /* KPI ringkasan: jalur angka dengan pembahagi */
+        .ck-kawal{justify-content:flex-start!important}
+        .ck-pilih{height:42px!important;border-radius:8px!important;font-size:13px;box-shadow:none!important;
+            background:#fff!important}
+        .ck-ringkasan{gap:0!important;border:1px solid #D9E2EE;border-radius:12px;overflow:hidden;
+            margin-bottom:12px!important}
+        .ck-kad,.ck-kad.sudah,.ck-kad.belum,.ck-kad.semak,.ck-kad.peratus{
+            background:#fff!important;border:none!important;border-right:1px solid #E2E8F0!important;
+            border-radius:0!important;box-shadow:none!important;padding:16px 8px 13px!important;text-align:left!important;
+            padding-left:18px!important}
+        .ck-kad:last-child{border-right:none!important}
+        .ck-nombor{font-size:26px!important;font-weight:800!important;color:#0A1E42!important}
+        .ck-kad.sudah .ck-nombor{color:#047857!important}
+        .ck-kad.belum .ck-nombor{color:#B91C1C!important}
+        .ck-kad.semak .ck-nombor{color:#B45309!important}
+        .ck-kad.peratus .ck-nombor{color:#1D4ED8!important}
+        .ck-label{font-size:10px!important;color:#64748B!important;letter-spacing:.1em!important}
+        @media(max-width:640px){
+            .ck-ringkasan{grid-template-columns:repeat(2,1fr)!important}
+            .ck-kad{border-bottom:1px solid #E2E8F0!important}
+            .ck-kad:nth-child(2){border-right:none!important}
+        }
+        .ck-bar{height:6px!important;border-radius:99px;background:#E2E8F0!important;box-shadow:none!important;
+            margin-bottom:14px!important}
+        .ck-bar-isi{background:#047857!important;box-shadow:none!important}
+
+        /* legenda + sel matrik: titik status kecil */
+        .ck-legenda{justify-content:flex-start!important;gap:8px 20px!important;font-size:11.5px!important;
+            color:#475569!important;font-weight:600!important}
+        .ck-legenda .ck-sel{width:18px!important;height:18px!important;font-size:10px!important}
+        .ck-matrik-balut{border:1px solid #D9E2EE!important;border-radius:12px!important;box-shadow:none!important}
+        .ck-matrik th,.ck-matrik td{padding:7px 6px!important;border-bottom:1px solid #EDF2F7!important;
+            border-right:1px solid #EDF2F7!important}
+        .ck-matrik thead th{background:#0A1E42!important;font-size:10.5px!important;letter-spacing:.08em!important}
+        .ck-matrik thead th.terkini{background:#8A6410!important}
+        .ck-matrik thead .nama-guru{background:#0A1E42!important}
+        .ck-matrik .nama-guru{background:#fff!important;box-shadow:6px 0 10px -10px rgba(8,20,38,.35)!important}
+        .ck-matrik tbody tr:nth-child(even) td{background:#F8FAFC!important}
+        .ck-matrik tbody tr:nth-child(even) .nama-guru{background:#F8FAFC!important}
+        .ck-matrik .nama-guru b{font-size:13px;color:#12233F!important}
+        .ck-matrik .nama-guru small{color:#94A3B8!important}
+        .ck-matrik tfoot td{background:#F1F5F9!important;color:#0A1E42!important;border-top:2px solid #0A1E42!important}
+        .ck-matrik tfoot .nama-guru{background:#F1F5F9!important;font-size:11px;letter-spacing:.06em}
+        .ck-sel{width:22px!important;height:22px!important;font-size:11px!important;box-shadow:none!important}
+        .ck-sel.sudah{background:#047857!important}
+        .ck-sel.semak{background:#D97706!important}
+        .ck-sel.belum{background:#DC2626!important}
+        .ck-sel.tiada{background:#E2E8F0!important;color:#94A3B8!important}
+        .ck-jumlah{color:#0A1E42!important;font-size:13px}
+        #overlayDashboard h2{letter-spacing:.12em!important;font-size:18px!important;text-transform:uppercase}
+        @media(max-width:640px){
+            .lb-tapis{flex-wrap:nowrap!important;width:100%}
+            .lb-tapis .lb-cip{flex:1;padding:9px 4px!important;font-size:11.5px!important;text-align:center}
+        }
+
+        /* ============================================================
+           DASHBOARD GEMPAK & CERIA — panel navy bercahaya, podium
+           3D berwarna, KPI gradien, flash. Kemas tetapi hidup.
+           ============================================================ */
+        #leaderboardAwam,#checklistAwam{
+            position:relative;overflow:hidden;
+            background:
+                radial-gradient(640px 300px at 92% -60px,rgba(56,189,248,.42),transparent 62%),
+                radial-gradient(520px 280px at -6% 108%,rgba(245,158,11,.30),transparent 60%),
+                radial-gradient(460px 240px at 45% 115%,rgba(16,185,129,.22),transparent 62%),
+                linear-gradient(135deg,#050F22 0%,#0A1E42 45%,#123B82 82%,#1D4ED8 125%)!important;
+            border:1px solid rgba(125,211,252,.45)!important;outline:none!important;
+            border-radius:26px!important;
+            box-shadow:0 34px 70px -26px rgba(8,20,38,.8),inset 0 1px 0 rgba(255,255,255,.28)!important;
+            padding:clamp(22px,3.5vw,36px)!important;
+        }
+        #leaderboardAwam::before,#checklistAwam::before{
+            content:"";display:block!important;position:absolute;top:-35%;bottom:-35%;width:30%;left:-45%;
+            height:auto;right:auto;border-radius:0;pointer-events:none;
+            background:linear-gradient(105deg,transparent,rgba(255,255,255,.16) 50%,transparent)!important;
+            transform:skewX(-18deg);animation:flashHero 7s ease-in-out infinite;
+        }
+        .lb-kepala{text-align:center!important;border-bottom:none!important;margin-bottom:16px!important;padding-bottom:0!important}
+        .lb-kepala h2{font-size:clamp(23px,3.6vw,34px)!important;font-weight:900!important;
+            letter-spacing:.02em!important;color:#fff!important;text-transform:none!important;
+            text-shadow:0 4px 24px rgba(0,0,0,.5)}
+        .lb-kepala h2 .emas{
+            background:linear-gradient(92deg,#FDE68A,#F59E0B 45%,#FFF7D6 70%,#D97706)!important;
+            background-size:220% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;
+            -webkit-text-fill-color:transparent!important;color:transparent!important;
+            animation:emasFlash 4s linear infinite}
+        .lb-kepala p{color:#BFDBFE!important;font-size:11.5px!important;font-weight:800!important;
+            letter-spacing:.16em!important;margin-top:6px!important}
+
+        /* tapisan kaca ceria */
+        .lb-tapis{justify-content:center!important;gap:8px!important}
+        .lb-cip{padding:10px 20px!important;border-radius:999px!important;margin-left:0!important;
+            background:rgba(255,255,255,.10)!important;border:1.5px solid rgba(191,219,254,.5)!important;
+            color:#E0F2FE!important;font-size:13px!important;font-weight:800!important;
+            box-shadow:0 8px 18px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.3)!important;
+            transition:transform .18s ease,background .18s ease}
+        .lb-cip:first-child,.lb-cip:last-child{border-radius:999px!important}
+        .lb-cip:hover{transform:translateY(-2px)!important;background:rgba(255,255,255,.2)!important;color:#fff!important}
+        .lb-cip.aktif{background:linear-gradient(120deg,#0284C7,#2563EB 60%,#06B6D4)!important;color:#fff!important;
+            border-color:rgba(255,255,255,.65)!important;
+            box-shadow:0 5px 0 rgba(4,12,28,.5),0 18px 30px -12px rgba(14,165,233,.9)!important}
+        .lb-cip.tempoh.aktif{background:linear-gradient(120deg,#D97706,#F59E0B 60%,#FBBF24)!important;
+            color:#451A03!important;border-color:rgba(255,255,255,.7)!important;
+            box-shadow:0 5px 0 rgba(69,26,3,.45),0 18px 30px -12px rgba(245,158,11,.95)!important}
+        .lb-kumpulan-baris{justify-content:center!important}
+
+        /* podium 3D berwarna */
+        .lb-podium{align-items:end!important;gap:14px!important;margin:18px 0 20px!important}
+        .lb-podium-kad,.lb-podium-kad.perak,.lb-podium-kad.gangsa{
+            text-align:center!important;border-radius:22px!important;padding:20px 12px 16px!important;
+            background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))!important;
+            border:1.5px solid rgba(191,219,254,.55)!important;border-top:1.5px solid rgba(191,219,254,.55)!important;
+            box-shadow:0 24px 44px -20px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.45)!important;
+            backdrop-filter:blur(10px);transition:transform .2s ease}
+        .lb-podium-kad:hover{transform:translateY(-5px)}
+        .lb-podium-kad.emas{
+            background:linear-gradient(180deg,#FFF7D6,#FDE68A 55%,#FCD34D)!important;
+            border:2px solid #F59E0B!important;border-top:2px solid #F59E0B!important;
+            padding-top:30px!important;transform:scale(1.04);
+            box-shadow:0 30px 56px -20px rgba(245,158,11,.85),inset 0 2px 0 #fff!important}
+        .lb-podium-kad.emas:hover{transform:scale(1.04) translateY(-5px)}
+        .lb-trofi{width:34px;height:34px;font-size:15px!important;font-weight:900;
+            background:linear-gradient(145deg,#38BDF8,#1D4ED8)!important;color:#fff!important;
+            box-shadow:0 4px 0 rgba(4,12,28,.45),0 12px 20px -8px rgba(56,189,248,.9)}
+        .lb-podium-kad.emas .lb-trofi{width:42px;height:42px;font-size:18px!important;
+            background:linear-gradient(145deg,#F59E0B,#B45309)!important;
+            box-shadow:0 4px 0 rgba(69,26,3,.5),0 14px 24px -8px rgba(217,119,6,.95)}
+        .lb-podium-kad.gangsa .lb-trofi{background:linear-gradient(145deg,#FB923C,#C2410C)!important}
+        .lb-avatar{width:56px!important;height:56px!important;margin:10px auto 8px!important;font-size:18px!important;
+            color:#fff!important;border:2px solid rgba(255,255,255,.75)!important;
+            background:linear-gradient(145deg,#94A3B8,#475569)!important;
+            box-shadow:0 6px 0 rgba(4,12,28,.35),0 16px 26px -12px rgba(0,0,0,.8)!important}
+        .lb-podium-kad.emas .lb-avatar{width:68px!important;height:68px!important;font-size:22px!important;
+            background:linear-gradient(145deg,#FBBF24,#D97706)!important}
+        .lb-podium-kad.gangsa .lb-avatar{background:linear-gradient(145deg,#FB923C,#C2410C)!important}
+        .lb-podium-nama{color:#fff!important;font-size:14.5px!important;font-weight:900!important}
+        .lb-podium-kad.emas .lb-podium-nama{color:#451A03!important}
+        .lb-podium-kumpulan{color:#BFDBFE!important}
+        .lb-podium-kad.emas .lb-podium-kumpulan{color:#92400E!important}
+        .lb-podium-bintang{color:#FBBF24!important;font-size:26px!important;font-weight:900!important;
+            text-shadow:0 3px 14px rgba(245,158,11,.65)}
+        .lb-podium-kad.emas .lb-podium-bintang{color:#B45309!important;text-shadow:none}
+        .lb-podium-bintang::after{color:inherit;opacity:.75}
+
+        /* senarai kedudukan kaca */
+        .lb-senarai{border:none!important;border-radius:18px;padding:4px 2px!important;max-height:440px}
+        .lb-baris{margin-bottom:9px!important;padding:12px 16px!important;border-radius:16px!important;
+            background:rgba(255,255,255,.09)!important;border:1px solid rgba(191,219,254,.35)!important;
+            box-shadow:0 14px 28px -18px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25)!important;
+            transition:transform .18s ease,background .18s ease}
+        .lb-baris:hover{transform:translateX(4px)!important;background:rgba(255,255,255,.16)!important}
+        .lb-baris.atas{background:linear-gradient(90deg,rgba(245,158,11,.30),rgba(255,255,255,.10))!important;
+            border-color:rgba(251,191,36,.65)!important}
+        .lb-kedudukan{flex:0 0 40px!important;height:40px!important;font-size:14px;font-weight:900;
+            background:rgba(255,255,255,.14)!important;color:#E0F2FE!important;
+            border:1.5px solid rgba(191,219,254,.5)!important}
+        .lb-baris.atas .lb-kedudukan{background:linear-gradient(145deg,#F59E0B,#B45309)!important;
+            color:#fff!important;border-color:#FDE68A!important;
+            box-shadow:0 4px 0 rgba(69,26,3,.45),0 12px 20px -8px rgba(245,158,11,.9)}
+        .lb-nama{color:#fff!important;font-size:14.5px;font-weight:800!important}
+        .lb-sub{color:#BFDBFE!important}
+        .lb-bintang{color:#FBBF24!important;font-size:18px!important}
+        .lb-bintang small{color:#93C5FD!important}
+        .lb-kosong{color:#BFDBFE!important}
+
+        /* KPI gradien ceria */
+        .ck-kawal{justify-content:center!important}
+        .ck-pilih{height:48px!important;border-radius:14px!important;font-size:14px;font-weight:800;
+            background:rgba(255,255,255,.12)!important;color:#fff!important;
+            border:1.5px solid rgba(191,219,254,.55)!important}
+        .ck-pilih option{color:#0A1E42}
+        .ck-ringkasan{gap:12px!important;border:none!important;border-radius:0;overflow:visible;margin-bottom:16px!important}
+        .ck-kad{border-radius:20px!important;text-align:center!important;padding:18px 8px 15px!important;
+            border:1.5px solid rgba(255,255,255,.5)!important;
+            box-shadow:0 6px 0 rgba(4,12,28,.4),0 24px 40px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.55)!important;
+            transition:transform .18s ease}
+        .ck-kad:hover{transform:translateY(-4px)}
+        .ck-kad.sudah{background:linear-gradient(150deg,#10B981,#047857)!important}
+        .ck-kad.belum{background:linear-gradient(150deg,#F87171,#DC2626)!important}
+        .ck-kad.semak{background:linear-gradient(150deg,#FBBF24,#D97706)!important}
+        .ck-kad.peratus{background:linear-gradient(150deg,#38BDF8,#2563EB)!important}
+        .ck-nombor,.ck-kad.sudah .ck-nombor,.ck-kad.belum .ck-nombor,
+        .ck-kad.semak .ck-nombor,.ck-kad.peratus .ck-nombor{
+            color:#fff!important;font-size:34px!important;font-weight:900!important;
+            text-shadow:0 3px 12px rgba(0,0,0,.35)}
+        .ck-label{color:rgba(255,255,255,.92)!important;font-size:10.5px!important}
+        @media(max-width:640px){.ck-kad{border-bottom:1.5px solid rgba(255,255,255,.5)!important}}
+        .ck-bar{height:14px!important;background:rgba(255,255,255,.16)!important;
+            box-shadow:inset 0 2px 6px rgba(0,0,0,.45)!important;margin-bottom:16px!important}
+        .ck-bar-isi{background:linear-gradient(90deg,#10B981,#34D399 55%,#A7F3D0)!important;
+            box-shadow:0 0 18px rgba(52,211,153,.85)!important}
+
+        /* legenda + matrik atas kad putih */
+        .ck-legenda{justify-content:center!important;color:#E0F2FE!important;font-size:12px!important;font-weight:700!important}
+        .ck-legenda .ck-sel{width:22px!important;height:22px!important;font-size:11px!important}
+        .ck-matrik-balut{background:#fff;border:none!important;border-radius:18px!important;
+            box-shadow:0 26px 50px -22px rgba(0,0,0,.8)!important}
+        .ck-matrik thead th{background:linear-gradient(180deg,#123B82,#0A1E42)!important}
+        .ck-matrik thead th.terkini{background:linear-gradient(180deg,#F59E0B,#D97706)!important}
+        .ck-matrik thead .nama-guru{background:linear-gradient(180deg,#123B82,#0A1E42)!important}
+        .ck-sel{width:26px!important;height:26px!important;font-size:12.5px!important;
+            box-shadow:0 3px 0 rgba(8,20,38,.25),0 8px 14px -8px rgba(8,20,38,.6)!important}
+        .ck-sel.sudah{background:linear-gradient(145deg,#10B981,#047857)!important}
+        .ck-sel.semak{background:linear-gradient(145deg,#FBBF24,#D97706)!important}
+        .ck-sel.belum{background:linear-gradient(145deg,#F87171,#DC2626)!important}
+        #overlayDashboard{background:linear-gradient(180deg,rgba(5,15,34,.97),rgba(10,30,66,.98))!important}
+
+        .lb-podium .lb-podium-kad,.lb-podium .lb-podium-kad.emas,
+        .lb-podium .lb-podium-kad.perak,.lb-podium .lb-podium-kad.gangsa{text-align:center!important}
+        .ck-ringkasan .ck-kad,.ck-ringkasan .ck-kad.sudah,.ck-ringkasan .ck-kad.belum,
+        .ck-ringkasan .ck-kad.semak,.ck-ringkasan .ck-kad.peratus{
+            border-radius:20px!important;text-align:center!important;padding:18px 8px 15px!important;
+            border:1.5px solid rgba(255,255,255,.5)!important}
+        .lb-podium .lb-avatar,.lb-podium .lb-podium-kad.emas .lb-avatar,.lb-podium .lb-podium-kad.perak .lb-avatar,.lb-podium .lb-podium-kad.gangsa .lb-avatar{
+            margin-left:auto!important;margin-right:auto!important}
+        #overlayDashboard h2{color:#fff!important;text-transform:none!important;letter-spacing:.02em!important;font-size:22px!important}
     </style>
 </head>
 <body class="tema-korporat">
@@ -659,7 +1140,7 @@
         <!-- PAPAN PENDAHULU AWAM: sebelum log masuk -->
         <section id="leaderboardAwam" class="glass-panel rounded-3xl shadow-2xl">
             <div class="lb-kepala">
-                <h2>🏆 PAPAN PENDAHULU <span class="emas">BINTANG RPH</span></h2>
+                <h2>Papan Pendahulu <span class="emas">Bintang RPH</span></h2>
                 <p id="lbLabel">Keseluruhan • Sepanjang Tahun</p>
             </div>
             <div class="lb-tapis" id="lbTempohBaris">
@@ -680,7 +1161,7 @@
         <!-- DASHBOARD SENARAI SEMAK HANTARAN RPH: sebelum log masuk -->
         <section id="checklistAwam" class="glass-panel rounded-3xl shadow-2xl">
             <div class="lb-kepala">
-                <h2>✅ SENARAI SEMAK <span class="emas">HANTARAN RPH</span></h2>
+                <h2>Senarai Semak <span class="emas">Hantaran RPH</span></h2>
                 <p id="ckLabel">Siapa sudah hantar dan belum hantar minggu ini</p>
             </div>
             <div class="ck-kawal">
@@ -1008,7 +1489,10 @@
 
         // Format nama folder minggu dikunci: MINGGU 1 hingga MINGGU 44.
         function normalNamaMinggu(nama) {
-            return String(nama || '').trim().replace(/\s+/g, ' ').toUpperCase();
+            const n = String(nama || '').trim().replace(/\s+/g, ' ').toUpperCase();
+            // Ketua hanya taip nombor sahaja: 10 -> MINGGU 10.
+            if (/^\d+$/.test(n)) return 'MINGGU ' + parseInt(n, 10);
+            return n;
         }
         function namaMingguSah(nama) {
             const n = normalNamaMinggu(nama);
@@ -1050,7 +1534,7 @@
             const podium = res.data.slice(0, 3);
             const susunPodium = [podium[1], podium[0], podium[2]].filter(Boolean);
             const kelasPodium = podium.length > 1 ? ['perak', 'emas', 'gangsa'] : ['emas'];
-            const trofi = { emas: '🥇', perak: '🥈', gangsa: '🥉' };
+            const trofi = { emas: '1', perak: '2', gangsa: '3' };
             document.getElementById('lbPodium').innerHTML = podium.some(p => p.total > 0)
                 ? '<div class="lb-podium">' + susunPodium.map((p, i) => {
                     const kelas = kelasPodium[i] || 'gangsa';
@@ -1596,11 +2080,12 @@
                 }
                 else if (action === 'createWeek') {
                     const { value: n } = await Swal.fire({
-                        title: "Nama Folder Minggu",
-                        text: "Format wajib: MINGGU 1 hingga MINGGU 44 (contoh: MINGGU 1, MINGGU 44).",
-                        input: "text", inputPlaceholder: "MINGGU 1", showCancelButton: true,
+                        title: "Nombor Minggu",
+                        text: "Taip nombor sahaja, 1 hingga 44. Contoh taip 10, folder MINGGU 10 akan dicipta automatik.",
+                        input: "number", inputPlaceholder: "10", showCancelButton: true,
+                        inputAttributes: { min: 1, max: 44, step: 1, inputmode: "numeric" },
                         inputValidator: (v) => namaMingguSah(v) ? null
-                            : "Format tidak diterima. Guna MINGGU 1 hingga MINGGU 44 sahaja."
+                            : "Tidak diterima. Taip nombor minggu 1 hingga 44 sahaja."
                     });
                     if(!n) return;
                     showLoading(true, "MENCIPTA FOLDER...");
@@ -2678,15 +3163,16 @@
 
         async function renameWeekPrompt(weekName) {
             const { value: newName } = await Swal.fire({
-                title: 'Namakan Semula Folder',
-                text: "Format wajib: MINGGU 1 hingga MINGGU 44 (contoh: MINGGU 1, MINGGU 44).",
-                input: 'text',
-                inputValue: weekName,
+                title: 'Nombor Minggu Baharu',
+                text: "Taip nombor sahaja, 1 hingga 44. Contoh taip 10, folder akan jadi MINGGU 10 automatik.",
+                input: 'number',
+                inputValue: (String(weekName).match(/\d+/) || [''])[0],
                 showCancelButton: true,
+                inputAttributes: { min: 1, max: 44, step: 1, inputmode: 'numeric' },
                 inputValidator: (v) => namaMingguSah(v) ? null
-                    : "Format tidak diterima. Guna MINGGU 1 hingga MINGGU 44 sahaja."
+                    : "Tidak diterima. Taip nombor minggu 1 hingga 44 sahaja."
             });
-            if (newName && newName !== weekName) {
+            if (newName && normalNamaMinggu(newName) !== normalNamaMinggu(weekName)) {
                 showLoading(true, "RENAME FOLDER & DRIVE...");
                 const res = await runAPI('renameWeek', { oldName: weekName, newName: normalNamaMinggu(newName), group: user.activeGroup });
                 showLoading(false);
@@ -2770,11 +3256,11 @@
 
     <!-- BUTANG DASHBOARD UTAMA: sentiasa ada pada setiap paparan -->
     <button id="btnDashboardUtama" type="button" onclick="bukaDashboardUtama()" title="Buka Dashboard Utama">
-        <span aria-hidden="true">🏠</span> DASHBOARD UTAMA
+        DASHBOARD UTAMA
     </button>
     <div id="overlayDashboard" class="hidden" role="dialog" aria-label="Dashboard Utama">
         <div class="kepala-overlay">
-            <h2>🏠 DASHBOARD UTAMA</h2>
+            <h2>Dashboard Utama</h2>
             <button id="btnTutupDashboard" type="button" onclick="tutupDashboardUtama()">✕ TUTUP</button>
         </div>
         <div id="ruangDashboard"></div>
