@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbyekoRziwxKxtnuSYL6WU5l10z11JRDnVuA_MBXmN55V4kPBj_Vn4PbddhKu9Kub5eAEA/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -447,6 +447,37 @@
         .ck-status{flex:0 1 auto;max-width:46%;text-align:right;font-weight:900;font-size:12px;letter-spacing:.04em}
         .ck-baris.sudah .ck-status{color:#047857}.ck-baris.belum .ck-status{color:#B91C1C}.ck-baris.semak .ck-status{color:#B45309}
         .ck-status small{display:block;font-size:10px;color:var(--teks2);font-weight:700;line-height:1.35}
+
+        /* jadual matrik hantaran RPH */
+        .ck-legenda{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-bottom:12px;
+            font-size:11px;font-weight:800;color:var(--teks2)}
+        .ck-legenda span{display:inline-flex;align-items:center;gap:6px}
+        .ck-matrik-balut{overflow:auto;max-height:520px;border:1.5px solid var(--garis);border-radius:18px;
+            background:#fff;box-shadow:inset 0 2px 8px rgba(11,31,74,.06);scrollbar-width:thin}
+        table.ck-matrik{border-collapse:separate;border-spacing:0;min-width:100%;font-size:13px}
+        .ck-matrik th,.ck-matrik td{padding:8px 6px;text-align:center;border-bottom:1px solid #E7EEF9;
+            border-right:1px solid #E7EEF9;white-space:nowrap}
+        .ck-matrik thead th{position:sticky;top:0;z-index:3;color:#fff;font-size:10px;font-weight:900;
+            letter-spacing:.06em;background:linear-gradient(180deg,#14306E,#0B1F4A)}
+        .ck-matrik thead th.terkini{background:linear-gradient(180deg,#B45309,#92400E)}
+        .ck-matrik .nama-guru{position:sticky;left:0;z-index:2;text-align:left;min-width:170px;max-width:220px;
+            background:linear-gradient(90deg,#FFFFFF,#F2F7FF);box-shadow:6px 0 10px -8px rgba(11,31,74,.45)}
+        .ck-matrik thead .nama-guru{z-index:4;background:linear-gradient(180deg,#14306E,#0B1F4A)}
+        .ck-matrik .nama-guru b{display:block;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .ck-matrik .nama-guru small{display:block;color:var(--teks2);font-weight:700;font-size:10px;
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .ck-matrik tbody tr:nth-child(even) td{background:#F8FBFF}
+        .ck-matrik tbody tr:nth-child(even) .nama-guru{background:linear-gradient(90deg,#F8FBFF,#EDF4FF)}
+        .ck-matrik tfoot td{position:sticky;bottom:0;background:#EEF4FF;font-weight:900;color:var(--navy);
+            border-top:2px solid var(--garis2)}
+        .ck-matrik tfoot .nama-guru{background:#EEF4FF}
+        .ck-sel{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+            border-radius:50%;font-weight:900;font-size:15px;color:#fff}
+        .ck-sel.sudah{background:linear-gradient(145deg,#10B981,#047857);box-shadow:0 2px 0 rgba(4,120,87,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+        .ck-sel.semak{background:linear-gradient(145deg,#F59E0B,#D97706);box-shadow:0 2px 0 rgba(180,83,9,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+        .ck-sel.belum{background:linear-gradient(145deg,#F87171,#DC2626);box-shadow:0 2px 0 rgba(185,28,28,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+        .ck-sel.tiada{background:#E2E8F0;color:#94A3B8;box-shadow:inset 0 1px 3px rgba(11,31,74,.15)}
+        .ck-jumlah{font-weight:900;color:var(--navy)}
         .btn-simpan-lesen{background:linear-gradient(120deg,var(--biru-tua),var(--biru) 58%,#0E7FB8)!important;
             color:#fff!important;border-radius:12px!important;font-weight:800;letter-spacing:.06em;min-height:48px;
             padding:0 20px;box-shadow:0 5px 0 rgba(11,31,74,.30),0 14px 24px -12px rgba(21,94,239,.65)!important}
@@ -633,8 +664,7 @@
                 <p id="ckLabel">Siapa sudah hantar dan belum hantar minggu ini</p>
             </div>
             <div class="ck-kawal">
-                <select id="ckKumpulan" class="ck-pilih" onchange="tetapChecklist(this.value,null)"></select>
-                <select id="ckMinggu" class="ck-pilih" onchange="tetapChecklist(null,this.value)"></select>
+                <select id="ckKumpulan" class="ck-pilih" onchange="tetapChecklist(this.value)"></select>
             </div>
             <div class="ck-ringkasan">
                 <div class="ck-kad sudah"><div class="ck-nombor" id="ckSudah">–</div><div class="ck-label">Sudah Hantar</div></div>
@@ -643,8 +673,14 @@
                 <div class="ck-kad peratus"><div class="ck-nombor" id="ckPeratus">–</div><div class="ck-label">Peratus Siap</div></div>
             </div>
             <div class="ck-bar"><div class="ck-bar-isi" id="ckBarIsi" style="width:0%"></div></div>
-            <div class="ck-senarai" id="ckSenarai">
-                <div class="lb-kosong">Memuatkan senarai semak…</div>
+            <div class="ck-legenda">
+                <span><span class="ck-sel sudah">✓</span> Sudah disemak ketua</span>
+                <span><span class="ck-sel semak">!</span> Belum disemak ketua</span>
+                <span><span class="ck-sel belum">✕</span> Belum hantar</span>
+                <span><span class="ck-sel tiada">–</span> Tiada folder minggu</span>
+            </div>
+            <div class="ck-matrik-balut" id="ckSenarai">
+                <div class="lb-kosong">Memuatkan jadual matrik…</div>
             </div>
         </section>
 
@@ -1021,51 +1057,63 @@
                 : '<div class="lb-kosong">Tiada pengguna dalam tapisan ini lagi.</div>';
         }
 
-        // --- DASHBOARD SENARAI SEMAK HANTARAN RPH ---
+        // --- MATRIK HANTARAN RPH: MINGGU 1 hingga minggu terkini ---
         let ckKumpulan = '';
-        let ckMinggu = '';
-        function tetapChecklist(kumpulan, minggu) {
-            if (kumpulan !== null) { ckKumpulan = kumpulan; ckMinggu = ''; }
-            if (minggu !== null) ckMinggu = minggu;
+        function tetapChecklist(kumpulan) {
+            ckKumpulan = kumpulan;
             muatChecklistAwam();
+        }
+        function selMatrik(c, nama) {
+            if (!c.exists) return '<span class="ck-sel tiada" title="MINGGU ' + c.week + ': tiada folder minggu">–</span>';
+            if (c.files === 0) return '<span class="ck-sel belum" title="' + lbEsc(nama) + ' — MINGGU ' + c.week + ': belum hantar">✕</span>';
+            if (c.pendingReview > 0) return '<span class="ck-sel semak" title="' + lbEsc(nama) + ' — MINGGU ' + c.week
+                + ': ' + c.files + ' fail, ' + c.pendingReview + ' belum disemak ketua">!</span>';
+            return '<span class="ck-sel sudah" title="' + lbEsc(nama) + ' — MINGGU ' + c.week
+                + ': ' + c.files + ' fail, sudah disemak, ' + c.total + ' bintang">✓</span>';
         }
         async function muatChecklistAwam() {
             const senaraiEl = document.getElementById('ckSenarai');
             if (!senaraiEl) return;
-            const res = await runAPI('getPublicChecklist', { group: ckKumpulan, week: ckMinggu });
+            const res = await runAPI('getPublicMatrix', { group: ckKumpulan });
             if (!res || res.status !== 'success') {
-                senaraiEl.innerHTML = '<div class="lb-kosong">Senarai semak belum dapat dimuatkan. Sila cuba sebentar lagi.</div>';
+                senaraiEl.innerHTML = '<div class="lb-kosong">Jadual matrik belum dapat dimuatkan. Sila cuba sebentar lagi.</div>';
                 return;
             }
-            ckKumpulan = res.group; ckMinggu = res.week;
+            ckKumpulan = res.group;
             document.getElementById('ckKumpulan').innerHTML = (res.groups || []).map(k =>
                 '<option value="' + lbEsc(k) + '"' + (k === res.group ? ' selected' : '') + '>' + lbEsc(k) + '</option>').join('');
-            document.getElementById('ckMinggu').innerHTML = (res.weeks || []).map(m =>
-                '<option value="' + lbEsc(m) + '"' + (m === res.week ? ' selected' : '') + '>' + lbEsc(m) + '</option>').join('');
-            document.getElementById('ckLabel').innerText =
-                res.group + ' • ' + (res.week || 'Tiada folder minggu') + ' • ' + res.totalMembers + ' ahli';
+            document.getElementById('ckLabel').innerText = res.maxWeek
+                ? res.group + ' • MINGGU 1 hingga MINGGU ' + res.maxWeek + ' (terkini) • ' + res.totalMembers + ' ahli'
+                : res.group + ' • Tiada folder minggu lagi • ' + res.totalMembers + ' ahli';
             document.getElementById('ckSudah').innerText = res.submitted;
             document.getElementById('ckBelum').innerText = res.totalMembers - res.submitted;
             document.getElementById('ckPeratus').innerText = res.percent + '%';
             document.getElementById('ckBelumSemak').innerText = res.pendingReviewFiles || 0;
             document.getElementById('ckBarIsi').style.width = res.percent + '%';
-            senaraiEl.innerHTML = res.data.length
-                ? res.data.map(p => {
-                    const kelas = !p.submitted ? 'belum' : (p.pendingReview > 0 ? 'semak' : 'sudah');
-                    const tanda = !p.submitted ? '✕' : (p.pendingReview > 0 ? '!' : '✓');
-                    const status = !p.submitted ? 'BELUM HANTAR'
-                        : (p.pendingReview > 0 ? 'BELUM DISEMAK' : 'SUDAH DISEMAK');
-                    const sub = !p.submitted ? 'sila hantar RPH'
-                        : p.files + ' fail • ' + p.reviewed + ' disemak'
-                          + (p.pendingReview > 0 ? ' • ' + p.pendingReview + ' menunggu ketua' : ' • ' + p.total + ' ★');
-                    return '<div class="ck-baris ' + kelas + '">'
-                        + '<span class="ck-tanda">' + tanda + '</span>'
-                        + '<span class="lb-info"><span class="lb-nama">' + lbEsc(p.name) + '</span>'
-                        + '<span class="lb-sub" style="display:block">' + lbEsc(p.email) + '</span></span>'
-                        + '<span class="ck-status">' + status
-                        + '<small>' + sub + '</small></span></div>';
-                }).join('')
-                : '<div class="lb-kosong">Tiada ahli dalam kumpulan ini lagi.</div>';
+            if (!res.maxWeek) {
+                senaraiEl.innerHTML = '<div class="lb-kosong">Ketua kumpulan belum cipta folder minggu. '
+                    + 'Sila cipta folder <b>MINGGU 1</b> dahulu supaya matrik dapat dipaparkan.</div>';
+                return;
+            }
+            if (!res.data.length) {
+                senaraiEl.innerHTML = '<div class="lb-kosong">Tiada ahli dalam kumpulan ini lagi.</div>';
+                return;
+            }
+            let kepala = '<tr><th class="nama-guru">NAMA GURU</th>';
+            for (let n = 1; n <= res.maxWeek; n++) {
+                kepala += '<th' + (n === res.maxWeek ? ' class="terkini"' : '') + '>M' + n + '</th>';
+            }
+            kepala += '<th>JUMLAH<br>HANTAR</th></tr>';
+            const baris = res.data.map(p =>
+                '<tr><td class="nama-guru"><b>' + lbEsc(p.name) + '</b><small>' + lbEsc(p.email) + '</small></td>'
+                + p.cells.map(c => '<td>' + selMatrik(c, p.name) + '</td>').join('')
+                + '<td class="ck-jumlah">' + p.submittedWeeks + '/' + res.maxWeek + '</td></tr>'
+            ).join('');
+            const kaki = '<tr><td class="nama-guru">% SUDAH HANTAR</td>'
+                + res.weekSummary.map(w => '<td>' + (w.exists ? w.percent + '%' : '–') + '</td>').join('')
+                + '<td></td></tr>';
+            senaraiEl.innerHTML = '<table class="ck-matrik"><thead>' + kepala + '</thead>'
+                + '<tbody>' + baris + '</tbody><tfoot>' + kaki + '</tfoot></table>';
         }
 
         // Papan pendahulu hanya pada paparan hadapan; sembunyi selepas log masuk.
@@ -1284,7 +1332,7 @@
         //   diulang automatik supaya tiada rekod pendua
         // - had masa 45 saat supaya app tidak tergantung tanpa maklum balas
         const API_BACA = ['getWeeks', 'getTeacherFiles', 'getAdminSubmissionsData', 'getLeaderboard',
-            'getGlobalStats', 'getAllGroups', 'getAllUsers', 'getMasterData', 'getLicense', 'getPublicLeaderboard', 'getPublicChecklist'];
+            'getGlobalStats', 'getAllGroups', 'getAllUsers', 'getMasterData', 'getLicense', 'getPublicLeaderboard', 'getPublicChecklist', 'getPublicMatrix'];
         const apiCache = new Map();
         const apiTerbang = new Map();
 

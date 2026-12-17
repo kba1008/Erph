@@ -111,6 +111,7 @@ function doPost(e) {
     else if (action === "getMasterData") result = backendGetMasterData();
     else if (action === "getPublicLeaderboard") result = backendGetPublicLeaderboard(data);
     else if (action === "getPublicChecklist") result = backendGetPublicChecklist(data);
+    else if (action === "getPublicMatrix") result = backendGetPublicMatrix(data);
     else if (action === "getLicense") result = backendGetLicense();
     else if (action === "setLicense") result = backendSetLicense(data);
     else result = { status: "error", message: "Action tidak dikenali: " + action };
@@ -1217,6 +1218,102 @@ function backendGetPublicChecklist(data) {
                data: ahli, submitted: sudah, totalMembers: ahli.length,
                pendingReviewFiles: failBelumSemak, pendingReviewTeachers: guruBelumSemak,
                percent: ahli.length ? Math.round(sudah / ahli.length * 100) : 0 };
+    } catch (e) { return { status: "error", message: e.toString() }; }
+  });
+}
+
+// ============================================================
+// MATRIK HANTARAN RPH: baris guru x lajur MINGGU 1 hingga
+// minggu terkini kumpulan dipilih. Sel: sudah disemak /
+// belum disemak ketua / belum hantar / tiada folder minggu.
+// ============================================================
+function backendGetPublicMatrix(data) {
+  const kumpulanDiminta = String((data && data.group) || "");
+  return cacheBaca_('matrikAwam|' + kumpulanDiminta, 30, function() {
+    try {
+      const kumpulanData = bacaTab_(SHEET_NAME_GROUPS, 4);
+      const senaraiKumpulan = [];
+      const emelAhli = {};
+      for (let i = 1; i < kumpulanData.length; i++) {
+        const namaK = String(kumpulanData[i][0] || "").trim();
+        if (!namaK) continue;
+        senaraiKumpulan.push(namaK);
+        emelAhli[namaK] = pecahSenaraiEmel_(String(kumpulanData[i][3] || "")).sah;
+      }
+      const kumpulan = senaraiKumpulan.indexOf(kumpulanDiminta) !== -1
+        ? kumpulanDiminta : (senaraiKumpulan[0] || "");
+
+      const folderData = bacaTab_(SHEET_NAME_FOLDERS, 4);
+      const folderMinggu = {};
+      let mingguTerkini = 0;
+      for (let i = 1; i < folderData.length; i++) {
+        if (folderData[i][3] !== kumpulan) continue;
+        const m = normalNamaMinggu_(folderData[i][0]).match(/^MINGGU (\d+)$/);
+        if (!m) continue;
+        const n = parseInt(m[1], 10);
+        if (n >= 1 && n <= 44) { folderMinggu[n] = true; if (n > mingguTerkini) mingguTerkini = n; }
+      }
+
+      const penggunaData = bacaTab_(SHEET_NAME_USER, 6);
+      const namaIkutEmel = {};
+      for (let i = 1; i < penggunaData.length; i++) {
+        const emel = String(penggunaData[i][2] || "").trim().toLowerCase();
+        if (emel) namaIkutEmel[emel] = String(penggunaData[i][1] || "").trim();
+      }
+
+      // sel[nama kecil][nombor minggu] = {files, reviewed, pendingReview, total}
+      const sel = {};
+      const rekod = bacaTab_(SHEET_NAME_RATINGS, 7);
+      for (let i = 1; i < rekod.length; i++) {
+        if (String(rekod[i][1]) !== kumpulan) continue;
+        const m = normalNamaMinggu_(rekod[i][2]).match(/^MINGGU (\d+)$/);
+        if (!m) continue;
+        const n = parseInt(m[1], 10);
+        const nama = String(rekod[i][3] || "").trim().toLowerCase();
+        if (!nama) continue;
+        if (!sel[nama]) sel[nama] = {};
+        if (!sel[nama][n]) sel[nama][n] = { files: 0, reviewed: 0, pendingReview: 0, total: 0 };
+        const bintang = parseInt(rekod[i][6]) || 0;
+        sel[nama][n].files++;
+        sel[nama][n].total += bintang;
+        if (bintang > 0) sel[nama][n].reviewed++; else sel[nama][n].pendingReview++;
+      }
+
+      const ahli = (emelAhli[kumpulan] || []).map(emel => {
+        const nama = namaIkutEmel[emel] || emel;
+        const selGuru = sel[nama.toLowerCase()] || {};
+        const cells = [];
+        let jumlahHantar = 0, jumlahSemak = 0;
+        for (let n = 1; n <= mingguTerkini; n++) {
+          const c = selGuru[n] || { files: 0, reviewed: 0, pendingReview: 0, total: 0 };
+          cells.push({ week: n, exists: !!folderMinggu[n], files: c.files,
+                       reviewed: c.reviewed, pendingReview: c.pendingReview, total: c.total });
+          if (folderMinggu[n] && c.files > 0) jumlahHantar++;
+          if (folderMinggu[n] && c.files > 0 && c.pendingReview === 0) jumlahSemak++;
+        }
+        return { name: nama, email: emel, cells: cells,
+                 submittedWeeks: jumlahHantar, reviewedWeeks: jumlahSemak };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+
+      const ringkasanMinggu = [];
+      for (let n = 1; n <= mingguTerkini; n++) {
+        let hantar = 0, belumSemak = 0;
+        ahli.forEach(a => {
+          const c = a.cells[n - 1];
+          if (c.files > 0) hantar++;
+          belumSemak += c.pendingReview;
+        });
+        ringkasanMinggu.push({ week: n, exists: !!folderMinggu[n], submitted: hantar,
+          pendingReviewFiles: belumSemak,
+          percent: ahli.length && folderMinggu[n] ? Math.round(hantar / ahli.length * 100) : 0 });
+      }
+      const terkini = ringkasanMinggu[ringkasanMinggu.length - 1] ||
+        { week: 0, exists: false, submitted: 0, pendingReviewFiles: 0, percent: 0 };
+
+      return { status: "success", groups: senaraiKumpulan, group: kumpulan,
+               maxWeek: mingguTerkini, data: ahli, weekSummary: ringkasanMinggu,
+               submitted: terkini.submitted, totalMembers: ahli.length,
+               pendingReviewFiles: terkini.pendingReviewFiles, percent: terkini.percent };
     } catch (e) { return { status: "error", message: e.toString() }; }
   });
 }
