@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbz_cxqEJUSsih6mYhhRQ81XdZHZl404VBHnGfj33OK3yqz_46w_kkXrG0EZ_LfYHL41Jg/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -171,7 +171,7 @@
         button[onclick="accessMaster()"]:hover{color:var(--biru)!important}
 
         /* ---------- input & butang ---------- */
-        input[type="text"],input[type="password"],input[type="email"],textarea,select{
+        input[type="text"],input[type="password"],input[type="email"],input[type="date"],textarea,select{
             background:#fff!important;color:var(--teks)!important;border:1.5px solid var(--garis2)!important;
             border-radius:14px!important;font-size:16px;font-weight:600;
             box-shadow:0 2px 0 rgba(11,31,74,.06) inset,0 6px 14px -10px rgba(11,31,74,.35);
@@ -257,6 +257,18 @@
             #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>*{margin-top:0!important}
             #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>.flex{grid-column:1/-1}
         }
+
+        .btn-simpan-lesen{background:linear-gradient(120deg,var(--biru-tua),var(--biru) 58%,#0E7FB8)!important;
+            color:#fff!important;border-radius:12px!important;font-weight:800;letter-spacing:.06em;min-height:48px;
+            padding:0 20px;box-shadow:0 5px 0 rgba(11,31,74,.30),0 14px 24px -12px rgba(21,94,239,.65)!important}
+        #licEndInput{flex:1 1 180px;padding:12px 14px}
+        #licBaki{font-weight:800}
+        #lesenTamatOverlay{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
+            padding:20px;background:rgba(243,247,253,.90);backdrop-filter:blur(14px)}
+        #lesenTamatOverlay .kad{background:#fff;border:1px solid var(--garis);border-radius:26px;max-width:520px;width:100%;
+            padding:clamp(26px,5vw,44px);text-align:center;box-shadow:var(--bayang-panel)}
+        #lesenTamatOverlay h1{color:var(--merah);font-size:clamp(26px,5vw,38px);font-weight:800;margin:0 0 12px}
+        #lesenTamatOverlay p{color:var(--teks2);font-weight:600;line-height:1.65}
 
         /* ---------- loading & PDF & SweetAlert ---------- */
         .loading-overlay{position:fixed;inset:0;width:100%;height:100%;z-index:9999;display:none;
@@ -488,6 +500,15 @@
                     <span class="text-gray-400">Tarikh Tamat: <span id="licEnd" class="text-yellow-400 font-mono font-bold">-</span></span>
                 </div>
                 <p class="text-[9px] text-gray-500 mt-2 italic">Kod dilindungi oleh sistem keselamatan.</p>
+                <div class="mt-4 pt-4 border-t border-slate-700">
+                    <label for="licEndInput" class="text-[10px] font-black uppercase tracking-widest">Ejas Tarikh Tamat Lesen</label>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        <input type="date" id="licEndInput">
+                        <button type="button" onclick="simpanTarikhTamat()" class="btn-simpan-lesen">SIMPAN TARIKH</button>
+                    </div>
+                    <p class="text-xs mt-2">Baki tempoh: <span id="licBaki">-</span></p>
+                    <p class="text-[10px] text-gray-500 mt-1">Tarikh baharu berkuat kuasa serta-merta untuk semua pengguna selepas disimpan.</p>
+                </div>
             </div>
 
             <!-- SENARAI USER -->
@@ -552,7 +573,7 @@
             // SISTEM LESEN (TARIKH MATI)
             LICENSE: {
                 START_DATE: "2023-01-01",
-                END_DATE: "2026-12-31", // <-- SET TARIKH EXPIRED DI SINI
+                END_DATE: "2026-12-31", // lalai sahaja — tarikh sebenar diejas Master Admin dalam panel KAWALAN PUSAT
                 ACTIVE: true
             },
 
@@ -566,22 +587,48 @@
 
         // INITIATE SECURITY PROTOCOLS
         (function initDefenseSystem() {
-            // 1. Check Validity Date
-            const today = new Date();
-            const start = new Date(SECURE_CORE.LICENSE.START_DATE);
-            const end = new Date(SECURE_CORE.LICENSE.END_DATE);
-            
-            if (today < start || today > end) {
-                document.body.innerHTML = `
-                <div style="display:flex; justify-content:center; align-items:center; height:100vh; background:#0f172a; color:white; font-family:sans-serif; text-align:center;">
-                    <div>
-                        <h1 style="font-size:3rem; color:#ef4444; margin-bottom:1rem;">⛔ LESEN TAMAT</h1>
-                        <p>Aplikasi ini telah melepasi tarikh sah penggunaan (${SECURE_CORE.LICENSE.END_DATE}).</p>
-                        <p style="margin-top:1rem; color:#94a3b8; font-size:0.8rem;">Sila hubungi pembangun untuk pembaharuan lesen.</p>
-                    </div>
-                </div>`;
-                throw new Error("SYSTEM_HALTED: LICENSE_EXPIRED");
-            }
+            // 1. Semak tarikh tamat lesen. Tarikh sebenar disimpan di pelayan
+            //    dan boleh diejas Master Admin; nilai dalam kod hanya lalai
+            //    jika pelayan tidak dapat dihubungi.
+            window.paparLesenTamat = function(endDate) {
+                if (document.getElementById('lesenTamatOverlay')) return;
+                const overlay = document.createElement('div');
+                overlay.id = 'lesenTamatOverlay';
+                overlay.innerHTML = '<div class="kad">'
+                    + '<h1>LESEN TAMAT</h1>'
+                    + '<p>Aplikasi ini telah melepasi tarikh sah penggunaan (' + endDate + ').<br>'
+                    + 'Sila hubungi pentadbir sekolah untuk pembaharuan lesen.</p>'
+                    + '<button type="button" class="btn-simpan-lesen" style="margin-top:18px" onclick="accessMaster()">AKSES MASTER ADMIN</button>'
+                    + '</div>';
+                document.body.appendChild(overlay);
+            };
+            window.semakLesen = function(endDate) {
+                const p = String(endDate || '').split('-').map(Number);
+                if (p.length !== 3 || p.some(isNaN)) return;
+                const end = new Date(p[0], p[1] - 1, p[2], 23, 59, 59);
+                if (new Date() > end) window.paparLesenTamat(endDate);
+            };
+            try {
+                const cache = localStorage.getItem('erph_lesen_tamat');
+                window.semakLesen(cache || SECURE_CORE.LICENSE.END_DATE);
+            } catch (e) { window.semakLesen(SECURE_CORE.LICENSE.END_DATE); }
+            document.addEventListener('DOMContentLoaded', function() {
+                fetch(CONFIG.API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'getLicense', data: {} }),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    redirect: 'follow'
+                }).then(r => r.text()).then(t => {
+                    const res = JSON.parse(t);
+                    if (res && res.endDate) {
+                        SECURE_CORE.LICENSE.END_DATE = res.endDate;
+                        try { localStorage.setItem('erph_lesen_tamat', res.endDate); } catch (e) {}
+                        const overlay = document.getElementById('lesenTamatOverlay');
+                        if (overlay) overlay.remove();
+                        window.semakLesen(res.endDate);
+                    }
+                }).catch(function() { /* senyap: guna tarikh cache/lalai */ });
+            });
 
             // 2. Anti-Right Click (DISABLED FOR THIS UPDATE TO ALLOW CONTEXT MENU)
             // if (SECURE_CORE.SECURITY.DISABLE_RIGHT_CLICK) {
@@ -695,7 +742,7 @@
                 
                 showLoading(true, "MENGESAHKAN GOOGLE...");
                 
-                runAPI('googleLogin', { email: email, name: name }).then(res => {
+                runAPI('googleLogin', { email: email, name: name, credential: response.credential }).then(res => {
                      showLoading(false);
                      if (res && res.found) {
                           Swal.fire({
@@ -1395,20 +1442,82 @@
             }
         }
 
+        function kemasKiniPaparanLesen(endDate) {
+            document.getElementById('licStart').innerText = SECURE_CORE.LICENSE.START_DATE;
+            document.getElementById('licEnd').innerText = endDate;
+            const input = document.getElementById('licEndInput');
+            if (input) input.value = endDate;
+            const p = String(endDate || '').split('-').map(Number);
+            const bakiEl = document.getElementById('licBaki');
+            if (bakiEl && p.length === 3) {
+                const end = new Date(p[0], p[1] - 1, p[2], 23, 59, 59);
+                const hari = Math.ceil((end - new Date()) / 86400000);
+                bakiEl.innerText = hari >= 0 ? hari + ' hari lagi' : 'telah tamat ' + Math.abs(hari) + ' hari lalu';
+                bakiEl.style.color = hari < 0 ? '#B91C1C' : (hari <= 30 ? '#92400E' : '#15803D');
+            }
+        }
+
+        async function muatTarikhLesen() {
+            kemasKiniPaparanLesen(SECURE_CORE.LICENSE.END_DATE);
+            const res = await runAPI('getLicense', {});
+            if (res && res.endDate) {
+                SECURE_CORE.LICENSE.END_DATE = res.endDate;
+                try { localStorage.setItem('erph_lesen_tamat', res.endDate); } catch (e) {}
+                kemasKiniPaparanLesen(res.endDate);
+            }
+        }
+
+        async function simpanTarikhTamat() {
+            const input = document.getElementById('licEndInput');
+            const endDate = input ? input.value : '';
+            if (!endDate) return Swal.fire("Ralat", "Sila pilih tarikh tamat baharu dahulu.", "warning");
+            const p = endDate.split('-').map(Number);
+            const end = new Date(p[0], p[1] - 1, p[2], 23, 59, 59);
+            const lepas = end < new Date();
+            const sah = await Swal.fire({
+                title: lepas ? 'Tarikh Sudah Lepas!' : 'Sahkan Tarikh Tamat',
+                html: lepas
+                    ? 'Tarikh <b>' + endDate + '</b> sudah lepas. App akan berhenti untuk semua pengguna sebaik sahaja disimpan. Teruskan?'
+                    : 'Tetapkan tarikh tamat lesen kepada <b>' + endDate + '</b> untuk semua pengguna?',
+                icon: lepas ? 'warning' : 'question',
+                showCancelButton: true,
+                confirmButtonText: 'YA, SIMPAN',
+                cancelButtonText: 'BATAL'
+            });
+            if (!sah.isConfirmed) return;
+            showLoading(true, "MENYIMPAN TARIKH TAMAT...");
+            const res = await runAPI('setLicense', { endDate: endDate, masterCode: window.masterCodeSession || '' });
+            showLoading(false);
+            if (res && res.status === 'success') {
+                SECURE_CORE.LICENSE.END_DATE = res.endDate;
+                try { localStorage.setItem('erph_lesen_tamat', res.endDate); } catch (e) {}
+                kemasKiniPaparanLesen(res.endDate);
+                const overlay = document.getElementById('lesenTamatOverlay');
+                if (overlay && !lepas) overlay.remove();
+                Swal.fire("Berjaya", res.message, "success");
+            } else {
+                Swal.fire("Gagal", res ? res.message : "Gagal menyimpan tarikh tamat.", "error");
+            }
+        }
+
         async function accessMaster() { 
             const { value: code } = await Swal.fire({ title: "_o0o_(0..o)_o0o_", input: "password" });
             if(code === "101010") { 
+                window.masterCodeSession = code;
+                const overlay = document.getElementById('lesenTamatOverlay');
+                if (overlay) overlay.remove();
                 document.getElementById('loginSection').style.display = 'none'; 
                 document.getElementById('masterPanel').classList.add('active-tab'); 
-                document.getElementById('logoutBtn').classList.remove('hidden');
+                document.getElementById('logoutBtn').classList.remove('hidden'); 
                 
                 // POPULATE LICENSE INFO
-                document.getElementById('licStart').innerText = SECURE_CORE.LICENSE.START_DATE;
-                document.getElementById('licEnd').innerText = SECURE_CORE.LICENSE.END_DATE;
+                muatTarikhLesen();
 
                 fetchMasterGroups();
                 fetchGlobalStats();
                 fetchMasterUsers();
+            } else if (code) {
+                Swal.fire("Akses Ditolak", "Kod Master Admin tidak sah.", "error");
             }
         }
 

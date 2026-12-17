@@ -7,6 +7,8 @@ const SHEET_NAME_GROUPS = "groups";
 const SHEET_NAME_FOLDERS = "Folders"; 
 const SHEET_NAME_RATINGS = "Ratings";
 const SHEET_NAME_API = "API_KEY";
+const MASTER_CODE = "101010"; // sama dengan kod Akses Master Admin dalam index.html
+const GOOGLE_CLIENT_ID = "1069445355837-u97af72e6kh3olq6hd8tkpq6vboodn7n.apps.googleusercontent.com"; // sama dengan data-client_id dalam index.html
 
 function getSS() { return SpreadsheetApp.openById(SS_ID); }
 function getSheetSafe(name, headers) {
@@ -14,6 +16,11 @@ function getSheetSafe(name, headers) {
   let sheet = ss.getSheetByName(name);
   if (!sheet) { sheet = ss.insertSheet(name); if (headers) sheet.appendRow(headers); }
   return sheet;
+}
+
+// Semakan kesihatan: buka URL Web App dalam pelayar untuk sahkan deployment aktif.
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ status: "success", message: "eRPH API aktif." })).setMimeType(ContentService.MimeType.JSON);
 }
 
 // ROUTER UTAMA
@@ -47,6 +54,19 @@ function doPost(e) {
     else if (action === "resetUserPassword") result = backendResetPassword(data.ic);
     else if (action === "changePassword") result = backendChangePassword(data.ic, data.newPass);
     else if (action === "deleteUser") result = backendDeleteUser(data.ic);
+
+    // FUNGSI BAHARU 2026-12-18
+    else if (action === "googleLogin") result = backendGoogleLogin(data);
+    else if (action === "reorderWeeks") result = backendReorderWeeks(data);
+    else if (action === "getPDFContent") result = backendGetPDFContent(data);
+    else if (action === "updatePDF") result = backendUpdatePDF(data);
+    else if (action === "renameWeek") result = backendRenameWeek(data);
+    else if (action === "deleteWeek") result = backendDeleteWeek(data);
+    else if (action === "deleteFile") result = backendDeleteFile(data);
+    else if (action === "saveReflection") result = backendSaveReflection(data);
+    else if (action === "getLicense") result = backendGetLicense();
+    else if (action === "setLicense") result = backendSetLicense(data);
+    else result = { status: "error", message: "Action tidak dikenali: " + action };
 
     return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -215,7 +235,7 @@ function getRatingsMap() {
   const data = sheet.getDataRange().getValues();
   let map = {};
   for(let i=1; i<data.length; i++) {
-    map[data[i][4]] = { rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0 };
+    map[data[i][4]] = { rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0, reflection: data[i][9] || "" };
   }
   return map;
 }
@@ -268,6 +288,7 @@ function getAdminSubmissionsData(groupName, weekName) {
              f.rating = ratingMap[f.id].rating;
              f.comment = ratingMap[f.id].comment;
              f.aiRating = ratingMap[f.id].aiRating;
+             f.reflection = ratingMap[f.id].reflection || "";
              totalStars += parseInt(f.rating || 0);
            }
         });
@@ -301,7 +322,7 @@ function getTeacherFiles(groupName, weekName, userName) {
              let r = ratingMap[fid] ? ratingMap[fid].rating : 0;
              let c = ratingMap[fid] ? ratingMap[fid].comment : "";
              let air = ratingMap[fid] ? ratingMap[fid].aiRating : 0;
-             list.push({ id: fid, name: f.getName(), url: f.getUrl(), rating: r, comment: c, aiRating: air }); 
+             list.push({ id: fid, name: f.getName(), url: f.getUrl(), rating: r, comment: c, aiRating: air, reflection: ratingMap[fid] ? (ratingMap[fid].reflection || "") : "" }); 
         }
     }
     
@@ -639,6 +660,277 @@ function backendDeleteUser(ic) {
      return { status: 'success', message: 'Pengguna berjaya dipadam.' };
   }
   return { status: 'error', message: 'IC tidak dijumpai.' };
+}
+
+// ============================================================
+// FUNGSI BAHARU (2026-12-18) — 8 action yang frontend panggil
+// tetapi sebelum ini tiada dalam router: googleLogin,
+// reorderWeeks, getPDFContent, updatePDF, renameWeek,
+// deleteWeek, deleteFile, saveReflection.
+// ============================================================
+
+function senaraiKumpulanUntuk_(email) {
+  const groupSheet = getSS().getSheetByName(SHEET_NAME_GROUPS);
+  const groupData = groupSheet ? groupSheet.getDataRange().getValues() : [];
+  let accessList = [];
+  for (let i = 1; i < groupData.length; i++) {
+    let gName = groupData[i][0];
+    let admins = String(groupData[i][1] || "").toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    let members = String(groupData[i][3] || "").toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    if (admins.includes(email)) accessList.push({ group: gName, role: "ADMIN_KUMPULAN" });
+    else if (members.includes(email)) accessList.push({ group: gName, role: "GURU" });
+  }
+  return accessList;
+}
+
+// Log masuk Google: sahkan token Google di pelayan, kemudian
+// semak emel wujud dalam tab user ATAU senarai admin/ahli kumpulan.
+function backendGoogleLogin(data) {
+  try {
+    const email = String((data && data.email) || "").trim().toLowerCase();
+    const namaGoogle = String((data && data.name) || "").trim();
+    const credential = String((data && data.credential) || "").trim();
+    if (!email) return { found: false, message: "Emel Google tidak diterima. Sila cuba log masuk semula." };
+    if (!credential) return { found: false, message: "Sesi Google tidak lengkap. Sila hard refresh (Ctrl+Shift+R) dan log masuk semula." };
+
+    // Sahkan token ID Google (aud mesti Client ID app ini, emel mesti sepadan)
+    const res = UrlFetchApp.fetch(
+      "https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(credential),
+      { muteHttpExceptions: true }
+    );
+    if (res.getResponseCode() !== 200) {
+      return { found: false, message: "Token Google tidak sah atau telah tamat. Sila log masuk semula." };
+    }
+    const info = JSON.parse(res.getContentText());
+    if (info.aud !== GOOGLE_CLIENT_ID) {
+      return { found: false, message: "Token Google bukan untuk aplikasi ini." };
+    }
+    if (String(info.email || "").trim().toLowerCase() !== email) {
+      return { found: false, message: "Emel Google tidak sepadan dengan token. Sila log masuk semula." };
+    }
+    if (String(info.email_verified) !== "true") {
+      return { found: false, message: "Emel Google belum disahkan oleh Google." };
+    }
+
+    // Cari dalam tab user (kolum C = Email)
+    const userSheet = getSS().getSheetByName(SHEET_NAME_USER);
+    const userData = userSheet ? userSheet.getDataRange().getValues() : [];
+    let namaDaftar = "";
+    for (let i = 1; i < userData.length; i++) {
+      if (String(userData[i][2] || "").trim().toLowerCase() === email) {
+        namaDaftar = String(userData[i][1] || "").trim();
+        break;
+      }
+    }
+
+    const groups = senaraiKumpulanUntuk_(email);
+
+    if (!namaDaftar && groups.length === 0) {
+      return {
+        found: false,
+        message: "Emel " + email + " belum didaftarkan dalam sistem. Sila daftar di tab DAFTAR dan maklumkan Admin untuk dimasukkan ke dalam kumpulan."
+      };
+    }
+
+    return {
+      found: true,
+      name: namaDaftar || namaGoogle || email,
+      email: email,
+      ic: email,
+      groups: groups
+    };
+  } catch (err) {
+    return { found: false, message: "Ralat log masuk Google: " + err.toString() };
+  }
+}
+
+// Susun semula minggu: frontend hantar susunan paparan; getAvailableWeeks
+// membaca baris tab Folders secara terbalik, jadi baris kumpulan ini
+// ditulis semula dalam susunan songsang supaya paparan kekal seperti disusun.
+function backendReorderWeeks(data) {
+  try {
+    const group = data.group;
+    const order = (data.order || []).map(String);
+    if (!group || order.length === 0) return { status: "error", message: "Susunan minggu kosong." };
+
+    const sheet = getSS().getSheetByName(SHEET_NAME_FOLDERS);
+    if (!sheet) return { status: "error", message: "Tab Folders tiada." };
+    const rows = sheet.getDataRange().getValues();
+
+    const posisi = [];
+    const barisKumpulan = [];
+    for (let i = 1; i < rows.length; i++) {
+      if (rows[i][3] === group) { posisi.push(i); barisKumpulan.push(rows[i]); }
+    }
+    if (barisKumpulan.length === 0) return { status: "error", message: "Kumpulan tidak dijumpai." };
+
+    const songsang = order.slice().reverse();
+    barisKumpulan.sort((a, b) => {
+      let ia = songsang.indexOf(String(a[0])); if (ia === -1) ia = 9999;
+      let ib = songsang.indexOf(String(b[0])); if (ib === -1) ib = 9999;
+      return ia - ib;
+    });
+    posisi.forEach((rowIdx, k) => {
+      sheet.getRange(rowIdx + 1, 1, 1, 4).setValues([barisKumpulan[k].slice(0, 4)]);
+    });
+    return { status: "success", message: "Susunan minggu disimpan." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
+}
+
+function backendGetPDFContent(data) {
+  try {
+    const file = DriveApp.getFileById(data.fileId);
+    const blob = file.getBlob();
+    const bytes = blob.getBytes();
+    if (bytes.length > 20 * 1024 * 1024) {
+      return { status: "error", message: "Fail PDF terlalu besar untuk dibuka dalam app (melebihi 20MB). Sila buka di tab baru." };
+    }
+    return {
+      status: "success",
+      data: Utilities.base64Encode(bytes),
+      name: file.getName(),
+      mimeType: blob.getContentType()
+    };
+  } catch (e) { return { status: "error", message: "Gagal muat turun PDF: " + e.toString() }; }
+}
+
+// Simpan PDF yang disunting tanpa tukar ID fail (rekod rating kekal terikat).
+function backendUpdatePDF(data) {
+  try {
+    const bytes = Utilities.base64Decode(data.data);
+    const res = UrlFetchApp.fetch(
+      "https://www.googleapis.com/upload/drive/v3/files/" + encodeURIComponent(data.fileId) + "?uploadType=media",
+      {
+        method: "patch",
+        contentType: "application/pdf",
+        headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+        payload: bytes,
+        muteHttpExceptions: true
+      }
+    );
+    if (res.getResponseCode() !== 200) {
+      return { status: "error", message: "Gagal simpan PDF (kod " + res.getResponseCode() + "): " + res.getContentText().substring(0, 200) };
+    }
+    return { status: "success", message: "PDF berjaya disimpan." };
+  } catch (e) { return { status: "error", message: "Gagal simpan PDF: " + e.toString() }; }
+}
+
+function cariBarisFolder_(sheet, weekName, groupName) {
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][0] === weekName && rows[i][3] === groupName) return { row: i + 1, id: rows[i][1] };
+  }
+  return null;
+}
+
+function backendRenameWeek(data) {
+  try {
+    const oldName = String(data.oldName || "").trim();
+    const newName = String(data.newName || "").trim();
+    const group = data.group;
+    if (!oldName || !newName) return { status: "error", message: "Nama minggu tidak lengkap." };
+
+    const sheet = getSS().getSheetByName(SHEET_NAME_FOLDERS);
+    if (!sheet) return { status: "error", message: "Tab Folders tiada." };
+    if (cariBarisFolder_(sheet, newName, group)) {
+      return { status: "error", message: "Folder '" + newName + "' sudah wujud dalam kumpulan ini." };
+    }
+    const jumpa = cariBarisFolder_(sheet, oldName, group);
+    if (!jumpa) return { status: "error", message: "Folder '" + oldName + "' tidak dijumpai." };
+
+    DriveApp.getFolderById(jumpa.id).setName(newName);
+    sheet.getRange(jumpa.row, 1).setValue(newName);
+
+    // Kemas kini rekod rating minggu lama
+    const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating", "Reflection"]);
+    const rate = rateSheet.getDataRange().getValues();
+    for (let i = 1; i < rate.length; i++) {
+      if (rate[i][1] === group && rate[i][2] === oldName) rateSheet.getRange(i + 1, 3).setValue(newName);
+    }
+    return { status: "success", message: "Folder ditukar nama kepada '" + newName + "'." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
+}
+
+function backendDeleteWeek(data) {
+  try {
+    const weekName = String(data.weekName || "").trim();
+    const group = data.group;
+    if (weekName === "MAKLUMAT UTAMA") {
+      return { status: "error", message: "Folder MAKLUMAT UTAMA dilindungi dan tidak boleh dipadam." };
+    }
+    const sheet = getSS().getSheetByName(SHEET_NAME_FOLDERS);
+    if (!sheet) return { status: "error", message: "Tab Folders tiada." };
+    const jumpa = cariBarisFolder_(sheet, weekName, group);
+    if (!jumpa) return { status: "error", message: "Folder '" + weekName + "' tidak dijumpai." };
+
+    DriveApp.getFolderById(jumpa.id).setTrashed(true);
+    sheet.deleteRow(jumpa.row);
+
+    // Buang rekod rating minggu ini
+    const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating", "Reflection"]);
+    const rate = rateSheet.getDataRange().getValues();
+    for (let i = rate.length - 1; i >= 1; i--) {
+      if (rate[i][1] === group && rate[i][2] === weekName) rateSheet.deleteRow(i + 1);
+    }
+    return { status: "success", message: "Folder '" + weekName + "' berjaya dipadam." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
+}
+
+function backendDeleteFile(data) {
+  try {
+    DriveApp.getFileById(data.fileId).setTrashed(true);
+    const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating", "Reflection"]);
+    const rate = rateSheet.getDataRange().getValues();
+    for (let i = rate.length - 1; i >= 1; i--) {
+      if (rate[i][4] === data.fileId) rateSheet.deleteRow(i + 1);
+    }
+    return { status: "success", message: "Fail berjaya dipadam." };
+  } catch (e) { return { status: "error", message: "Gagal padam fail: " + e.toString() }; }
+}
+
+// Refleksi guru disimpan di kolum J (Reflection) tab Ratings.
+function backendSaveReflection(data) {
+  try {
+    const sheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating", "Reflection"]);
+    if (!sheet.getRange(1, 10).getValue()) sheet.getRange(1, 10).setValue("Reflection");
+    const raw = sheet.getDataRange().getValues();
+    for (let i = 1; i < raw.length; i++) {
+      if (raw[i][4] === data.fileId) {
+        sheet.getRange(i + 1, 10).setValue(data.reflection || "");
+        return { status: "success", message: "Refleksi disimpan." };
+      }
+    }
+    return { status: "error", message: "Rekod fail tidak dijumpai untuk refleksi." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
+}
+
+
+// Tarikh tamat lesen disimpan dalam Script Properties dan boleh
+// diejas oleh Master Admin dari panel KAWALAN PUSAT.
+const LESEN_TAMAT_LALAI = "2026-12-31";
+
+function backendGetLicense() {
+  try {
+    const endDate = PropertiesService.getScriptProperties().getProperty("LESEN_TAMAT") || LESEN_TAMAT_LALAI;
+    return { status: "success", startDate: "2023-01-01", endDate: endDate };
+  } catch (e) { return { status: "error", message: e.toString(), endDate: LESEN_TAMAT_LALAI }; }
+}
+
+function backendSetLicense(data) {
+  try {
+    if (!data || String(data.masterCode || "") !== MASTER_CODE) {
+      return { status: "error", message: "Kod Master Admin tidak sah." };
+    }
+    const endDate = String(data.endDate || "").trim();
+    const padan = endDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!padan) return { status: "error", message: "Format tarikh tidak sah. Guna YYYY-MM-DD." };
+    const d = new Date(Number(padan[1]), Number(padan[2]) - 1, Number(padan[3]));
+    if (d.getFullYear() !== Number(padan[1]) || d.getMonth() !== Number(padan[2]) - 1 || d.getDate() !== Number(padan[3])) {
+      return { status: "error", message: "Tarikh tidak wujud dalam kalendar." };
+    }
+    PropertiesService.getScriptProperties().setProperty("LESEN_TAMAT", endDate);
+    return { status: "success", message: "Tarikh tamat lesen dikemas kini kepada " + endDate + ".", endDate: endDate };
+  } catch (e) { return { status: "error", message: e.toString() }; }
 }
 
 function testGroqAI() {
