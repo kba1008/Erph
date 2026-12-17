@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbxEiokx59cbSV8ecMiV8QNjP4lGhEotD-bJstpS1X1tXPmUmP0y6CNnVeI5QMEQQ9DW1Q/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -408,7 +408,8 @@
 
             <div id="divSignup" class="hidden space-y-4">
                 <input type="text" id="regName" placeholder="NAMA PENUH" class="w-full border-2 border-gray-100 p-4 rounded-xl bg-gray-50 focus:border-indigo-500 outline-none font-bold">
-                <input type="text" id="regIC" placeholder="EMAIL DELIMA" class="w-full border-2 border-gray-100 p-4 rounded-xl bg-gray-50 focus:border-indigo-500 outline-none font-bold">
+                <input type="email" id="regEmail" placeholder="EMEL GMAIL / DELIMA" autocomplete="email" class="w-full border-2 border-gray-100 p-4 rounded-xl bg-gray-50 focus:border-indigo-500 outline-none font-bold">
+                <p class="text-[11px] text-gray-500 font-semibold text-left">Guna emel yang sama untuk log masuk Google. No. IC tidak digunakan lagi.</p>
                 <input type="password" id="regPass" placeholder="CIPTA KATA LALUAN" class="w-full border-2 border-gray-100 p-4 rounded-xl bg-gray-50 focus:border-indigo-500 outline-none font-bold">
                 <button type="button" onclick="doAction('signup')" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold hover:bg-slate-900 transition-all shadow-lg">HANTAR PENDAFTARAN</button>
             </div>
@@ -513,7 +514,7 @@
 
             <!-- SENARAI USER -->
             <div class="mb-10 bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-inner">
-                <h3 class="text-xs font-black text-blue-400 mb-3 border-b border-slate-700 pb-2 uppercase tracking-widest">Senarai Pengguna (IC)</h3>
+                <h3 class="text-xs font-black text-blue-400 mb-3 border-b border-slate-700 pb-2 uppercase tracking-widest">Senarai Pengguna (Emel)</h3>
                 <div id="masterUserList" class="space-y-2 h-64 overflow-auto custom-scrollbar">
                     <p class="text-xs text-slate-500 animate-pulse">Memuatkan data pengguna...</p>
                 </div>
@@ -544,13 +545,18 @@
                     </div>
                     
                     <div>
-                        <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">IC Admin Kumpulan</label>
-                        <input type="text" id="mGAdmin" placeholder="No. IC Admin" class="w-full p-4 rounded-xl mt-1 bg-slate-100 focus:bg-white transition-all font-bold">
+                        <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Emel Admin Kumpulan</label>
+                        <input type="text" id="mGAdmin" placeholder="emel admin, pisahkan dengan koma jika lebih seorang" oninput="semakSenaraiEmel()" class="w-full p-4 rounded-xl mt-1 bg-slate-100 focus:bg-white transition-all font-bold">
                     </div>
                     
                     <div>
-                        <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Senarai IC Ahli (Guru)</label>
-                        <textarea id="mGMembers" placeholder="pisahkan, dengan, koma" class="w-full p-4 rounded-xl h-24 mt-1 bg-slate-100 focus:bg-white transition-all leading-relaxed font-mono text-xs"></textarea>
+                        <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Senarai Emel Ahli (Guru)</label>
+                        <textarea id="mGMembers" placeholder="emel guru, pisahkan dengan koma" oninput="semakSenaraiEmel()" class="w-full p-4 rounded-xl h-24 mt-1 bg-slate-100 focus:bg-white transition-all leading-relaxed font-mono text-xs"></textarea>
+                        <div id="mGAmaranEmel" class="hidden mt-2 p-3 rounded-xl border border-red-200 bg-red-50 text-left">
+                            <p id="mGAmaranEmelTeks" class="text-xs font-bold text-red-700 leading-relaxed"></p>
+                            <button type="button" onclick="buangEntriBukanEmel()" class="mt-2 bg-red-600 text-white text-xs font-black px-4 py-2 rounded-lg shadow hover:bg-red-500">BUANG ENTRI BUKAN EMEL</button>
+                        </div>
+                        <p class="text-[11px] text-gray-500 font-semibold mt-2">Emel sah sahaja. No. IC tidak lagi diterima kerana guru log masuk dengan akaun Google.</p>
                     </div>
 
                     <div class="flex space-x-2 pt-2">
@@ -670,19 +676,19 @@
                 const c = JSON.parse(savedCreds);
                 if (c && c.locked) {
                      document.addEventListener("DOMContentLoaded", () => {
-                        const iIC = document.getElementById('loginIC');
+                        const iEmel = document.getElementById('loginEmail');
                         const iPass = document.getElementById('loginPass');
                         const chk = document.getElementById('chkRemember');
                         const icon = document.getElementById('lockIcon');
                         const cnt = document.getElementById('lockContainer');
                         const txt = document.getElementById('lockText');
 
-                        if(iIC && iPass && chk) {
-                            iIC.value = c.ic || "";
+                        if(iEmel && iPass && chk) {
+                            iEmel.value = c.email || c.ic || "";
                             iPass.value = c.pass || "";
-                            iIC.readOnly = true;
+                            iEmel.readOnly = true;
                             iPass.readOnly = true;
-                            iIC.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+                            iEmel.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
                             iPass.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
                             
                             chk.checked = true;
@@ -698,7 +704,8 @@
             const savedSess = localStorage.getItem('erph_session');
             if(savedSess) {
                 const s = JSON.parse(savedSess);
-                if(s && s.ic) {
+                if(s && (s.email || s.ic)) {
+                    if (!s.email) s.email = s.ic; delete s.ic;
                     user = s;
                     
                     // UI Restore
@@ -755,7 +762,6 @@
                           user = {
                                 name: res.name,
                                 email: res.email,
-                                ic: res.ic || email,
                                 groups: res.groups || [] 
                           };
                           localStorage.setItem('erph_session', JSON.stringify(user));
@@ -789,7 +795,7 @@
             const icon = document.getElementById('lockIcon');
             const cnt = document.getElementById('lockContainer');
             const txt = document.getElementById('lockText');
-            const iIC = document.getElementById('loginIC');
+            const iEmel = document.getElementById('loginEmail');
             const iPass = document.getElementById('loginPass');
             
             chk.checked = !chk.checked;
@@ -801,13 +807,13 @@
                 cnt.classList.remove('text-gray-400');
                 cnt.classList.add('text-indigo-600', 'bg-indigo-50');
                 
-                iIC.readOnly = true;
+                iEmel.readOnly = true;
                 iPass.readOnly = true;
-                iIC.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+                iEmel.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
                 iPass.classList.add('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
 
                 localStorage.setItem('erph_saved_creds', JSON.stringify({
-                    ic: iIC.value,
+                    email: iEmel.value,
                     pass: iPass.value,
                     locked: true
                 }));
@@ -818,9 +824,9 @@
                 cnt.classList.add('text-gray-400');
                 cnt.classList.remove('text-indigo-600', 'bg-indigo-50');
 
-                iIC.readOnly = false;
+                iEmel.readOnly = false;
                 iPass.readOnly = false;
-                iIC.classList.remove('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
+                iEmel.classList.remove('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
                 iPass.classList.remove('bg-slate-200', 'text-slate-500', 'cursor-not-allowed');
                 
                 localStorage.removeItem('erph_saved_creds');
@@ -880,12 +886,12 @@
         async function doAction(action) {
             try {
                 if (action === 'login') {
-                    const ic = document.getElementById('loginIC').value;
+                    const emelLogin = document.getElementById('loginEmail').value.trim().toLowerCase();
                     const p = document.getElementById('loginPass').value;
-                    if(!ic || !p) return Swal.fire("Ralat", "Sila isi IC dan kata laluan!", "warning");
+                    if(!emelLogin || !p) return Swal.fire("Ralat", "Sila isi emel dan kata laluan!", "warning");
                     
                     showLoading(true, "MENGESAHKAN AKAUN...");
-                    const res = await runAPI('login', { ic: ic, password: p });
+                    const res = await runAPI('login', { email: emelLogin, password: p });
                     showLoading(false);
                     
                     if(!res) return;
@@ -905,7 +911,6 @@
                     user = {
                         name: res.name,
                         email: res.email,
-                        ic: ic,
                         groups: res.groups || [] // List of { group, role }
                     };
                     
@@ -923,8 +928,9 @@
                     showGroupSelection();
                 } 
                 else if (action === 'signup') {
-                    const d = { name: document.getElementById('regName').value, ic: document.getElementById('regIC').value, pass: document.getElementById('regPass').value };
-                    if(!d.name || !d.ic || !d.pass) return Swal.fire("Ralat", "Lengkapkan maklumat.", "warning");
+                    const d = { name: document.getElementById('regName').value.trim(), email: document.getElementById('regEmail').value.trim().toLowerCase(), pass: document.getElementById('regPass').value };
+                    if(!d.name || !d.email || !d.pass) return Swal.fire("Ralat", "Lengkapkan maklumat.", "warning");
+                    if(!emelSah(d.email)) return Swal.fire("Ralat", "Sila masukkan emel yang sah (Gmail/Delima). No. IC tidak digunakan lagi.", "warning");
                     showLoading(true, "MENDAFTAR...");
                     const res = await runAPI('signup', d);
                     showLoading(false); 
@@ -1525,7 +1531,7 @@
             const { value: newP } = await Swal.fire({ title: "Masukkan Kata Laluan Baharu:", input: "password", showCancelButton: true });
             if(!newP) return;
             showLoading(true, "MENUKAR KATA LALUAN...");
-            const res = await runAPI('changePassword', { ic: user.email, newPass: newP });
+            const res = await runAPI('changePassword', { email: user.email, newPass: newP });
             showLoading(false);
             if(res && res.status === 'success') { await Swal.fire("Berjaya", "Kata laluan berjaya ditukar! Sila log masuk semula.", "success"); doLogout(); }
             else { Swal.fire("Gagal", "Gagal menukar kata laluan.", "error"); }
@@ -1569,34 +1575,34 @@
                         <div class="truncate mr-2 flex-1">
                             <p class="font-bold text-white text-sm mb-1">${u.name}</p>
                             <div class="flex items-center space-x-2 text-[10px] text-gray-400">
-                                <span class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-600">IC: ${u.ic}</span>
+                                <span class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-600">EMEL: ${u.email || u.ic}</span>
                                 <span>Pass: <span class="text-yellow-300 font-mono tracking-wider">${u.password}</span></span>
                             </div>
                             <p class="text-[10px] text-gray-400 mt-1">Group: <span class="${gColor} font-bold tracking-wide">${u.group}</span></p>
                         </div>
                         <div class="flex space-x-1">
-                           <button onclick="resetUserPassword('${u.ic}')" class="bg-yellow-600 text-white p-2 rounded-lg hover:bg-yellow-500 shadow-lg" title="Reset Pass"><span class="material-icons text-[14px]">lock_reset</span></button>
-                           <button onclick="deleteUser('${u.ic}', '${u.name}')" class="bg-red-600 text-white p-2 rounded-lg hover:bg-red-500 shadow-lg" title="Padam"><span class="material-icons text-[14px]">delete_forever</span></button>
+                           <button onclick="resetUserPassword('${u.email || u.ic}')" class="bg-yellow-600 text-white p-2 rounded-lg hover:bg-yellow-500 shadow-lg" title="Reset Pass"><span class="material-icons text-[14px]">lock_reset</span></button>
+                           <button onclick="deleteUser('${u.email || u.ic}', '${u.name}')" class="bg-red-600 text-white p-2 rounded-lg hover:bg-red-500 shadow-lg" title="Padam"><span class="material-icons text-[14px]">delete_forever</span></button>
                         </div>
                     </div>`;
                 });
             }
         }
 
-        async function resetUserPassword(ic) {
+        async function resetUserPassword(email) {
             const r = await Swal.fire({ title: 'Reset Kata Laluan?', text: "Reset kepada 'skselama1008'?", icon: 'warning', showCancelButton: true });
             if(!r.isConfirmed) return;
             showLoading(true, "RESET PASSWORD...");
-            const res = await runAPI('resetUserPassword', { ic: ic });
+            const res = await runAPI('resetUserPassword', { email: email });
             showLoading(false);
             if(res && res.status === 'success') { Swal.fire("Info", res.message, "success"); fetchMasterUsers(); }
         }
 
-        async function deleteUser(ic, name) {
-            const r = await Swal.fire({ title: "AMARAN!", text: "Anda pasti mahu memadam pengguna '"+name+"' (IC: "+ic+")? Data ini akan dipadam kekal.", icon: "error", showCancelButton: true, confirmButtonColor: "#d33", confirmButtonText: "Ya, Padam" });
+        async function deleteUser(email, name) {
+            const r = await Swal.fire({ title: "AMARAN!", text: "Anda pasti mahu memadam pengguna '"+name+"' (Emel: "+email+")? Data ini akan dipadam kekal.", icon: "error", showCancelButton: true, confirmButtonColor: "#d33", confirmButtonText: "Ya, Padam" });
             if(!r.isConfirmed) return;
             showLoading(true, "MEMADAM PENGGUNA...");
-            const res = await runAPI('deleteUser', { ic: ic });
+            const res = await runAPI('deleteUser', { email: email });
             showLoading(false);
             if(res && res.status === 'success') { Swal.fire("Berjaya", res.message, "success"); fetchMasterUsers(); fetchMasterGroups(); }
             else { Swal.fire("Gagal", res ? res.message : "Unknown", "error"); }
@@ -1630,8 +1636,47 @@
             document.getElementById('btnSaveGroup').className = "flex-1 bg-blue-600 text-white py-4 rounded-xl font-black shadow-lg hover:bg-blue-500 transition-colors";
             document.getElementById('btnCancelEdit').classList.remove('hidden');
 
+            semakSenaraiEmel();
             document.getElementById('mGAdmin').focus();
             window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+
+        // --- EMEL SAHAJA (No. IC tidak digunakan lagi) ---
+        function emelSah(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || '').trim().toLowerCase()); }
+        function pecahSenaraiEmel(str) {
+            const sah = [], tidakSah = [], nampak = {};
+            String(str || '').split(/[,;\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean).forEach(e => {
+                if (emelSah(e)) { if (!nampak[e]) { nampak[e] = 1; sah.push(e); } }
+                else tidakSah.push(e);
+            });
+            return { sah: sah, tidakSah: tidakSah };
+        }
+        function semakSenaraiEmel() {
+            const adminEl = document.getElementById('mGAdmin');
+            const ahliEl = document.getElementById('mGMembers');
+            const kotak = document.getElementById('mGAmaranEmel');
+            if (!adminEl || !ahliEl || !kotak) return { admin: {sah:[],tidakSah:[]}, ahli: {sah:[],tidakSah:[]} };
+            const admin = pecahSenaraiEmel(adminEl.value);
+            const ahli = pecahSenaraiEmel(ahliEl.value);
+            const buruk = admin.tidakSah.concat(ahli.tidakSah);
+            if (buruk.length) {
+                document.getElementById('mGAmaranEmelTeks').innerText =
+                    buruk.length + ' entri bukan emel sah (contoh No. IC lama) dan tidak akan dapat log masuk Google: ' + buruk.join(', ');
+                kotak.classList.remove('hidden');
+            } else {
+                kotak.classList.add('hidden');
+            }
+            return { admin: admin, ahli: ahli };
+        }
+        function buangEntriBukanEmel() {
+            const adminEl = document.getElementById('mGAdmin');
+            const ahliEl = document.getElementById('mGMembers');
+            const sebelum = pecahSenaraiEmel(adminEl.value).tidakSah.length + pecahSenaraiEmel(ahliEl.value).tidakSah.length;
+            adminEl.value = pecahSenaraiEmel(adminEl.value).sah.join(', ');
+            ahliEl.value = pecahSenaraiEmel(ahliEl.value).sah.join(', ');
+            semakSenaraiEmel();
+            Swal.fire("Dibersihkan", sebelum + " entri bukan emel telah dibuang. Semak senarai, kemudian tekan SIMPAN PERUBAHAN.", "success");
         }
 
         function resetMasterForm() {
@@ -1644,6 +1689,7 @@
 
             document.getElementById('masterFormTitle').innerHTML = `<span class="material-icons text-sm mr-1">add_circle</span> DAFTAR KUMPULAN BAHARU`;
             document.getElementById('masterFormTitle').className = "text-sm font-bold text-green-400 mb-4 flex items-center";
+            semakSenaraiEmel();
             document.getElementById('btnSaveGroup').innerText = "DAFTAR KUMPULAN";
             document.getElementById('btnSaveGroup').className = "flex-1 bg-red-600 text-white py-4 rounded-xl font-black shadow-lg hover:bg-red-500 transition-colors";
             document.getElementById('btnCancelEdit').classList.add('hidden');
@@ -1652,15 +1698,24 @@
         async function submitMasterGroup() {
             const mode = document.getElementById('mGMode').value;
             const name = document.getElementById('mGName').value.trim();
-            const admin = document.getElementById('mGAdmin').value.trim();
-            const members = document.getElementById('mGMembers').value.trim();
+            const semak = semakSenaraiEmel();
+            const admin = semak.admin.sah.join(', ');
+            const members = semak.ahli.sah.join(', ');
 
-            if (!name || !admin) return Swal.fire("Ralat", "Sila isi sekurang-kurangnya Nama Kumpulan dan IC Admin.", "warning");
+            if (!name) return Swal.fire("Ralat", "Sila isi Nama Kumpulan.", "warning");
+            if (semak.admin.tidakSah.length || semak.ahli.tidakSah.length) {
+                return Swal.fire("Entri Bukan Emel", "Senarai mengandungi entri bukan emel sah: "
+                    + semak.admin.tidakSah.concat(semak.ahli.tidakSah).join(', ')
+                    + ". Gantikan dengan emel guru, atau tekan BUANG ENTRI BUKAN EMEL.", "error");
+            }
+            if (!admin) return Swal.fire("Ralat", "Sila isi sekurang-kurangnya satu Emel Admin Kumpulan yang sah.", "warning");
 
             if (mode === "new") {
                 showLoading(true, "MENDAFTAR KUMPULAN...");
                 const res = await runAPI('saveGroup', { groupName: name, adminEmail: admin, memberEmailsStr: members });
-                showLoading(false); if (res) { Swal.fire("Info", res, "success"); resetMasterForm(); fetchMasterGroups(); fetchMasterUsers(); } 
+                showLoading(false);
+                if (res && res.status === "success") { Swal.fire("Berjaya", res.message, "success"); resetMasterForm(); fetchMasterGroups(); fetchMasterUsers(); }
+                else if (res) { Swal.fire("Info", typeof res === 'string' ? res : res.message, "info"); }
             } else if (mode === "edit") {
                 showLoading(true, "MENGEMASKINI DATA...");
                 const res = await runAPI('updateGroup', { groupName: name, adminEmail: admin, memberEmailsStr: members });

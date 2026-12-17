@@ -31,7 +31,7 @@ function doPost(e) {
     const data = req.data;
     let result;
 
-    if (action === "login") result = verifyUserLogin(data.ic, data.password);
+    if (action === "login") result = verifyUserLogin(data.email || data.ic, data.password);
     else if (action === "signup") result = registerUserToDrive(data);
     else if (action === "getWeeks") result = getAvailableWeeks(data.group, data.role, data.userName);
     else if (action === "createWeek") result = backendCreateFolder(data.weekName, data.group);
@@ -51,9 +51,9 @@ function doPost(e) {
     else if (action === "updateGroup") result = backendUpdateGroup(data);
     else if (action === "deleteGroup") result = backendDeleteGroup(data.groupName);
     else if (action === "getAllUsers") result = backendGetAllUsers();
-    else if (action === "resetUserPassword") result = backendResetPassword(data.ic);
-    else if (action === "changePassword") result = backendChangePassword(data.ic, data.newPass);
-    else if (action === "deleteUser") result = backendDeleteUser(data.ic);
+    else if (action === "resetUserPassword") result = backendResetPassword(data.email || data.ic);
+    else if (action === "changePassword") result = backendChangePassword(data.email || data.ic, data.newPass);
+    else if (action === "deleteUser") result = backendDeleteUser(data.email || data.ic);
 
     // FUNGSI BAHARU 2026-12-18
     else if (action === "googleLogin") result = backendGoogleLogin(data);
@@ -74,7 +74,27 @@ function doPost(e) {
   }
 }
 
-function verifyUserLogin(ic, password) {
+
+// Emel sah sahaja — No. IC tidak lagi diterima di mana-mana.
+function emelSah_(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || "").trim().toLowerCase()); }
+function pecahSenaraiEmel_(str) {
+  const sah = [], tidakSah = [], nampak = {};
+  String(str || "").split(/[,;\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean).forEach(e => {
+    if (emelSah_(e)) { if (!nampak[e]) { nampak[e] = 1; sah.push(e); } }
+    else tidakSah.push(e);
+  });
+  return { sah: sah, tidakSah: tidakSah };
+}
+function sahkanSenaraiKumpulan_(adminEmail, memberEmailsStr) {
+  const admin = pecahSenaraiEmel_(adminEmail);
+  const ahli = pecahSenaraiEmel_(memberEmailsStr);
+  const buruk = admin.tidakSah.concat(ahli.tidakSah);
+  if (buruk.length) return { ralat: "Entri bukan emel sah: " + buruk.join(", ") + ". Sila guna emel guru sahaja, No. IC tidak lagi diterima." };
+  if (admin.sah.length === 0) return { ralat: "Sila isi sekurang-kurangnya satu Emel Admin Kumpulan yang sah." };
+  return { admin: admin.sah.join(", "), ahli: ahli.sah.join(", ") };
+}
+
+function verifyUserLogin(email, password) {
   try {
     const ss = getSS();
     const userSheet = ss.getSheetByName(SHEET_NAME_USER);
@@ -82,13 +102,13 @@ function verifyUserLogin(ic, password) {
     
     const userData = userSheet.getDataRange().getValues();
     let validUser = null;
-    const inputIC = ic.toString().trim().toLowerCase();
+    const inputEmail = String(email || "").trim().toLowerCase();
     
     for (let i = 1; i < userData.length; i++) {
-       let uIC = String(userData[i][2]).trim().toLowerCase();
-       if (uIC === inputIC) {
+       let uEmail = String(userData[i][2]).trim().toLowerCase();
+       if (uEmail === inputEmail) {
          if (String(userData[i][3]) === String(password)) {
-           validUser = { name: userData[i][1], ic: uIC }; 
+           validUser = { name: userData[i][1], email: uEmail }; 
          } else {
            return { found: false, message: "Kata laluan salah." };
          }
@@ -96,7 +116,7 @@ function verifyUserLogin(ic, password) {
        }
     }
     
-    if (!validUser) return { found: false, message: "IC tidak berdaftar." };
+    if (!validUser) return { found: false, message: "Emel tidak berdaftar." };
 
     const groupData = groupSheet ? groupSheet.getDataRange().getValues() : [];
     let accessList = [];
@@ -106,10 +126,10 @@ function verifyUserLogin(ic, password) {
        let admins = String(groupData[i][1]).toLowerCase().split(',').map(s=>s.trim());
        let members = String(groupData[i][3]).toLowerCase().split(',').map(s=>s.trim());
        
-       if (admins.includes(inputIC)) {
+       if (admins.includes(inputEmail)) {
          accessList.push({ group: gName, role: "ADMIN_KUMPULAN" });
        } 
-       else if (members.includes(inputIC)) {
+       else if (members.includes(inputEmail)) {
          accessList.push({ group: gName, role: "GURU" });
        }
     }
@@ -117,7 +137,7 @@ function verifyUserLogin(ic, password) {
     return { 
       found: true, 
       name: validUser.name, 
-      email: validUser.ic,
+      email: validUser.email,
       groups: accessList 
     };
 
@@ -128,12 +148,13 @@ function registerUserToDrive(data) {
   try {
     let sheet = getSheetSafe(SHEET_NAME_USER, ["Timestamp", "Nama", "Email", "Password", "Role", "Group"]);
     const allData = sheet.getDataRange().getValues();
-    const inputIC = data.ic.toString().trim().toLowerCase();
+    const inputEmail = String(data.email || data.ic || "").trim().toLowerCase();
+    if (!emelSah_(inputEmail)) return "Sila masukkan emel yang sah (Gmail/Delima). No. IC tidak digunakan lagi.";
     for (let i = 1; i < allData.length; i++) {
-      let sheetIC = allData[i][2] ? allData[i][2].toString().trim().toLowerCase() : "";
-      if (sheetIC === inputIC) return "No. IC ini sudah berdaftar.";
+      let sheetEmail = allData[i][2] ? allData[i][2].toString().trim().toLowerCase() : "";
+      if (sheetEmail === inputEmail) return "Emel ini sudah berdaftar.";
     }
-    sheet.appendRow([new Date(), data.name.trim(), inputIC, data.pass.trim(), "GURU", "PENDING"]);
+    sheet.appendRow([new Date(), data.name.trim(), inputEmail, data.pass.trim(), "GURU", "PENDING"]);
     return "Pendaftaran Berjaya! Sila maklumkan Admin.";
   } catch (err) { return "Gagal mendaftar: " + err.toString(); }
 }
@@ -219,15 +240,17 @@ function backendUpload(obj) {
 
 function saveGroup(groupName, adminEmail, memberEmailsStr) {
   try {
+    const semak = sahkanSenaraiKumpulan_(adminEmail, memberEmailsStr);
+    if (semak.ralat) return { status: "error", message: semak.ralat };
     const userSheet = getSheetSafe(SHEET_NAME_USER, ["Timestamp", "Nama", "Email", "Password", "Role", "Group"]);
     const groupFolder = DriveApp.getFolderById(MAIN_FOLDER_ID).createFolder(groupName);
     groupFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
     let groupSheet = getSheetSafe(SHEET_NAME_GROUPS, ["Nama Kumpulan", "Admin Emel", "Folder ID", "Ahli"]);
-    groupSheet.appendRow([groupName, adminEmail, groupFolder.getId(), memberEmailsStr]);
+    groupSheet.appendRow([groupName, semak.admin, groupFolder.getId(), semak.ahli]);
     
-    return "Kumpulan berjaya didaftarkan!";
-  } catch (e) { return "Ralat Kumpulan: " + e.toString(); }
+    return { status: "success", message: "Kumpulan berjaya didaftarkan!" };
+  } catch (e) { return { status: "error", message: "Ralat Kumpulan: " + e.toString() }; }
 }
 
 function getRatingsMap() {
@@ -245,11 +268,11 @@ function getAdminSubmissionsData(groupName, weekName) {
     const userSheet = getSS().getSheetByName(SHEET_NAME_USER);
     const groupSheet = getSS().getSheetByName(SHEET_NAME_GROUPS);
     const groupData = groupSheet.getDataRange().getValues();
-    let teacherICs = [];
+    let teacherEmails = [];
     
     for(let i=1; i<groupData.length; i++) {
         if(groupData[i][0] === groupName) {
-            teacherICs = String(groupData[i][3]).toLowerCase().split(',').map(s=>s.trim());
+            teacherEmails = String(groupData[i][3]).toLowerCase().split(',').map(s=>s.trim());
             break;
         }
     }
@@ -257,8 +280,8 @@ function getAdminSubmissionsData(groupName, weekName) {
     const users = userSheet.getDataRange().getValues();
     let teachers = [];
     for(let i=1; i<users.length; i++) {
-        let uIC = String(users[i][2]).toLowerCase().trim();
-        if(teacherICs.includes(uIC)) teachers.push(users[i][1]);
+        let uEmail = String(users[i][2]).toLowerCase().trim();
+        if(teacherEmails.includes(uEmail)) teachers.push(users[i][1]);
     }
 
     const folderSheet = getSS().getSheetByName(SHEET_NAME_FOLDERS);
@@ -547,8 +570,10 @@ function backendGetAllGroups() {
 function backendUpdateGroup(data) {
   try {
     const groupName = data.groupName;
-    const newAdminEmail = data.adminEmail.toString().trim().toLowerCase(); 
-    const newMembersStr = data.memberEmailsStr;
+    const semak = sahkanSenaraiKumpulan_(data.adminEmail, data.memberEmailsStr);
+    if (semak.ralat) return { status: "error", message: semak.ralat };
+    const newAdminEmail = semak.admin;
+    const newMembersStr = semak.ahli;
     
     const groupSheet = getSS().getSheetByName(SHEET_NAME_GROUPS);
 
@@ -586,7 +611,7 @@ function backendGetAllUsers() {
     for(let i=1; i<data.length; i++) {
       users.push({ 
         name: data[i][1], 
-        ic: data[i][2], 
+        email: data[i][2], 
         password: data[i][3], 
         group: data[i][5] 
       });
@@ -595,13 +620,13 @@ function backendGetAllUsers() {
   } catch(e) { return { status: "error", message: e.toString() }; }
 }
 
-function backendResetPassword(ic) {
+function backendResetPassword(email) {
   try {
     const sheet = getSS().getSheetByName(SHEET_NAME_USER);
     const data = sheet.getDataRange().getValues();
     let row = -1;
     for(let i=1; i<data.length; i++) {
-      if(data[i][2].toString().trim().toLowerCase() === ic.toString().trim().toLowerCase()) {
+      if(data[i][2].toString().trim().toLowerCase() === String(email || "").trim().toLowerCase()) {
         row = i + 1;
         break;
       }
@@ -614,13 +639,13 @@ function backendResetPassword(ic) {
   } catch(e) { return { status: "error", message: e.toString() }; }
 }
 
-function backendChangePassword(ic, newPass) {
+function backendChangePassword(email, newPass) {
   try {
     const sheet = getSheetSafe(SHEET_NAME_USER);
     const data = sheet.getDataRange().getValues();
     let row = -1;
     for(let i=1; i<data.length; i++) {
-      if(data[i][2].toString().trim().toLowerCase() === ic.toString().trim().toLowerCase()) {
+      if(data[i][2].toString().trim().toLowerCase() === String(email || "").trim().toLowerCase()) {
         row = i + 1;
         break;
       }
@@ -633,12 +658,12 @@ function backendChangePassword(ic, newPass) {
   } catch(e) { return { status: "error", message: e.toString() }; }
 }
 
-function backendDeleteUser(ic) {
+function backendDeleteUser(email) {
   const userSheet = getSS().getSheetByName(SHEET_NAME_USER);
   const uData = userSheet.getDataRange().getValues();
   let deleted = false;
   for(let i=uData.length-1; i>=1; i--) {
-     if(String(uData[i][2]).trim() === String(ic).trim()) {
+     if(String(uData[i][2]).trim().toLowerCase() === String(email || "").trim().toLowerCase()) {
        userSheet.deleteRow(i+1);
        deleted = true;
        break; 
@@ -651,15 +676,15 @@ function backendDeleteUser(ic) {
          const gData = groupSheet.getDataRange().getValues();
          for(let i=1; i<gData.length; i++) {
             let members = String(gData[i][3]).split(',').map(s=>s.trim());
-            if(members.includes(String(ic).trim())) {
-                let newM = members.filter(s => s !== String(ic).trim()).join(', ');
+            if(members.map(s => s.toLowerCase()).includes(String(email || "").trim().toLowerCase())) {
+                let newM = members.filter(s => s.toLowerCase() !== String(email || "").trim().toLowerCase()).join(', ');
                 groupSheet.getRange(i+1, 4).setValue(newM);
             }
          }
      }
      return { status: 'success', message: 'Pengguna berjaya dipadam.' };
   }
-  return { status: 'error', message: 'IC tidak dijumpai.' };
+  return { status: 'error', message: 'Emel tidak dijumpai.' };
 }
 
 // ============================================================
@@ -736,7 +761,6 @@ function backendGoogleLogin(data) {
       found: true,
       name: namaDaftar || namaGoogle || email,
       email: email,
-      ic: email,
       groups: groups
     };
   } catch (err) {
