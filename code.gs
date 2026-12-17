@@ -10,7 +10,47 @@ const SHEET_NAME_API = "API_KEY";
 const MASTER_CODE = "101010"; // sama dengan kod Akses Master Admin dalam index.html
 const GOOGLE_CLIENT_ID = "1069445355837-u97af72e6kh3olq6hd8tkpq6vboodn7n.apps.googleusercontent.com"; // sama dengan data-client_id dalam index.html
 
-function getSS() { return SpreadsheetApp.openById(SS_ID); }
+let _ssCache = null;
+function getSS() { if (!_ssCache) _ssCache = SpreadsheetApp.openById(SS_ID); return _ssCache; }
+
+// --- Prestasi penggunaan serentak ---
+// Baca hanya kolum yang perlu, bukan seluruh tab.
+function bacaTab_(name, cols) {
+  const sheet = getSS().getSheetByName(name);
+  if (!sheet) return [];
+  const rows = sheet.getLastRow();
+  if (rows < 1) return [];
+  return sheet.getRange(1, 1, rows, cols).getValues();
+}
+// Cache bacaan pendek: ramai pengguna serentak berkongsi hasil yang sama
+// dalam tempoh TTL, jadi pelayan tidak membaca tab penuh berulang kali.
+// Setiap tulisan menaikkan versi cache -> bacaan seterusnya segar semula.
+function versiCache_() {
+  try { return CacheService.getScriptCache().get('erph_ver') || '1'; } catch (e) { return '1'; }
+}
+function naikkanVersiCache_() {
+  try {
+    const c = CacheService.getScriptCache();
+    c.put('erph_ver', String((parseInt(c.get('erph_ver') || '1', 10) || 1) + 1), 21600);
+  } catch (e) {}
+}
+function cacheBaca_(key, ttl, fn) {
+  let cache = null, kunci = key + '|v' + versiCache_();
+  try {
+    cache = CacheService.getScriptCache();
+    const ada = cache.get(kunci);
+    if (ada) return JSON.parse(ada);
+  } catch (e) { cache = null; }
+  const hasil = fn();
+  try { if (cache) cache.put(kunci, JSON.stringify(hasil), ttl); } catch (e) {}
+  return hasil;
+}
+// Kunci tulisan: elak dua pengguna serentak bertindih baris / pendua.
+function denganKunci_(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { status: "error", message: "Pelayan sedang sibuk dengan pengguna lain. Sila cuba sekali lagi." };
+  try { return fn(); } finally { lock.releaseLock(); }
+}
 function getSheetSafe(name, headers) {
   const ss = getSS();
   let sheet = ss.getSheetByName(name);
@@ -28,8 +68,12 @@ function doPost(e) {
   try {
     const req = JSON.parse(e.postData.contents);
     const action = req.action;
-    const data = req.data;
+    const data = req.data || {};
     let result;
+    const TINDAKAN_TULIS = ["signup", "createWeek", "saveGroup", "updateGroup", "deleteGroup",
+      "resetUserPassword", "changePassword", "deleteUser", "reorderWeeks", "renameWeek",
+      "deleteWeek", "deleteFile", "rateStar", "saveReflection", "setLicense"];
+    const jalankan = function() {
 
     if (action === "login") result = verifyUserLogin(data.email || data.ic, data.password);
     else if (action === "signup") result = registerUserToDrive(data);
@@ -64,9 +108,17 @@ function doPost(e) {
     else if (action === "deleteWeek") result = backendDeleteWeek(data);
     else if (action === "deleteFile") result = backendDeleteFile(data);
     else if (action === "saveReflection") result = backendSaveReflection(data);
+    else if (action === "getMasterData") result = backendGetMasterData();
+    else if (action === "getPublicLeaderboard") result = backendGetPublicLeaderboard(data);
+    else if (action === "getPublicChecklist") result = backendGetPublicChecklist(data);
     else if (action === "getLicense") result = backendGetLicense();
     else if (action === "setLicense") result = backendSetLicense(data);
     else result = { status: "error", message: "Action tidak dikenali: " + action };
+    return result;
+    };
+    if (TINDAKAN_TULIS.indexOf(action) !== -1) result = denganKunci_(jalankan);
+    else jalankan();
+    if (action === "upload" || action === "saveComment" || TINDAKAN_TULIS.indexOf(action) !== -1) naikkanVersiCache_();
 
     return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -159,7 +211,19 @@ function registerUserToDrive(data) {
   } catch (err) { return "Gagal mendaftar: " + err.toString(); }
 }
 
+// Format nama folder minggu DIKUNCI: MINGGU 1 hingga MINGGU 44 sahaja
+// (MAKLUMAT UTAMA kekal dibenarkan sebagai folder khas sedia ada).
+function normalNamaMinggu_(nama) {
+  return String(nama || "").trim().replace(/\s+/g, " ").toUpperCase();
+}
+function namaMingguSah_(nama) {
+  return /^MINGGU (?:[1-9]|[1-3][0-9]|4[0-4])$/.test(nama) || nama === "MAKLUMAT UTAMA";
+}
+const MESEJ_FORMAT_MINGGU = "Nama folder tidak diterima. Format wajib: MINGGU 1 hingga MINGGU 44 (contoh: MINGGU 1, MINGGU 44).";
+
 function backendCreateFolder(weekName, groupName) {
+  weekName = normalNamaMinggu_(weekName);
+  if (!namaMingguSah_(weekName)) return { status: "error", message: MESEJ_FORMAT_MINGGU };
   try {
     const groupSheet = getSS().getSheetByName(SHEET_NAME_GROUPS);
     if(!groupSheet) return { status: "error", message: "Tab 'groups' tiada." };
@@ -167,6 +231,12 @@ function backendCreateFolder(weekName, groupName) {
     let targetParentId = MAIN_FOLDER_ID;
     for(let i=1; i<groups.length; i++) { if(groups[i][0] === groupName) { targetParentId = groups[i][2]; break; } }
     
+    const folderSedia = bacaTab_(SHEET_NAME_FOLDERS, 4);
+    for (let i = 1; i < folderSedia.length; i++) {
+      if (folderSedia[i][3] === groupName && normalNamaMinggu_(folderSedia[i][0]) === weekName) {
+        return { status: "error", message: "Folder '" + weekName + "' sudah wujud dalam kumpulan ini." };
+      }
+    }
     const newFolder = DriveApp.getFolderById(targetParentId).createFolder(weekName);
     newFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     
@@ -177,43 +247,29 @@ function backendCreateFolder(weekName, groupName) {
 }
 
 function getAvailableWeeks(groupName, role, userName) {
-  const sheet = getSS().getSheetByName(SHEET_NAME_FOLDERS);
-  if(!sheet) return [];
-  const data = sheet.getDataRange().getValues().slice(1);
-  const weeks = data.filter(r => r[3] === groupName).map(r => r[0]).reverse();
-
-  if (!role) return weeks;
-
-  const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment"]);
-  const rateData = rateSheet.getDataRange().getValues();
-  
-  let result = [];
-
-  weeks.forEach(w => {
+  return cacheBaca_('weeks|' + groupName + '|' + (role || '') + '|' + (userName || ''), 15, function() {
+    const data = bacaTab_(SHEET_NAME_FOLDERS, 4).slice(1);
+    const weeks = data.filter(r => r[3] === groupName).map(r => r[0]).reverse();
+    if (!role) return weeks;
+    const rateData = bacaTab_(SHEET_NAME_RATINGS, 7);
+    const kira = {};
+    for (let i = 1; i < rateData.length; i++) {
+      const r = rateData[i];
+      if (r[1] !== groupName) continue;
+      if (role === 'GURU' && r[3] !== userName) continue;
+      const k = r[2];
+      if (!kira[k]) kira[k] = { total: 0, verified: 0 };
+      kira[k].total++;
+      if ((parseInt(r[6]) || 0) > 0) kira[k].verified++;
+    }
+    return weeks.map(w => {
+      const k = kira[w] || { total: 0, verified: 0 };
       let status = 'DEFAULT';
-      
-      if (role === 'GURU') {
-          let myFiles = rateData.filter(r => r[1] === groupName && r[2] === w && r[3] === userName);
-          let total = myFiles.length;
-          let verified = myFiles.filter(r => (parseInt(r[6]) || 0) > 0).length;
-
-          if (total === 0) status = 'RED'; 
-          else if (verified < total) status = 'YELLOW'; 
-          else if (verified === total) status = 'BLUE'; 
-      }
-      else if (role === 'ADMIN') {
-          let allFiles = rateData.filter(r => r[1] === groupName && r[2] === w);
-          let total = allFiles.length;
-          let verified = allFiles.filter(r => (parseInt(r[6]) || 0) > 0).length;
-          
-          if (total > 0 && verified < total) status = 'RED'; 
-          else if (total > 0 && verified === total) status = 'YELLOW'; 
-      }
-      
-      result.push({ name: w, status: status });
+      if (role === 'GURU') status = k.total === 0 ? 'RED' : (k.verified < k.total ? 'YELLOW' : 'BLUE');
+      else if (role === 'ADMIN') status = (k.total > 0 && k.verified < k.total) ? 'RED' : (k.total > 0 ? 'YELLOW' : 'DEFAULT');
+      return { name: w, status: status };
+    });
   });
-
-  return result;
 }
 
 function backendUpload(obj) {
@@ -232,7 +288,11 @@ function backendUpload(obj) {
     newFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     
     const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment"]);
-    rateSheet.appendRow([new Date(), obj.group, obj.week, obj.userName, newFile.getId(), newFileName, 0, ""]);
+    const hasilAppend = denganKunci_(function() {
+      rateSheet.appendRow([new Date(), obj.group, obj.week, obj.userName, newFile.getId(), newFileName, 0, ""]);
+      return { status: "success" };
+    });
+    if (hasilAppend.status !== "success") return "Ralat Upload: pelayan sibuk, sila cuba lagi.";
 
     return newFile.getUrl();
   } catch(e) { return "Ralat Upload: " + e.toString(); }
@@ -253,9 +313,8 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
   } catch (e) { return { status: "error", message: "Ralat Kumpulan: " + e.toString() }; }
 }
 
-function getRatingsMap() {
-  const sheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating"]);
-  const data = sheet.getDataRange().getValues();
+function getRatingsMap(rawSediaAda) {
+  const data = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 10);
   let map = {};
   for(let i=1; i<data.length; i++) {
     map[data[i][4]] = { rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0, reflection: data[i][9] || "" };
@@ -264,6 +323,7 @@ function getRatingsMap() {
 }
 
 function getAdminSubmissionsData(groupName, weekName) {
+  return cacheBaca_('adminData|' + groupName + '|' + weekName, 15, function() {
   try {
     const userSheet = getSS().getSheetByName(SHEET_NAME_USER);
     const groupSheet = getSS().getSheetByName(SHEET_NAME_GROUPS);
@@ -321,9 +381,11 @@ function getAdminSubmissionsData(groupName, weekName) {
 
     return { status: "success", data: dashboardData };
   } catch(e) { return { status: "error", message: e.toString() }; }
+  });
 }
 
 function getTeacherFiles(groupName, weekName, userName) {
+  return cacheBaca_('teacherFiles|' + groupName + '|' + weekName + '|' + userName, 15, function() {
   try {
     const folderSheet = getSS().getSheetByName(SHEET_NAME_FOLDERS);
     const folderData = folderSheet.getDataRange().getValues();
@@ -336,8 +398,9 @@ function getTeacherFiles(groupName, weekName, userName) {
     const folder = DriveApp.getFolderById(targetId);
     const files = folder.getFiles();
     let list = [];
-    const ratingMap = getRatingsMap();
-    
+    const rawRatings = bacaTab_(SHEET_NAME_RATINGS, 10);
+    const ratingMap = getRatingsMap(rawRatings);
+
     while(files.hasNext()) {
         let f = files.next();
         if(f.getName().includes("[" + userName + "]")) {
@@ -349,11 +412,12 @@ function getTeacherFiles(groupName, weekName, userName) {
         }
     }
     
-    let scores = calculateCumulativeScore(groupName);
+    let scores = calculateCumulativeScore(groupName, rawRatings);
     let myScore = scores[userName] ? parseFloat(scores[userName].toFixed(2)) : 0;
     
     return { status: "success", files: list, cumulativeScore: myScore };
   } catch(e) { return { status: "error", message: e.toString() }; }
+  });
 }
 
 // --- NEW RATING LOGIC ---
@@ -407,12 +471,19 @@ function backendSaveComment(data) {
        }
      }
 
-     if(rowToUpdate !== -1) {
-       sheet.getRange(rowToUpdate, 8).setValue(data.comment);
-       sheet.getRange(rowToUpdate, 9).setValue(aiRating);
-     } else {
-       sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, 0, data.comment, aiRating]);
-     }
+     const hasilTulis = denganKunci_(function() {
+       // Cari semula baris dalam kunci (mungkin berubah semasa AI berjalan)
+       const segar = sheet.getDataRange().getValues();
+       let baris = -1;
+       for (let i = 1; i < segar.length; i++) { if (segar[i][4] === data.fileId) { baris = i + 1; break; } }
+       if (baris !== -1) {
+         sheet.getRange(baris, 8, 1, 2).setValues([[data.comment, aiRating]]);
+       } else {
+         sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, 0, data.comment, aiRating]);
+       }
+       return { status: "success" };
+     });
+     if (hasilTulis.status !== "success") return hasilTulis;
      
      let msg = "Komen Disimpan.";
      if(aiError) msg += " " + aiError;
@@ -487,9 +558,8 @@ function callGroqAI(apiKey = "", comment = "") {
   return Math.min(Math.max(rating, 0), 5);
 }
 
-function calculateCumulativeScore(group) {
-  const sheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment"]);
-  const raw = sheet.getDataRange().getValues();
+function calculateCumulativeScore(group, rawSediaAda) {
+  const raw = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 7);
   let temp = {}; 
   
   for(let i=1; i<raw.length; i++) {
@@ -517,6 +587,7 @@ function calculateCumulativeScore(group) {
 }
 
 function backendGetLeaderboard(data) {
+   return cacheBaca_('leaderboard|' + (data && data.group), 20, function() {
    try {
       let scores = calculateCumulativeScore(data.group);
       let arr = [];
@@ -527,9 +598,11 @@ function backendGetLeaderboard(data) {
       
       return { status: "success", data: arr.slice(0, 3) };
    } catch(e) { return { status: "error", message: e.toString() }; }
+   });
 }
 
 function backendGetGlobalStats() {
+  return cacheBaca_('globalStats', 30, function() {
     try {
         const sheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment"]);
         const raw = sheet.getDataRange().getValues();
@@ -552,9 +625,11 @@ function backendGetGlobalStats() {
         result.sort((a, b) => b.total - a.total);
         return { status: "success", data: result };
     } catch(e) { return { status: "error", message: e.toString() }; }
+  });
 }
 
 function backendGetAllGroups() {
+  return cacheBaca_('allGroups', 30, function() {
   try {
     const groupSheet = getSS().getSheetByName(SHEET_NAME_GROUPS);
     if (!groupSheet) return { status: "success", data: [] };
@@ -565,6 +640,7 @@ function backendGetAllGroups() {
     }
     return { status: "success", data: result };
   } catch(e) { return { status: "error", message: e.toString() }; }
+  });
 }
 
 function backendUpdateGroup(data) {
@@ -604,6 +680,7 @@ function backendDeleteGroup(groupName) {
 }
 
 function backendGetAllUsers() {
+  return cacheBaca_('allUsers', 30, function() {
   try {
     const sheet = getSS().getSheetByName(SHEET_NAME_USER);
     const data = sheet.getDataRange().getValues();
@@ -618,6 +695,22 @@ function backendGetAllUsers() {
     }
     return { status: "success", data: users };
   } catch(e) { return { status: "error", message: e.toString() }; }
+  });
+}
+
+// Satu panggilan untuk seluruh panel Master (dulu 4 panggilan berasingan).
+function backendGetMasterData() {
+  const groups = backendGetAllGroups();
+  const users = backendGetAllUsers();
+  const stats = backendGetGlobalStats();
+  const lesen = backendGetLicense();
+  return {
+    status: "success",
+    groups: groups.data || [],
+    users: users.data || [],
+    stats: stats.data || [],
+    endDate: lesen.endDate || ""
+  };
 }
 
 function backendResetPassword(email) {
@@ -850,9 +943,10 @@ function cariBarisFolder_(sheet, weekName, groupName) {
 function backendRenameWeek(data) {
   try {
     const oldName = String(data.oldName || "").trim();
-    const newName = String(data.newName || "").trim();
+    const newName = normalNamaMinggu_(data.newName);
     const group = data.group;
     if (!oldName || !newName) return { status: "error", message: "Nama minggu tidak lengkap." };
+    if (!namaMingguSah_(newName)) return { status: "error", message: MESEJ_FORMAT_MINGGU };
 
     const sheet = getSS().getSheetByName(SHEET_NAME_FOLDERS);
     if (!sheet) return { status: "error", message: "Tab Folders tiada." };
@@ -967,4 +1061,162 @@ function testGroqAI() {
   } catch (e) {
     Logger.log("Ralat: " + e.message);
   }
+}
+
+// ============================================================
+// PAPAN PENDAHULU AWAM (paparan hadapan sebelum log masuk)
+// Tapisan: kumpulan / keseluruhan + minggu ini / bulan ini /
+// sepanjang tahun (ikut tarikh rekod RPH, zon Asia/Kuala_Lumpur).
+// Semua pengguna berdaftar dipaparkan, termasuk 0 bintang.
+// ============================================================
+function backendGetPublicLeaderboard(data) {
+  const kumpulan = String((data && data.group) || "");
+  const tempoh = ["minggu", "bulan", "tahun"].indexOf(data && data.tempoh) !== -1 ? data.tempoh : "tahun";
+  return cacheBaca_('leaderboardAwam|' + kumpulan + '|' + tempoh, 30, function() {
+    try {
+      const zon = "Asia/Kuala_Lumpur";
+      const kini = new Date();
+      const bahagian = Utilities.formatDate(kini, zon, "yyyy-MM-dd").split("-").map(Number);
+      const hariIni = new Date(bahagian[0], bahagian[1] - 1, bahagian[2]);
+      let mula, label;
+      if (tempoh === "minggu") {
+        const offsetIsnin = (hariIni.getDay() + 6) % 7;
+        mula = new Date(hariIni); mula.setDate(hariIni.getDate() - offsetIsnin);
+        label = "Minggu Ini";
+      } else if (tempoh === "bulan") {
+        mula = new Date(bahagian[0], bahagian[1] - 1, 1);
+        label = "Bulan Ini";
+      } else {
+        mula = new Date(bahagian[0], 0, 1);
+        label = "Sepanjang Tahun " + bahagian[0];
+      }
+      const akhir = new Date(hariIni); akhir.setDate(hariIni.getDate() + 1);
+
+      const kumpulanData = bacaTab_(SHEET_NAME_GROUPS, 4);
+      const senaraiKumpulan = [];
+      const ahliKumpulan = {};
+      for (let i = 1; i < kumpulanData.length; i++) {
+        const namaK = String(kumpulanData[i][0] || "").trim();
+        if (!namaK) continue;
+        senaraiKumpulan.push(namaK);
+        ahliKumpulan[namaK] = pecahSenaraiEmel_(String(kumpulanData[i][1] || "") + "," + String(kumpulanData[i][3] || "")).sah;
+      }
+
+      const penggunaData = bacaTab_(SHEET_NAME_USER, 6);
+      const peta = {};
+      for (let i = 1; i < penggunaData.length; i++) {
+        const nama = String(penggunaData[i][1] || "").trim();
+        const emel = String(penggunaData[i][2] || "").trim().toLowerCase();
+        if (!nama || !emelSah_(emel)) continue;
+        const kumpulanPengguna = senaraiKumpulan.filter(k => ahliKumpulan[k].indexOf(emel) !== -1);
+        if (kumpulan && kumpulanPengguna.indexOf(kumpulan) === -1) continue;
+        peta[nama.toLowerCase()] = {
+          name: nama,
+          group: kumpulan || kumpulanPengguna[0] || "",
+          total: 0, files: 0, rated: 0
+        };
+      }
+
+      const rekod = bacaTab_(SHEET_NAME_RATINGS, 7);
+      for (let i = 1; i < rekod.length; i++) {
+        const r = rekod[i];
+        if (kumpulan && String(r[1]) !== kumpulan) continue;
+        const masa = r[0] instanceof Date ? r[0] : new Date(r[0]);
+        if (isNaN(masa.getTime())) continue;
+        const masaKL = new Date(Utilities.formatDate(masa, zon, "yyyy-MM-dd'T'HH:mm:ss"));
+        if (masaKL < mula || masaKL >= akhir) continue;
+        const nama = String(r[3] || "").trim();
+        if (!nama) continue;
+        const kunci = nama.toLowerCase();
+        if (!peta[kunci]) {
+          if (kumpulan && String(r[1]) !== kumpulan) continue;
+          peta[kunci] = { name: nama, group: String(r[1] || ""), total: 0, files: 0, rated: 0 };
+        }
+        const bintang = parseInt(r[6]) || 0;
+        peta[kunci].total += bintang;
+        peta[kunci].files++;
+        if (bintang > 0) peta[kunci].rated++;
+      }
+
+      const senarai = Object.keys(peta).map(k => peta[k])
+        .sort((a, b) => (b.total - a.total) || (b.rated - a.rated) || a.name.localeCompare(b.name));
+      return { status: "success", group: kumpulan, tempoh: tempoh, label: label,
+               groups: senaraiKumpulan, data: senarai };
+    } catch (e) { return { status: "error", message: e.toString() }; }
+  });
+}
+
+// ============================================================
+// DASHBOARD SENARAI SEMAK HANTARAN RPH (paparan hadapan)
+// Siapa sudah hantar / belum hantar RPH pada minggu dipilih,
+// mengikut kumpulan. Lalai: kumpulan pertama + minggu terkini.
+// ============================================================
+function backendGetPublicChecklist(data) {
+  const kumpulanDiminta = String((data && data.group) || "");
+  const mingguDiminta = normalNamaMinggu_(data && data.week);
+  return cacheBaca_('checklistAwam|' + kumpulanDiminta + '|' + mingguDiminta, 30, function() {
+    try {
+      const kumpulanData = bacaTab_(SHEET_NAME_GROUPS, 4);
+      const senaraiKumpulan = [];
+      const emelAhli = {};
+      for (let i = 1; i < kumpulanData.length; i++) {
+        const namaK = String(kumpulanData[i][0] || "").trim();
+        if (!namaK) continue;
+        senaraiKumpulan.push(namaK);
+        emelAhli[namaK] = pecahSenaraiEmel_(String(kumpulanData[i][3] || "")).sah;
+      }
+      const kumpulan = senaraiKumpulan.indexOf(kumpulanDiminta) !== -1
+        ? kumpulanDiminta : (senaraiKumpulan[0] || "");
+
+      const folderData = bacaTab_(SHEET_NAME_FOLDERS, 4);
+      const mingguKumpulan = [];
+      for (let i = 1; i < folderData.length; i++) {
+        if (folderData[i][3] === kumpulan) mingguKumpulan.push(String(folderData[i][0]));
+      }
+      const mingguSah = mingguKumpulan.filter(m => /^MINGGU \d+$/.test(normalNamaMinggu_(m)))
+        .sort((a, b) => parseInt(a.replace(/\D/g, ""), 10) - parseInt(b.replace(/\D/g, ""), 10));
+      const minggu = mingguKumpulan.indexOf(mingguDiminta) !== -1
+        ? mingguDiminta : (mingguSah[mingguSah.length - 1] || mingguKumpulan[mingguKumpulan.length - 1] || "");
+
+      const penggunaData = bacaTab_(SHEET_NAME_USER, 6);
+      const namaIkutEmel = {};
+      for (let i = 1; i < penggunaData.length; i++) {
+        const emel = String(penggunaData[i][2] || "").trim().toLowerCase();
+        if (emel) namaIkutEmel[emel] = String(penggunaData[i][1] || "").trim();
+      }
+
+      const hantaran = {};
+      const rekod = bacaTab_(SHEET_NAME_RATINGS, 7);
+      for (let i = 1; i < rekod.length; i++) {
+        if (String(rekod[i][1]) !== kumpulan || String(rekod[i][2]) !== minggu) continue;
+        const nama = String(rekod[i][3] || "").trim();
+        if (!nama) continue;
+        const kunci = nama.toLowerCase();
+        if (!hantaran[kunci]) hantaran[kunci] = { files: 0, total: 0, reviewed: 0, pendingReview: 0 };
+        const bintang = parseInt(rekod[i][6]) || 0;
+        hantaran[kunci].files++;
+        hantaran[kunci].total += bintang;
+        // Disemak ketua kumpulan = sudah diberi bintang; 0 bintang = belum disemak.
+        if (bintang > 0) hantaran[kunci].reviewed++;
+        else hantaran[kunci].pendingReview++;
+      }
+
+      const ahli = (emelAhli[kumpulan] || []).map(emel => {
+        const nama = namaIkutEmel[emel] || emel;
+        const h = hantaran[nama.toLowerCase()] || { files: 0, total: 0, reviewed: 0, pendingReview: 0 };
+        return { name: nama, email: emel, submitted: h.files > 0, files: h.files, total: h.total,
+                 reviewed: h.reviewed, pendingReview: h.pendingReview,
+                 fullyReviewed: h.files > 0 && h.pendingReview === 0 };
+      }).sort((a, b) => (b.submitted - a.submitted) || a.name.localeCompare(b.name));
+
+      const sudah = ahli.filter(a => a.submitted).length;
+      const failBelumSemak = ahli.reduce((j, a) => j + a.pendingReview, 0);
+      const guruBelumSemak = ahli.filter(a => a.pendingReview > 0).length;
+      return { status: "success", groups: senaraiKumpulan, group: kumpulan,
+               weeks: mingguKumpulan.slice().reverse(), week: minggu,
+               data: ahli, submitted: sudah, totalMembers: ahli.length,
+               pendingReviewFiles: failBelumSemak, pendingReviewTeachers: guruBelumSemak,
+               percent: ahli.length ? Math.round(sudah / ahli.length * 100) : 0 };
+    } catch (e) { return { status: "error", message: e.toString() }; }
+  });
 }
