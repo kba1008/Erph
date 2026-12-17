@@ -2,8 +2,8 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycby1PPdcr9sMb5ehyrXNWG8poWpK8sLTBIy0c2FSDAyl9xr3piicU_BKF2-ZxNVEHbT0TA/exec",
-        GEMINI_RPH_URL: "https://share.gemini.google/cuqzFFCdP0yC"
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
+        GEMINI_RPH_URL: "https://share.gemini.google/r4ydslVkJJjV"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1116,6 +1116,43 @@
         .kad-sticky .isi{font-size:13px;font-weight:700;line-height:1.45;margin-top:4px;white-space:pre-wrap}
         .kad-sticky .kaki{font-size:10px;font-weight:900;color:#92400E;margin-top:8px;text-transform:uppercase;letter-spacing:.06em}
         .swal2-container{z-index:10050!important}
+
+        /* Popup Tahniah hantaran RPH */
+        #popupTahniah{position:fixed;inset:0;z-index:10060;display:none;align-items:center;justify-content:center;
+            padding:18px;background:rgba(5,15,34,.66);backdrop-filter:blur(8px)}
+        #popupTahniah.buka{display:flex}
+        .tahniah-kad{position:relative;width:min(440px,100%);overflow:hidden;border-radius:30px;text-align:center;
+            padding:38px 30px 30px;color:#fff;border:2px solid rgba(255,255,255,.45);
+            background:radial-gradient(circle at 18% 8%,rgba(56,189,248,.75),transparent 42%),
+                       radial-gradient(circle at 88% 16%,rgba(244,114,182,.72),transparent 44%),
+                       linear-gradient(145deg,#071A3D,#123B8F 52%,#6D28D9);
+            box-shadow:0 38px 90px -22px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,255,255,.55);
+            animation:tahniahMasuk .55s cubic-bezier(.2,1.45,.35,1) both}
+        @keyframes tahniahMasuk{from{opacity:0;transform:translateY(34px) scale(.86)}to{opacity:1;transform:none}}
+        .tahniah-trofi{width:104px;height:104px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+            font-size:54px;background:radial-gradient(circle at 32% 24%,#FFF7CC,#FACC15 48%,#D97706);
+            border:4px solid rgba(255,255,255,.82);
+            box-shadow:0 22px 42px -14px rgba(250,204,21,.85),inset 0 -12px 22px rgba(146,64,14,.35),inset 0 10px 18px rgba(255,255,255,.75);
+            animation:trofiLompat 1.15s ease-in-out infinite alternate}
+        @keyframes trofiLompat{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+        .tahniah-tajuk{font-size:42px;line-height:1;font-weight:900;letter-spacing:.01em;
+            background:linear-gradient(92deg,#FFF7CC,#FDE68A 38%,#fff 55%,#FACC15);
+            -webkit-background-clip:text;background-clip:text;color:transparent;
+            filter:drop-shadow(0 4px 14px rgba(250,204,21,.38))}
+        .tahniah-sub{margin-top:9px;font-size:15px;font-weight:700;color:#E0F2FE;line-height:1.5}
+        .tahniah-butiran{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+        .tahniah-butiran div{border-radius:18px;padding:13px 10px;background:rgba(255,255,255,.15);
+            border:1.5px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+        .tahniah-butiran small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.16em;color:#BAE6FD}
+        .tahniah-butiran b{display:block;margin-top:3px;font-size:17px;color:#fff;overflow-wrap:anywhere}
+        .tahniah-btn{width:100%;border:0;border-radius:18px;padding:15px 18px;font-size:15px;font-weight:900;cursor:pointer;
+            color:#713F12;background:linear-gradient(180deg,#FEF08A,#FACC15);
+            box-shadow:0 16px 30px -12px rgba(250,204,21,.9),inset 0 2px 0 rgba(255,255,255,.9);transition:transform .15s}
+        .tahniah-btn:hover{transform:translateY(-2px) scale(1.015)}
+        .konfeti{position:absolute;top:-18px;width:10px;height:16px;border-radius:3px;pointer-events:none;
+            animation:konfetiJatuh linear forwards}
+        @keyframes konfetiJatuh{to{transform:translateY(560px) rotate(720deg);opacity:.15}}
+        @media (prefers-reduced-motion:reduce){.tahniah-kad,.tahniah-trofi,.konfeti{animation:none!important}}
         .se-thumb-bar{width:118px;flex:0 0 118px;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;
             background:rgba(5,15,34,.55);border-left:1px solid rgba(125,211,252,.25)}
         .se-thumb{cursor:pointer;border-radius:10px;overflow:hidden;border:2.5px solid rgba(191,219,254,.35);background:#fff;
@@ -1160,6 +1197,20 @@
 </head>
 <body class="tema-korporat">
 
+
+    <div id="popupTahniah" role="dialog" aria-modal="true" aria-labelledby="tahniahTajuk">
+        <div class="tahniah-kad" id="tahniahKad">
+            <div class="tahniah-trofi">🏆</div>
+            <div class="tahniah-tajuk" id="tahniahTajuk">TAHNIAH!</div>
+            <p class="tahniah-sub" id="tahniahSub">RPH anda berjaya dihantar.</p>
+            <div class="tahniah-butiran">
+                <div><small>FAIL DIHANTAR</small><b id="tahniahBilFail">1 fail</b></div>
+                <div><small>MINGGU</small><b id="tahniahMinggu">MINGGU 1</b></div>
+            </div>
+            <p class="tahniah-sub" style="font-size:12.5px;margin:0 0 18px">⭐ Menunggu semakan dan bintang ketua kumpulan. Teruskan usaha cemerlang, cikgu!</p>
+            <button class="tahniah-btn" onclick="tutupPopupTahniah()">🎉 TERIMA KASIH</button>
+        </div>
+    </div>
     <div id="loading" class="loading-overlay">
         <div class="text-center">
             <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-pink-500 mb-4"></div>
@@ -2438,6 +2489,36 @@
             window.open(url, '_blank', 'noopener');
         }
 
+
+        function popupTahniahHantar(bilFail, minggu) {
+            const pop = document.getElementById('popupTahniah');
+            const kad = document.getElementById('tahniahKad');
+            if (!pop || !kad) return;
+            document.getElementById('tahniahBilFail').innerText = bilFail + ' fail';
+            document.getElementById('tahniahMinggu').innerText = minggu || '-';
+            document.getElementById('tahniahSub').innerText =
+                bilFail + ' fail RPH anda berjaya dihantar ke folder ' + (minggu || 'minggu ini') + '.';
+            kad.querySelectorAll('.konfeti').forEach(k => k.remove());
+            const warna = ['#FACC15', '#38BDF8', '#F472B6', '#4ADE80', '#fff', '#FB923C'];
+            for (let i = 0; i < 64; i++) {
+                const k = document.createElement('span');
+                k.className = 'konfeti';
+                k.style.left = (Math.random() * 100) + '%';
+                k.style.background = warna[i % warna.length];
+                k.style.animationDuration = (1.7 + Math.random() * 1.8) + 's';
+                k.style.animationDelay = (Math.random() * 0.7) + 's';
+                k.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+                if (i % 3 === 0) k.style.borderRadius = '50%';
+                kad.appendChild(k);
+            }
+            pop.classList.add('buka');
+        }
+        function tutupPopupTahniah() {
+            document.getElementById('popupTahniah').classList.remove('buka');
+            const sejarah = document.getElementById('teacherFilesArea');
+            if (sejarah) sejarah.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
         async function uploadRPH() {
             const wk = document.getElementById('selectedWeek').value;
             const fileInput = document.getElementById('fileInp');
@@ -2467,7 +2548,7 @@
             showLoading(false);
             
             if(errors.length === 0) {
-                 Swal.fire("Tahniah", `${success} fail berjaya dihantar!`, "success");
+                 popupTahniahHantar(success, wk);
                  fileInput.value = "";
                  fetchTeacherFiles(wk);
                  doAction('getWeeksGuru');
@@ -3676,7 +3757,7 @@
             const baris = [];
             item.forEach(it => {
                 let b = baris.find(b => Math.abs(b.y - it.y) < Math.max(3, it.fon * 0.45) &&
-                    it.x > b.x + b.w - it.fon && it.x - (b.x + b.w) < it.fon * 3.2);
+                    it.x > b.x + b.w - it.fon && it.x - (b.x + b.w) < it.fon * 1.7);
                 if (!b) { b = { teks: '', x: it.x, y: it.y, w: 0, h: it.h, fon: it.fon, hujung: it.x }; baris.push(b); }
                 const jarak = it.x - b.hujung;
                 b.teks += (b.teks && jarak > it.fon * 0.22 ? ' ' : '') + it.teks;
@@ -3684,8 +3765,32 @@
                 b.h = Math.max(b.h, it.h); b.fon = Math.max(b.fon, it.fon);
                 b.hujung = it.x + it.w;
             });
-            return baris.filter(b => b.teks.trim()).map((b, i) => ({
-                id: 'ta' + i, teks: b.teks.trim(), x: b.x, y: b.y, w: b.w, h: b.h, fon: Math.round(b.fon * 10) / 10, diganti: false
+            const bersih = baris.filter(b => b.teks.trim())
+                .sort((a, b) => (a.y - b.y) || (a.x - b.x));
+            // RPH padat: item bernombor/berbullet, tajuk dan baris label ialah
+            // blok sendiri — klik satu ayat tidak boleh menampal seluruh lajur.
+            const mulaBaharu = t => /^\s*(\d{1,2}[.)]|•|·|✓|✔|★|[-–]\s)/.test(t) ||
+                /^[A-Z][A-Za-z0-9/&(). ]{1,28}\s*:/.test(t);
+            const perenggan = [];
+            bersih.forEach(b => {
+                const p = mulaBaharu(b.teks) ? null : perenggan
+                    .map(p => ({ p: p, jarakY: b.y - (p.y + p.h) }))
+                    .filter(c => {
+                        const bertindihX = Math.min(c.p.x + c.p.w, b.x + b.w) - Math.max(c.p.x, b.x);
+                        return c.jarakY > -b.fon * 0.4 && c.jarakY < b.fon * 0.65 &&
+                            Math.abs(b.x - c.p.x) < b.fon * 2.4 && bertindihX > Math.min(c.p.w, b.w) * 0.45 &&
+                            b.fon / c.p.fon > 0.88 && b.fon / c.p.fon < 1.14;
+                    })
+                    .sort((a, c) => (a.jarakY - c.jarakY) || (Math.abs(b.x - a.p.x) - Math.abs(b.x - c.p.x)))
+                    .map(c => c.p)[0];
+                if (!p) { perenggan.push({ teks: b.teks.trim(), x: b.x, y: b.y, w: b.w, h: b.h, fon: b.fon }); return; }
+                p.teks += '\n' + b.teks.trim();
+                p.w = Math.max(p.x + p.w, b.x + b.w) - p.x;
+                p.h = (b.y + b.h) - p.y;
+            });
+            return perenggan.map((b, i) => ({
+                id: 'ta' + i, teks: b.teks, x: b.x, y: b.y, w: b.w, h: b.h,
+                fon: Math.round(b.fon * 10) / 10, diganti: false
             }));
         }
         function seLukisTeksAsal() {
@@ -3703,20 +3808,74 @@
                 });
             });
         }
-        function seEditTeksAsal(id) {
+        function seSampelWarna(m, t) {
+            return new Promise(ok => {
+                const im = new Image();
+                im.onload = () => {
+                    try {
+                        const c = document.createElement('canvas');
+                        c.width = im.width; c.height = im.height;
+                        const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+                        const sx = im.width / m.w, sy = im.height / m.h;
+                        const kira = {}, kiraDalam = {};
+                        const ambil = (px, py, bekas) => {
+                            px = Math.max(0, Math.min(im.width - 1, Math.round(px)));
+                            py = Math.max(0, Math.min(im.height - 1, Math.round(py)));
+                            const d = x.getImageData(px, py, 1, 1).data;
+                            const kunci = [d[0], d[1], d[2]].map(v => Math.round(v / 16) * 16).join(',');
+                            bekas[kunci] = (bekas[kunci] || 0) + 1;
+                        };
+                        for (let i = 0; i <= 24; i++) {
+                            const fx = (t.x + (t.w * i / 24)) * sx;
+                            ambil(fx, (t.y - 3) * sy, kira);
+                            ambil(fx, (t.y + t.h + 3) * sy, kira);
+                        }
+                        for (let i = 0; i <= 12; i++) {
+                            const fy = (t.y + (t.h * i / 12)) * sy;
+                            ambil((t.x - 3) * sx, fy, kira);
+                            ambil((t.x + t.w + 3) * sx, fy, kira);
+                        }
+                        for (let i = 0; i < 500; i++) {
+                            ambil((t.x + Math.random() * t.w) * sx,
+                                  (t.y + Math.random() * t.h) * sy, kiraDalam);
+                        }
+                        const paling = bekas => Object.entries(bekas)
+                            .sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number);
+                        const latar = paling(kira);
+                        let teks = [18, 35, 63], terbaik = -1;
+                        Object.entries(kiraDalam).forEach(([kunci, bil]) => {
+                            const rgb = kunci.split(',').map(Number);
+                            const jarak = Math.hypot(rgb[0] - latar[0], rgb[1] - latar[1], rgb[2] - latar[2]);
+                            const skor = bil * Math.min(jarak, 220);
+                            if (jarak > 70 && skor > terbaik) { terbaik = skor; teks = rgb; }
+                        });
+                        const hex = rgb => '#' + rgb.map(v =>
+                            Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('').toUpperCase();
+                        ok({ latar: hex(latar), teks: hex(teks) });
+                    } catch (e) { ok({ latar: '#FFFFFF', teks: '#12233F' }); }
+                };
+                im.onerror = () => ok({ latar: '#FFFFFF', teks: '#12233F' });
+                im.src = m.img;
+            });
+        }
+        async function seEditTeksAsal(id) {
             const m = SE.muka[SE.kini];
             const t = (m.teksAsal || []).find(x => x.id === id); if (!t || t.diganti) return;
             t.diganti = true;
-            // Tutup teks asal dengan putih, letak teks boleh edit di tempat sama
-            m.objek.push({ id: 'o' + Date.now() + 'p', jenis: 'putih', x: t.x - 2, y: t.y - 1, w: t.w + 6, h: t.h + 3,
-                warna: '#FFFFFF', fon: t.fon, saiz: 4 });
-            const o = seTambahObjek({ jenis: 'teks', x: t.x, y: t.y, w: Math.max(t.w + 30, 160), h: Math.max(t.h + 14, 34),
-                teks: t.teks, warna: '#12233F', fon: Math.max(9, Math.round(t.fon)), tebal: false, saiz: 4 });
+            const warna = await seSampelWarna(m, t);
+            // Tampal ikut warna latar asal, kotak tepat pada kedudukan perenggan asal
+            m.objek.push({ id: 'o' + Date.now() + 'p', jenis: 'putih', x: t.x - 2, y: t.y - 1,
+                w: t.w + 5, h: t.h + 3, warna: warna.latar, fon: t.fon, saiz: 4 });
+            const o = seTambahObjek({ jenis: 'teks', asal: true, x: t.x, y: t.y,
+                w: t.w + 6, h: t.h + 10, teks: t.teks, warna: warna.teks,
+                fon: Math.max(5.5, Math.round(t.fon * 0.94 * 10) / 10), tebal: false, saiz: 4 });
             seLukisTeksAsal();
             setTimeout(() => {
                 const kotak = document.querySelector('.se-obj[data-id="' + o.id + '"]');
                 const el = kotak && kotak.querySelector('.se-teks');
-                if (el) { kotak.classList.add('mengedit'); el.focus(); document.execCommand('selectAll', false, null); }
+                if (el) { kotak.classList.add('mengedit'); el.focus();
+                    const julat = document.createRange(); julat.selectNodeContents(el); julat.collapse(false);
+                    const pilihan = window.getSelection(); pilihan.removeAllRanges(); pilihan.addRange(julat); }
             }, 40);
         }
         async function seOCR() {
@@ -3765,11 +3924,11 @@
                     (o.fon * skala) + 'px;font-weight:700">' + seEsc(o.teks) + '</div>' +
                     '<div class="se-sticky-kaki">📌 ' + seEsc(o.penulis || 'Ketua Kumpulan') + '</div></div>';
             } else if (o.jenis === 'teks' || o.jenis === 'nota') {
-                const latar = o.jenis === 'nota' ? 'background:#FEF08A;box-shadow:0 10px 22px -10px rgba(0,0,0,.5);padding:8px;border-radius:3px;' : 'padding:2px;';
+                const latar = o.jenis === 'nota' ? 'background:#FEF08A;box-shadow:0 10px 22px -10px rgba(0,0,0,.5);padding:8px;border-radius:3px;' : (o.asal ? 'padding:0;line-height:1.18;overflow:visible;' : 'padding:2px;');
                 isi = '<div class="se-teks" contenteditable="true" spellcheck="false" style="' + latar +
                     'color:' + o.warna + ';font-size:' + (o.fon * skala) + 'px;font-weight:' + (o.tebal ? 800 : 500) + '">' + seEsc(o.teks) + '</div>';
             } else if (o.jenis === 'gambar') isi = '<img src="' + o.src + '" alt="">';
-            else if (o.jenis === 'putih') isi = '<div style="width:100%;height:100%;background:#fff"></div>';
+            else if (o.jenis === 'putih') isi = '<div style="width:100%;height:100%;background:' + (o.warna || '#fff') + '"></div>';
             else if (o.jenis === 'cop') {
                 const bulat = o.teks.length <= 2;
                 isi = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:' + o.warna +
@@ -4093,7 +4252,7 @@
                     im.onerror = () => ok();
                     im.src = o.src; return;
                 }
-                if (o.jenis === 'putih') { x.fillStyle = '#fff'; x.fillRect(X, Y, W, H); return ok(); }
+                if (o.jenis === 'putih') { x.fillStyle = o.warna || '#fff'; x.fillRect(X, Y, W, H); return ok(); }
                 if (o.jenis === 'nota' || o.jenis === 'sticky') {
                     const grad = x.createLinearGradient(X, Y, X + W, Y + H);
                     grad.addColorStop(0, '#FEF9C3'); grad.addColorStop(0.55, '#FDE047'); grad.addColorStop(1, '#FACC15');
@@ -4109,19 +4268,22 @@
                     }
                 }
                 if (o.jenis === 'teks' || o.jenis === 'nota' || o.jenis === 'sticky') {
-                    const pad = (o.jenis === 'nota' || o.jenis === 'sticky' ? 12 : 2) * skala / 1.2;
+                    const pad = (o.jenis === 'nota' || o.jenis === 'sticky' ? 12 : (o.asal ? 0 : 2)) * skala / 1.2;
                     x.fillStyle = o.warna;
                     x.font = (o.tebal ? '800 ' : '500 ') + (o.fon * skala) + 'px "Plus Jakarta Sans", Arial, sans-serif';
                     x.textBaseline = 'top';
-                    const perkataan = String(o.teks || '').split(/\s+/);
-                    let baris = '', yy = Y + pad;
-                    const tulis = t => { x.fillText(t, X + pad, yy); yy += o.fon * skala * 1.3; };
-                    perkataan.forEach(p => {
-                        const cuba = baris ? baris + ' ' + p : p;
-                        if (x.measureText(cuba).width > W - pad * 2 && baris) { tulis(baris); baris = p; }
-                        else baris = cuba;
+                    let yy = Y + pad;
+                    const tulis = t => { x.fillText(t, X + pad, yy); yy += o.fon * skala * (o.asal ? 1.18 : 1.3); };
+                    String(o.teks || '').split('\n').forEach(perenggan => {
+                        const perkataan = perenggan.split(/\s+/).filter(Boolean);
+                        let baris = '';
+                        perkataan.forEach(p => {
+                            const cuba = baris ? baris + ' ' + p : p;
+                            if (x.measureText(cuba).width > W - pad * 2 && baris) { tulis(baris); baris = p; }
+                            else baris = cuba;
+                        });
+                        if (baris) tulis(baris);
                     });
-                    if (baris) tulis(baris);
                     return ok();
                 }
                 if (o.jenis === 'cop') {
