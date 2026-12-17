@@ -932,6 +932,22 @@ function backendUpdatePDF(data) {
     if (res.getResponseCode() !== 200) {
       return { status: "error", message: "Gagal simpan PDF (kod " + res.getResponseCode() + "): " + res.getContentText().substring(0, 200) };
     }
+    // Fail Word/gambar yang disunting disimpan sebagai PDF: tukar nama
+    // fail (ID sama) dan kemas kini nama dalam rekod Ratings.
+    if (data.newName) {
+      try {
+        const fail = DriveApp.getFileById(data.fileId);
+        if (fail.getName() !== data.newName) {
+          fail.setName(data.newName);
+          const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating", "Reflection"]);
+          const rate = rateSheet.getDataRange().getValues();
+          for (let i = 1; i < rate.length; i++) {
+            if (rate[i][4] === data.fileId) rateSheet.getRange(i + 1, 6).setValue(data.newName);
+          }
+          naikkanVersiCache_();
+        }
+      } catch (e2) { /* nama gagal tukar tidak batalkan simpanan */ }
+    }
     return { status: "success", message: "PDF berjaya disimpan." };
   } catch (e) { return { status: "error", message: "Gagal simpan PDF: " + e.toString() }; }
 }

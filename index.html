@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbxxG1x3RNj73TUv-UuakrqD_3PgBQgRGDRKH1LoOvjAPXOBz53SkJZH7WmCHQoAWo3zDw/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <!-- ADOBE PDF VIEWER SDK -->
-    <script src="https://acrobatservices.adobe.com/view-sdk/viewer.js"></script>
     <!-- GOOGLE SIGN-IN CLIENT -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
@@ -1024,6 +1023,101 @@
         .lb-podium .lb-avatar,.lb-podium .lb-podium-kad.emas .lb-avatar,.lb-podium .lb-podium-kad.perak .lb-avatar,.lb-podium .lb-podium-kad.gangsa .lb-avatar{
             margin-left:auto!important;margin-right:auto!important}
         #overlayDashboard h2{color:#fff!important;text-transform:none!important;letter-spacing:.02em!important;font-size:22px!important}
+
+        /* ===== SUPER EDITOR + FLIPBOOK ===== */
+        #superEditor{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;
+            background:radial-gradient(900px 500px at 85% -10%,rgba(56,189,248,.35),transparent 60%),
+            radial-gradient(700px 420px at -5% 110%,rgba(245,158,11,.25),transparent 60%),
+            linear-gradient(140deg,#050F22,#0A1E42 55%,#123B82);
+            font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#fff}
+        #superEditor.buka{display:flex}
+        .se-top{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap;
+            background:rgba(5,15,34,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(125,211,252,.35)}
+        .se-top .se-tajuk{flex:1;min-width:140px;font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .se-top .se-tajuk small{display:block;font-size:10.5px;font-weight:700;color:#93C5FD;letter-spacing:.12em}
+        .se-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(191,219,254,.5);
+            background:rgba(255,255,255,.10);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;
+            box-shadow:0 4px 0 rgba(4,12,28,.45),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .15s,background .15s}
+        .se-btn:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+        .se-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(4,12,28,.45)}
+        .se-btn.utama{background:linear-gradient(120deg,#059669,#10B981);border-color:#6EE7B7}
+        .se-btn.bahaya{background:linear-gradient(120deg,#DC2626,#EF4444);border-color:#FCA5A5}
+        .se-btn.aktif{background:linear-gradient(120deg,#0284C7,#2563EB);border-color:#7DD3FC}
+        .se-btn .material-icons{font-size:18px}
+        .se-badan{flex:1;display:flex;min-height:0}
+        .se-tools{width:92px;flex:0 0 92px;overflow-y:auto;padding:12px 8px;display:flex;flex-direction:column;gap:7px;
+            background:rgba(5,15,34,.55);border-right:1px solid rgba(125,211,252,.25)}
+        .se-tools .se-label{font-size:9.5px;font-weight:900;letter-spacing:.16em;color:#7DD3FC;text-align:center;margin:6px 0 2px}
+        .se-tool{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:14px;cursor:pointer;
+            border:1.5px solid transparent;background:rgba(255,255,255,.07);color:#E0F2FE;font-size:10.5px;font-weight:800;
+            transition:transform .15s,background .15s}
+        .se-tool .material-icons{font-size:22px}
+        .se-tool:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+        .se-tool.aktif{background:linear-gradient(150deg,#0284C7,#2563EB);border-color:#7DD3FC;color:#fff;
+            box-shadow:0 5px 0 rgba(4,12,28,.5),0 14px 24px -10px rgba(14,165,233,.9)}
+        .se-props{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 14px;
+            background:rgba(255,255,255,.08);border-bottom:1px solid rgba(125,211,252,.25);font-size:11.5px;font-weight:800;color:#BFDBFE}
+        .se-swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(255,255,255,.65);cursor:pointer;padding:0;
+            box-shadow:0 3px 8px rgba(0,0,0,.45)}
+        .se-swatch.aktif{border-color:#FBBF24;transform:scale(1.18)}
+        .se-props input[type=color]{width:34px;height:30px;border:none;border-radius:9px;background:none;cursor:pointer;padding:0}
+        .se-props input[type=range]{accent-color:#F59E0B;width:110px}
+        .se-props select{background:#0A1E42;color:#fff;border:1.5px solid rgba(191,219,254,.5);border-radius:9px;
+            padding:6px 8px;font-weight:800;font-size:12px}
+        .se-kawasan{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:26px 16px 40px;min-width:0}
+        .se-muka-wrap{position:relative;flex:0 0 auto;background:#fff;border-radius:6px;
+            box-shadow:0 34px 70px -22px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.25)}
+        .se-muka-wrap img.se-latar{display:block;width:100%;height:100%;border-radius:6px;user-select:none;-webkit-user-drag:none}
+        .se-lukis{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+        .se-obj{position:absolute;cursor:move;touch-action:none;outline:1.5px dashed transparent;border-radius:4px}
+        .se-obj:hover{outline-color:rgba(37,99,235,.55)}
+        .se-obj.terpilih{outline:2px solid #2563EB;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+        .se-obj .se-teks{width:100%;height:100%;outline:none;overflow:hidden;line-height:1.3;white-space:pre-wrap;word-break:break-word;
+            font-family:'Plus Jakarta Sans',Arial,sans-serif}
+        .se-obj .se-ubah{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;cursor:nwse-resize;
+            background:linear-gradient(145deg,#38BDF8,#1D4ED8);border:2.5px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.45);display:none;z-index:5}
+        .se-obj.terpilih .se-ubah{display:block}
+        .se-obj img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+        .se-thumb-bar{width:118px;flex:0 0 118px;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;
+            background:rgba(5,15,34,.55);border-left:1px solid rgba(125,211,252,.25)}
+        .se-thumb{cursor:pointer;border-radius:10px;overflow:hidden;border:2.5px solid rgba(191,219,254,.35);background:#fff;
+            transition:transform .15s,border-color .15s}
+        .se-thumb:hover{transform:translateY(-2px)}
+        .se-thumb.aktif{border-color:#FBBF24;box-shadow:0 0 0 3px rgba(245,158,11,.35),0 14px 24px -12px rgba(0,0,0,.8)}
+        .se-thumb img{width:100%;display:block}
+        .se-thumb span{display:block;text-align:center;font-size:10px;font-weight:900;color:#0A1E42;background:#E0F2FE;padding:3px}
+        .se-bawah{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;flex-wrap:wrap;
+            background:rgba(5,15,34,.72);border-top:1px solid rgba(125,211,252,.3);font-weight:800;font-size:12.5px;color:#BFDBFE}
+        /* flipbook */
+        .se-buku{position:relative;flex:0 0 auto;perspective:2200px;margin:auto}
+        .se-buku .se-spread{display:flex;box-shadow:0 40px 80px -24px rgba(0,0,0,.9);border-radius:8px}
+        .se-buku .se-halaman{position:relative;background:#fff;overflow:hidden}
+        .se-buku .se-halaman img{width:100%;height:100%;display:block;object-fit:contain;background:#fff}
+        .se-buku .se-halaman.kiri{border-radius:8px 2px 2px 8px}
+        .se-buku .se-halaman.kanan{border-radius:2px 8px 8px 2px}
+        .se-buku .se-halaman::after{content:"";position:absolute;top:0;bottom:0;width:44px;pointer-events:none}
+        .se-buku .se-halaman.kiri::after{right:0;background:linear-gradient(90deg,transparent,rgba(8,20,38,.28))}
+        .se-buku .se-halaman.kanan::after{left:0;background:linear-gradient(270deg,transparent,rgba(8,20,38,.28))}
+        .se-flip{position:absolute;top:0;height:100%;z-index:6;transform-style:preserve-3d;pointer-events:none}
+        .se-flip .se-muka{position:absolute;inset:0;backface-visibility:hidden;background:#fff;overflow:hidden}
+        .se-flip .se-muka img{width:100%;height:100%;object-fit:contain;display:block}
+        .se-flip .se-belakang{transform:rotateY(180deg)}
+        .se-flip .se-muka::after{content:"";position:absolute;inset:0;
+            background:linear-gradient(90deg,rgba(8,20,38,.30),transparent 35%,transparent 65%,rgba(255,255,255,.35))}
+        @keyframes seSelakKanan{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+        @keyframes seSelakKiri{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+        .se-zon{position:absolute;top:0;bottom:0;width:16%;z-index:8;cursor:pointer;display:flex;align-items:center}
+        .se-zon.kiri{left:0;justify-content:flex-start}.se-zon.kanan{right:0;justify-content:flex-end}
+        .se-zon .material-icons{font-size:44px;color:rgba(255,255,255,.0);text-shadow:0 4px 18px rgba(0,0,0,.7);transition:color .2s}
+        .se-zon:hover .material-icons{color:rgba(255,255,255,.95)}
+        .se-sig-pad{background:#fff;border-radius:14px;touch-action:none;width:100%;height:180px;cursor:crosshair}
+        @media(max-width:760px){
+            .se-tools{width:66px;flex-basis:66px;padding:10px 5px}
+            .se-tool{font-size:9px;padding:8px 2px}.se-tool .material-icons{font-size:19px}
+            .se-thumb-bar{display:none}
+            .se-top .se-btn{padding:8px 10px;font-size:11.5px}
+            .se-kawasan{padding:16px 8px 30px}
+        }
     </style>
 </head>
 <body class="tema-korporat">
@@ -2321,7 +2415,7 @@
                             <div class="mt-1 flex items-center">${statusBadge}</div>
                         </div>
                         <div class="flex space-x-1">
-                           <button onclick="window.open('${f.url}', '_blank')" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100" title="Lihat Fail"><span class="material-icons text-sm">visibility</span></button>
+                           <button onclick="openSuperEditor('${f.id}', '${cleanName}', 'view')" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100" title="Lihat Selak Buku"><span class="material-icons text-sm">visibility</span></button>
                            <button onclick="openPDFForGrading('${f.id}', '${cleanName}')" class="bg-pink-50 text-pink-700 p-2 rounded-lg hover:bg-pink-100 border border-pink-100" title="Edit/Annotate">
                               <span class="material-icons text-sm">edit</span>
                            </button>
@@ -2469,7 +2563,7 @@
                             <span class="text-sm font-bold text-gray-800 break-all">${cleanName}</span>
                         </div>
                         <div class="flex space-x-1 shrink-0">
-                            <button onclick="window.open('${f.url}', '_blank')" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100"><span class="material-icons text-sm">visibility</span></button>
+                            <button onclick="openSuperEditor('${f.id}', '${cleanName}', 'view')" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100" title="Lihat Selak Buku"><span class="material-icons text-sm">visibility</span></button>
                             <button onclick="openPDFForGrading('${f.id}', '${cleanName}')" class="bg-pink-50 text-pink-700 p-2 rounded-lg hover:bg-pink-100 border border-pink-100"><span class="material-icons text-sm">edit</span></button>
                         </div>
                     </div>
@@ -3045,97 +3139,721 @@
             }
         }
 
-        // --- PDF LOGIC (FIXED FOR WHITE SCREEN & SAVING) ---
-        function closePDF() {
-            document.getElementById('pdfModal').classList.add('hidden');
+
+        // ============================================================
+        // SUPER EDITOR skrin penuh (PDF / Word .docx / gambar) +
+        // paparan VIEW selak buku gaya flash (flipbook 3D).
+        // Semua fail ditukar jadi muka surat; suntingan dilapis,
+        // disimpan semula sebagai PDF ke fail asal (ID sama).
+        // ============================================================
+        const SE = {
+            fid: null, nama: '', mod: 'edit', muka: [], kini: 0, alat: 'pilih',
+            warna: '#DC2626', saiz: 4, fon: 20, tebal: true, bentuk: 'kotak', cop: '✓',
+            zum: 1, terpilih: null, undo: [], redo: [], melukis: null, seret: null,
+            flipSibuk: false, kotor: false
+        };
+        const SE_CDN = {
+            pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+            pdfworker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+            pdflib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+            mammoth: 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',
+            h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'
+        };
+        function seMuatSkrip(src) {
+            return new Promise((ok, gagal) => {
+                if (document.querySelector('script[src="' + src + '"]')) return ok();
+                const s = document.createElement('script'); s.src = src;
+                s.onload = ok; s.onerror = () => gagal(new Error('Gagal muat pustaka editor. Semak internet.'));
+                document.head.appendChild(s);
+            });
+        }
+        function seEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        function seB64KeBytes(b64) {
+            const bin = atob(b64), b = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+            return b;
+        }
+        function seBytesKeB64(bytes) {
+            let s = ''; const CH = 32768;
+            for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+            return btoa(s);
         }
 
-        async function openPDFForGrading(fid, fname) {
-            // 1. Show Modal first so div is visible for Adobe SDK
-            const modal = document.getElementById('pdfModal');
-            modal.classList.remove('hidden');
-            
-            document.getElementById('pdfTitle').innerText = fname;
-            const viewDiv = document.getElementById("adobe-dc-view");
-            viewDiv.innerHTML = ""; // Clear previous instance
-            
-            showLoading(true, "MEMUAT TURUN PDF (PROXY)...");
+        function seBinaUI() {
+            if (document.getElementById('superEditor')) return;
+            const alat = [
+                ['pilih','near_me','Pilih'], ['teks','text_fields','Teks'], ['lukis','draw','Lukis'],
+                ['serlah','highlight','Serlah'], ['bentuk','category','Bentuk'], ['nota','sticky_note_2','Nota'],
+                ['cop','verified','Cop'], ['gambar','add_photo_alternate','Gambar'],
+                ['tandatangan','gesture','Tandatangan'], ['putih','rectangle','Tutup Putih'],
+                ['padam','delete','Padam Objek']
+            ];
+            const warna = ['#DC2626','#2563EB','#059669','#D97706','#7C3AED','#111827','#FFFFFF','#FACC15'];
+            const el = document.createElement('div');
+            el.id = 'superEditor';
+            el.innerHTML =
+            '<div class="se-top">' +
+              '<div class="se-tajuk"><span id="seNama">Fail</span><small id="seSub">SUPER EDITOR</small></div>' +
+              '<button class="se-btn" id="seBtnMod" onclick="seTukarMod()"></button>' +
+              '<button class="se-btn" onclick="seUndo()" title="Undur"><span class="material-icons">undo</span></button>' +
+              '<button class="se-btn" onclick="seRedo()" title="Buat semula"><span class="material-icons">redo</span></button>' +
+              '<button class="se-btn" onclick="seZum(-0.15)" title="Kecilkan"><span class="material-icons">zoom_out</span></button>' +
+              '<button class="se-btn" onclick="seZum(0.15)" title="Besarkan"><span class="material-icons">zoom_in</span></button>' +
+              '<button class="se-btn" onclick="seMuatTurun()"><span class="material-icons">download</span><span class="hidden md:inline">Muat Turun</span></button>' +
+              '<button class="se-btn utama" id="seBtnSimpan" onclick="seSimpan()"><span class="material-icons">save</span>SIMPAN</button>' +
+              '<button class="se-btn bahaya" onclick="seTutup()"><span class="material-icons">close</span>TUTUP</button>' +
+            '</div>' +
+            '<div class="se-props" id="seProps">' +
+              '<span>WARNA</span>' + warna.map(w => '<button class="se-swatch' + (w === SE.warna ? ' aktif' : '') + '" data-warna="' + w + '" style="background:' + w + '" onclick="sePilihWarna(\'' + w + '\',this)"></button>').join('') +
+              '<input type="color" value="#DC2626" onchange="sePilihWarna(this.value,null)" title="Warna sendiri">' +
+              '<span>SAIZ</span><input type="range" min="1" max="24" value="4" oninput="SE.saiz=+this.value;seSapuProps()">' +
+              '<span>FON</span><input type="range" min="10" max="64" value="20" oninput="SE.fon=+this.value;seSapuProps()">' +
+              '<button class="se-btn aktif" id="seBtnTebal" onclick="SE.tebal=!SE.tebal;this.classList.toggle(\'aktif\',SE.tebal);seSapuProps()" style="padding:6px 12px">B</button>' +
+              '<span>BENTUK</span><select onchange="SE.bentuk=this.value">' +
+                '<option value="kotak">Kotak</option><option value="bulat">Bulat</option>' +
+                '<option value="garis">Garis</option><option value="anakpanah">Anak Panah</option></select>' +
+              '<span>COP</span><select onchange="SE.cop=this.value">' +
+                '<option>✓</option><option>✕</option><option>★</option><option>DISEMAK</option><option>TAHNIAH</option></select>' +
+            '</div>' +
+            '<div class="se-badan">' +
+              '<div class="se-tools" id="seTools"><div class="se-label">ALATAN</div>' +
+                alat.map(a => '<button class="se-tool' + (a[0] === 'pilih' ? ' aktif' : '') + '" data-alat="' + a[0] + '" onclick="sePilihAlat(\'' + a[0] + '\')"><span class="material-icons">' + a[1] + '</span>' + a[2] + '</button>').join('') +
+                '<div class="se-label">MUKA SURAT</div>' +
+                '<button class="se-tool" onclick="seMukaBaharu()"><span class="material-icons">note_add</span>Muka Kosong</button>' +
+                '<button class="se-tool" onclick="seMukaSalin()"><span class="material-icons">content_copy</span>Salin Muka</button>' +
+                '<button class="se-tool" onclick="seMukaPutar()"><span class="material-icons">rotate_right</span>Putar Muka</button>' +
+                '<button class="se-tool" onclick="seMukaPadam()"><span class="material-icons">delete_forever</span>Padam Muka</button>' +
+              '</div>' +
+              '<div class="se-kawasan" id="seKawasan"></div>' +
+              '<div class="se-thumb-bar" id="seThumbs"></div>' +
+            '</div>' +
+            '<div class="se-bawah">' +
+              '<button class="se-btn" onclick="seNav(-1)"><span class="material-icons">chevron_left</span>Sebelum</button>' +
+              '<span id="seInfoMuka">Muka 1 / 1</span>' +
+              '<button class="se-btn" onclick="seNav(1)">Seterus<span class="material-icons">chevron_right</span></button>' +
+              '<span id="sePetunjuk" style="color:#7DD3FC"></span>' +
+            '</div>' +
+            '<input type="file" id="seFailGambar" accept="image/*" class="hidden">';
+            document.body.appendChild(el);
+            document.getElementById('seFailGambar').addEventListener('change', seGambarDipilih);
+            document.addEventListener('keydown', seKunci);
+        }
+        function seKunci(e) {
+            const ed = document.getElementById('superEditor');
+            if (!ed || !ed.classList.contains('buka')) return;
+            const tag = (document.activeElement || {}).tagName;
+            if (e.key === 'Escape') { seTutup(); return; }
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement.isContentEditable) return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') seNav(1);
+            else if (e.key === 'ArrowLeft' || e.key === 'PageUp') seNav(-1);
+            else if ((e.key === 'Delete' || e.key === 'Backspace') && SE.terpilih) sePadamObjek(SE.terpilih);
+            else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); seUndo(); }
+            else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); seRedo(); }
+            else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); seSimpan(); }
+        }
 
+        async function openSuperEditor(fid, fname, mod) {
+            seBinaUI();
+            SE.fid = fid; SE.nama = fname || 'Fail'; SE.mod = mod || 'edit';
+            SE.muka = []; SE.kini = 0; SE.undo = []; SE.redo = []; SE.terpilih = null; SE.kotor = false; SE.zum = 1;
+            const ed = document.getElementById('superEditor');
+            ed.classList.add('buka');
+            document.getElementById('seNama').innerText = SE.nama;
+            if (ed.requestFullscreen) { try { await ed.requestFullscreen(); } catch (e) {} }
+            showLoading(true, 'MEMBUKA FAIL...');
             try {
-                // 2. Fetch PDF Content as Base64 to bypass CORS issues
-                const res = await runAPI('getPDFContent', { fileId: fid });
-                
-                if(!res || res.status === 'error') {
-                    throw new Error(res ? res.message : "Gagal muat turun PDF.");
-                }
-
-                // 3. Convert Base64 to ArrayBuffer
-                const base64 = res.data;
-                const binaryString = window.atob(base64);
-                const len = binaryString.length;
-                const bytes = new Uint8Array(len);
-                for (let i = 0; i < len; i++) {
-                    bytes[i] = binaryString.charCodeAt(i);
-                }
-                const pdfPromise = Promise.resolve(bytes.buffer);
-
-                showLoading(false);
-
-                // 4. Initialize Adobe Viewer
-                const adobeDCView = new AdobeDC.View({
-                    clientId: "346153bf58c54ffc8e8bd822f0ee06d1", // Note: Ensure this Client ID matches your domain
-                    divId: "adobe-dc-view"
-                });
-
-                adobeDCView.previewFile({ 
-                    content: { promise: pdfPromise },
-                    metaData: { fileName: fname }
-                }, {
-                    showAnnotationTools: true,
-                    enableFormFilling: true,
-                    showDownloadPDF: false,
-                    showPrintPDF: false
-                });
-
-                // 5. Register Save Callback
-                adobeDCView.registerCallback(
-                    AdobeDC.View.Enum.CallbackType.SAVE_API,
-                    function(metaData, content, options) {
-                        showLoading(true, "MENYIMPAN PDF...");
-                        const bufferPromise = new Promise((resolve) => {
-                            const blob = new Blob([content], {type: 'application/pdf'});
-                            const reader = new FileReader();
-                            reader.readAsDataURL(blob);
-                            reader.onloadend = () => resolve(reader.result.split(',')[1]);
-                        });
-
-                        return bufferPromise.then(base64 => {
-                            return runAPI('updatePDF', { fileId: fid, data: base64 });
-                        }).then(res => {
-                            showLoading(false);
-                            if(res && res.status === 'success') {
-                                 Swal.fire("Berjaya", res.message, "success");
-                                 closePDF();
-                                 const role = user.activeRole;
-                                 if(role === 'ADMIN_KUMPULAN') fetchAdminDashboard(document.getElementById('viewingWeek').innerText);
-                                 else fetchTeacherFiles(document.getElementById('lblTeacherWeek').innerText);
-                                 return { code: AdobeDC.View.Enum.ApiResponseCode.SUCCESS, data: metaData };
-                            } else {
-                                 Swal.fire("Ralat", res ? res.message : "Gagal simpan", "error");
-                                 return { code: AdobeDC.View.Enum.ApiResponseCode.FAIL };
-                            }
-                        });
-                    }, { autoSaveFrequency: 0 }
-                );
-
+                let res;
+                if (fid === '__test__' && window.__SE_TEST__) res = window.__SE_TEST__;
+                else res = await runAPI('getPDFContent', { fileId: fid });
+                if (!res || res.status === 'error') throw new Error(res ? res.message : 'Gagal muat turun fail.');
+                const mime = res.mimeType || '';
+                const namaFail = (res.name || fname || '').toLowerCase();
+                const bytes = seB64KeBytes(res.data);
+                if (mime.includes('pdf') || namaFail.endsWith('.pdf')) await seMuatPDF(bytes);
+                else if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(namaFail)) await seMuatGambar(bytes, mime);
+                else if (namaFail.endsWith('.docx') || mime.includes('wordprocessingml')) await seMuatWord(bytes);
+                else if (namaFail.endsWith('.doc')) throw new Error('Fail Word lama (.doc) tidak boleh diedit terus. Sila simpan semula sebagai .docx atau PDF, kemudian muat naik semula.');
+                else throw new Error('Jenis fail ini belum disokong untuk edit dalam app. Sokongan: PDF, Word (.docx) dan gambar.');
+                if (!SE.muka.length) throw new Error('Fail kosong atau tidak dapat dibaca.');
+                seSnapshot();
+                sePapar();
             } catch (err) {
                 showLoading(false);
-                Swal.fire("Ralat PDF", err.message + "\n(Cuba buka di tab baru)", "error").then(() => {
-                    // Fallback
-                    window.open("https://drive.google.com/file/d/" + fid + "/view", "_blank");
-                    closePDF();
-                });
+                Swal.fire('Ralat Fail', err.message, 'error');
+                seTutup(true);
+                return;
             }
+            showLoading(false);
+        }
+        // Keserasian: butang pensil lama
+        function openPDFForGrading(fid, fname) { openSuperEditor(fid, fname, 'edit'); }
+        function closePDF() { seTutup(true); }
+
+        async function seMuatPDF(bytes) {
+            await seMuatSkrip(SE_CDN.pdfjs);
+            pdfjsLib.GlobalWorkerOptions.workerSrc = SE_CDN.pdfworker;
+            const doc = await pdfjsLib.getDocument({ data: bytes }).promise;
+            for (let i = 1; i <= doc.numPages; i++) {
+                const page = await doc.getPage(i);
+                const vp1 = page.getViewport({ scale: 1 });
+                const skala = Math.min(2.2, 1500 / vp1.width);
+                const vp = page.getViewport({ scale: skala });
+                const c = document.createElement('canvas');
+                c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+                await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                SE.muka.push({ img: c.toDataURL('image/jpeg', 0.92), w: vp1.width, h: vp1.height, objek: [], lukis: [] });
+            }
+        }
+        function seMuatGambar(bytes, mime) {
+            return new Promise((ok, gagal) => {
+                const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'image/png' }));
+                const im = new Image();
+                im.onload = () => {
+                    const nisbah = Math.min(1, 1600 / Math.max(im.width, im.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.round(im.width * nisbah); c.height = Math.round(im.height * nisbah);
+                    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+                    x.drawImage(im, 0, 0, c.width, c.height);
+                    const lebarPt = 595, tinggiPt = Math.round(595 * c.height / c.width);
+                    SE.muka.push({ img: c.toDataURL('image/jpeg', 0.94), w: lebarPt, h: tinggiPt, objek: [], lukis: [] });
+                    URL.revokeObjectURL(url); ok();
+                };
+                im.onerror = () => gagal(new Error('Gambar tidak dapat dibaca.'));
+                im.src = url;
+            });
+        }
+        async function seMuatWord(bytes) {
+            await seMuatSkrip(SE_CDN.mammoth);
+            await seMuatSkrip(SE_CDN.h2c);
+            const hasil = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
+            const bekas = document.createElement('div');
+            bekas.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;' +
+                'font-family:Arial,sans-serif;font-size:15px;line-height:1.55;padding:64px 72px;box-sizing:border-box';
+            bekas.innerHTML = '<style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px}img{max-width:100%}h1,h2,h3{color:#0A1E42}</style>' + hasil.value;
+            document.body.appendChild(bekas);
+            const tinggiMuka = 1123, jumlah = Math.max(1, Math.ceil(bekas.scrollHeight / tinggiMuka));
+            for (let i = 0; i < jumlah; i++) {
+                const c = await html2canvas(bekas, { scale: 1.6, y: i * tinggiMuka, height: tinggiMuka, windowWidth: 794, backgroundColor: '#ffffff' });
+                SE.muka.push({ img: c.toDataURL('image/jpeg', 0.92), w: 595, h: 842, objek: [], lukis: [] });
+            }
+            bekas.remove();
+        }
+
+        function seSnapshot() {
+            SE.undo.push(JSON.stringify(SE.muka.map(m => ({ img: m.img, w: m.w, h: m.h, objek: m.objek, lukis: m.lukis }))));
+            if (SE.undo.length > 40) SE.undo.shift();
+            SE.redo = [];
+        }
+        function sePulih(json) {
+            SE.muka = JSON.parse(json);
+            SE.kini = Math.min(SE.kini, SE.muka.length - 1);
+            SE.terpilih = null; SE.kotor = true; sePapar();
+        }
+        function seUndo() {
+            if (SE.undo.length < 2) return;
+            SE.redo.push(SE.undo.pop());
+            sePulih(SE.undo[SE.undo.length - 1]);
+        }
+        function seRedo() {
+            if (!SE.redo.length) return;
+            const j = SE.redo.pop(); SE.undo.push(j); sePulih(j);
+        }
+        function seUbah() { SE.kotor = true; seSnapshot(); seThumbs(); }
+
+        function sePilihAlat(alat) {
+            if (alat === 'gambar') { document.getElementById('seFailGambar').click(); return; }
+            if (alat === 'tandatangan') { sePadTandatangan(); return; }
+            SE.alat = alat;
+            document.querySelectorAll('.se-tool[data-alat]').forEach(b => b.classList.toggle('aktif', b.dataset.alat === alat));
+            const petunjuk = {
+                pilih: 'Seret objek untuk alih • penjuru untuk ubah saiz • Delete untuk padam',
+                teks: 'Klik pada muka surat untuk letak teks, kemudian taip',
+                lukis: 'Tekan dan seret untuk melukis', serlah: 'Seret untuk menyerlahkan',
+                bentuk: 'Seret untuk lukis bentuk', nota: 'Klik untuk letak nota pelekat',
+                cop: 'Klik untuk letak cop', putih: 'Seret kotak putih untuk tutup bahagian',
+                padam: 'Klik objek untuk padam'
+            };
+            document.getElementById('sePetunjuk').innerText = petunjuk[alat] || '';
+        }
+        function sePilihWarna(w, btn) {
+            SE.warna = w;
+            document.querySelectorAll('.se-swatch').forEach(b => b.classList.toggle('aktif', b.dataset.warna === w));
+            seSapuProps();
+        }
+        function seObjekKini() {
+            const m = SE.muka[SE.kini]; if (!m || !SE.terpilih) return null;
+            return m.objek.find(o => o.id === SE.terpilih) || null;
+        }
+        function seSapuProps() {
+            const o = seObjekKini(); if (!o) return;
+            o.warna = SE.warna; o.saiz = SE.saiz; o.fon = SE.fon; o.tebal = SE.tebal;
+            seLukisObjek(); SE.kotor = true;
+        }
+        function seZum(d) { SE.zum = Math.max(0.4, Math.min(2.6, SE.zum + d)); sePapar(); }
+        function seNav(d) {
+            const langkah = (SE.mod === 'view' && window.innerWidth >= 760) ? 2 : 1;
+            const baharu = Math.max(0, Math.min(SE.muka.length - 1, SE.kini + d * langkah));
+            if (baharu === SE.kini) return;
+            if (SE.mod === 'view') seSelak(d, baharu);
+            else { SE.kini = baharu; SE.terpilih = null; sePapar(); }
+        }
+        function seTukarMod() {
+            SE.mod = SE.mod === 'edit' ? 'view' : 'edit';
+            SE.terpilih = null; sePapar();
+        }
+
+        function sePapar() {
+            const edit = SE.mod === 'edit';
+            document.getElementById('seSub').innerText = edit ? 'SUPER EDITOR • SKRIN PENUH' : 'PAPARAN SELAK BUKU';
+            document.getElementById('seBtnMod').innerHTML = edit
+                ? '<span class="material-icons">menu_book</span>Lihat Buku'
+                : '<span class="material-icons">edit</span>Edit';
+            document.getElementById('seTools').style.display = edit ? '' : 'none';
+            document.getElementById('seProps').style.display = edit ? '' : 'none';
+            document.getElementById('seBtnSimpan').style.display = edit ? '' : 'none';
+            document.getElementById('seInfoMuka').innerText = 'Muka ' + (SE.kini + 1) + ' / ' + SE.muka.length;
+            if (edit) sePaparEdit(); else sePaparBuku();
+            seThumbs();
+        }
+        function seSaizPapar(m, maksLebar) {
+            const kawasan = document.getElementById('seKawasan');
+            const lebarAda = Math.max(280, kawasan.clientWidth - 40);
+            const w = Math.min(maksLebar || 860, lebarAda) * SE.zum;
+            return { w: w, h: w * m.h / m.w, skala: w / m.w };
+        }
+        function sePaparEdit() {
+            const m = SE.muka[SE.kini]; if (!m) return;
+            const s = seSaizPapar(m);
+            const kawasan = document.getElementById('seKawasan');
+            kawasan.innerHTML =
+                '<div class="se-muka-wrap" id="seWrap" style="width:' + s.w + 'px;height:' + s.h + 'px">' +
+                '<img class="se-latar" src="' + m.img + '" alt="">' +
+                '<canvas class="se-lukis" id="seKanvas" width="' + Math.round(s.w * 2) + '" height="' + Math.round(s.h * 2) + '"></canvas>' +
+                '<div id="seObjekLapisan" style="position:absolute;inset:0"></div></div>';
+            seLukisSemula();
+            seLukisObjek();
+            const wrap = document.getElementById('seWrap');
+            wrap.addEventListener('pointerdown', seTekanMuka);
+        }
+        function seLukisSemula() {
+            const c = document.getElementById('seKanvas'); if (!c) return;
+            const m = SE.muka[SE.kini], x = c.getContext('2d');
+            x.clearRect(0, 0, c.width, c.height);
+            x.lineCap = 'round'; x.lineJoin = 'round';
+            m.lukis.forEach(p => {
+                x.strokeStyle = p.warna; x.globalAlpha = p.alpha; x.lineWidth = p.saiz * (c.width / m.w);
+                x.beginPath();
+                p.titik.forEach((t, i) => { const px = t[0] * c.width, py = t[1] * c.height; i ? x.lineTo(px, py) : x.moveTo(px, py); });
+                x.stroke();
+            });
+            x.globalAlpha = 1;
+        }
+        function seHTMLObjek(o, skala) {
+            const gaya = 'left:' + (o.x * skala) + 'px;top:' + (o.y * skala) + 'px;width:' + (o.w * skala) + 'px;height:' + (o.h * skala) + 'px;';
+            let isi = '';
+            if (o.jenis === 'teks' || o.jenis === 'nota') {
+                const latar = o.jenis === 'nota' ? 'background:#FEF08A;box-shadow:0 10px 22px -10px rgba(0,0,0,.5);padding:8px;border-radius:3px;' : 'padding:2px;';
+                isi = '<div class="se-teks" contenteditable="true" spellcheck="false" style="' + latar +
+                    'color:' + o.warna + ';font-size:' + (o.fon * skala) + 'px;font-weight:' + (o.tebal ? 800 : 500) + '">' + seEsc(o.teks) + '</div>';
+            } else if (o.jenis === 'gambar') isi = '<img src="' + o.src + '" alt="">';
+            else if (o.jenis === 'putih') isi = '<div style="width:100%;height:100%;background:#fff"></div>';
+            else if (o.jenis === 'cop') {
+                const bulat = o.teks.length <= 2;
+                isi = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:' + o.warna +
+                    ';border:' + Math.max(2, 3 * skala) + 'px solid ' + o.warna + ';border-radius:' + (bulat ? '50%' : '10px') +
+                    ';font-weight:900;font-size:' + (o.fon * skala) + 'px;transform:rotate(-8deg);background:rgba(255,255,255,.25)">' + seEsc(o.teks) + '</div>';
+            } else if (o.jenis === 'bentuk') {
+                const w = o.w * skala, h = o.h * skala, lw = Math.max(1.5, o.saiz * skala);
+                let bentuk = '';
+                if (o.bentuk === 'kotak') bentuk = '<rect x="' + lw + '" y="' + lw + '" width="' + Math.max(1, w - 2 * lw) + '" height="' + Math.max(1, h - 2 * lw) + '" fill="none" stroke="' + o.warna + '" stroke-width="' + lw + '" rx="6"/>';
+                else if (o.bentuk === 'bulat') bentuk = '<ellipse cx="' + w / 2 + '" cy="' + h / 2 + '" rx="' + Math.max(1, w / 2 - lw) + '" ry="' + Math.max(1, h / 2 - lw) + '" fill="none" stroke="' + o.warna + '" stroke-width="' + lw + '"/>';
+                else if (o.bentuk === 'garis') bentuk = '<line x1="0" y1="' + h + '" x2="' + w + '" y2="0" stroke="' + o.warna + '" stroke-width="' + lw + '" stroke-linecap="round"/>';
+                else bentuk = '<defs><marker id="ah' + o.id + '" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="' + o.warna + '"/></marker></defs>' +
+                    '<line x1="2" y1="' + (h - 2) + '" x2="' + (w - 8) + '" y2="8" stroke="' + o.warna + '" stroke-width="' + lw + '" stroke-linecap="round" marker-end="url(#ah' + o.id + ')"/>';
+                isi = '<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">' + bentuk + '</svg>';
+            }
+            return '<div class="se-obj' + (SE.terpilih === o.id ? ' terpilih' : '') + '" data-id="' + o.id + '" style="' + gaya + '">' +
+                isi + '<div class="se-ubah" data-ubah="1"></div></div>';
+        }
+        function seLukisObjek() {
+            const lapisan = document.getElementById('seObjekLapisan'); if (!lapisan) return;
+            const m = SE.muka[SE.kini], s = seSaizPapar(m);
+            lapisan.innerHTML = m.objek.map(o => seHTMLObjek(o, s.skala)).join('');
+            lapisan.querySelectorAll('.se-obj').forEach(el => {
+                el.addEventListener('pointerdown', e => seTekanObjek(e, el));
+                const teks = el.querySelector('.se-teks');
+                if (teks) {
+                    teks.addEventListener('input', () => {
+                        const o = m.objek.find(x => x.id === el.dataset.id);
+                        if (o) { o.teks = teks.innerText; SE.kotor = true; }
+                    });
+                    teks.addEventListener('blur', () => seUbah());
+                    teks.addEventListener('pointerdown', e => { if (SE.terpilih === el.dataset.id) e.stopPropagation(); });
+                }
+            });
+        }
+        function seKoord(e) {
+            const wrap = document.getElementById('seWrap'), r = wrap.getBoundingClientRect(), m = SE.muka[SE.kini];
+            return { x: (e.clientX - r.left) / r.width * m.w, y: (e.clientY - r.top) / r.height * m.h,
+                     nx: (e.clientX - r.left) / r.width, ny: (e.clientY - r.top) / r.height, r: r };
+        }
+        function seTambahObjek(o) {
+            o.id = 'o' + Date.now() + Math.floor(Math.random() * 999);
+            SE.muka[SE.kini].objek.push(o);
+            SE.terpilih = o.id; seLukisObjek(); seUbah();
+            return o;
+        }
+        function seTekanMuka(e) {
+            if (e.target.closest('.se-obj')) return;
+            const m = SE.muka[SE.kini], k = seKoord(e);
+            if (SE.alat === 'pilih') { SE.terpilih = null; seLukisObjek(); return; }
+            if (SE.alat === 'teks' || SE.alat === 'nota') {
+                const o = seTambahObjek({ jenis: SE.alat, x: k.x, y: k.y, w: 220, h: SE.alat === 'nota' ? 110 : 60,
+                    teks: SE.alat === 'nota' ? 'Nota...' : 'Taip teks di sini', warna: SE.alat === 'nota' ? '#713F12' : SE.warna,
+                    fon: SE.fon, tebal: SE.tebal, saiz: SE.saiz });
+                setTimeout(() => {
+                    const el = document.querySelector('.se-obj[data-id="' + o.id + '"] .se-teks');
+                    if (el) { el.focus(); document.execCommand('selectAll', false, null); }
+                }, 30);
+                return;
+            }
+            if (SE.alat === 'cop') {
+                seTambahObjek({ jenis: 'cop', x: k.x - 45, y: k.y - 30, w: SE.cop.length <= 2 ? 70 : 170, h: 62,
+                    teks: SE.cop, warna: SE.warna === '#FFFFFF' ? '#059669' : SE.warna, fon: SE.cop.length <= 2 ? 34 : 24, tebal: true, saiz: SE.saiz });
+                return;
+            }
+            if (SE.alat === 'lukis' || SE.alat === 'serlah') {
+                const laluan = { warna: SE.alat === 'serlah' ? '#FACC15' : SE.warna,
+                    alpha: SE.alat === 'serlah' ? 0.45 : 1, saiz: SE.alat === 'serlah' ? Math.max(10, SE.saiz * 4) : SE.saiz,
+                    titik: [[k.nx, k.ny]] };
+                m.lukis.push(laluan); SE.melukis = laluan;
+                const gerak = ev => { const kk = seKoord(ev); laluan.titik.push([kk.nx, kk.ny]); seLukisSemula(); };
+                const lepas = () => { window.removeEventListener('pointermove', gerak); window.removeEventListener('pointerup', lepas); SE.melukis = null; seUbah(); };
+                window.addEventListener('pointermove', gerak); window.addEventListener('pointerup', lepas);
+                return;
+            }
+            if (SE.alat === 'bentuk' || SE.alat === 'putih') {
+                const o = { jenis: SE.alat, bentuk: SE.bentuk, x: k.x, y: k.y, w: 4, h: 4,
+                    warna: SE.warna, fon: SE.fon, tebal: SE.tebal, saiz: SE.saiz };
+                o.id = 'o' + Date.now(); m.objek.push(o); SE.terpilih = o.id;
+                const mula = { x: k.x, y: k.y };
+                const gerak = ev => {
+                    const kk = seKoord(ev);
+                    o.x = Math.min(mula.x, kk.x); o.y = Math.min(mula.y, kk.y);
+                    o.w = Math.max(4, Math.abs(kk.x - mula.x)); o.h = Math.max(4, Math.abs(kk.y - mula.y));
+                    seLukisObjek();
+                };
+                const lepas = () => { window.removeEventListener('pointermove', gerak); window.removeEventListener('pointerup', lepas); seUbah(); };
+                window.addEventListener('pointermove', gerak); window.addEventListener('pointerup', lepas);
+            }
+        }
+        function seTekanObjek(e, el) {
+            const id = el.dataset.id, m = SE.muka[SE.kini];
+            const o = m.objek.find(x => x.id === id); if (!o) return;
+            if (SE.alat === 'padam') { e.preventDefault(); sePadamObjek(id); return; }
+            SE.terpilih = id;
+            SE.warna = o.warna || SE.warna; if (o.fon) SE.fon = o.fon; if (o.saiz) SE.saiz = o.saiz;
+            seLukisObjek();
+            const ubah = e.target.dataset && e.target.dataset.ubah;
+            const teksEl = el.querySelector('.se-teks');
+            if (teksEl && document.activeElement === teksEl && !ubah) return;
+            e.preventDefault();
+            const mula = seKoord(e), asal = { x: o.x, y: o.y, w: o.w, h: o.h };
+            let bergerak = false;
+            const gerak = ev => {
+                const kk = seKoord(ev); bergerak = true;
+                if (ubah) { o.w = Math.max(24, asal.w + (kk.x - mula.x)); o.h = Math.max(18, asal.h + (kk.y - mula.y)); }
+                else { o.x = asal.x + (kk.x - mula.x); o.y = asal.y + (kk.y - mula.y); }
+                seLukisObjek();
+            };
+            const lepas = () => {
+                window.removeEventListener('pointermove', gerak); window.removeEventListener('pointerup', lepas);
+                if (bergerak) seUbah();
+            };
+            window.addEventListener('pointermove', gerak); window.addEventListener('pointerup', lepas);
+        }
+        function sePadamObjek(id) {
+            const m = SE.muka[SE.kini];
+            m.objek = m.objek.filter(o => o.id !== id);
+            if (SE.terpilih === id) SE.terpilih = null;
+            seLukisObjek(); seUbah();
+        }
+        function seGambarDipilih(e) {
+            const f = e.target.files[0]; e.target.value = '';
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                const im = new Image();
+                im.onload = () => {
+                    const m = SE.muka[SE.kini];
+                    const w = Math.min(260, m.w * 0.45), h = w * im.height / im.width;
+                    seTambahObjek({ jenis: 'gambar', x: (m.w - w) / 2, y: (m.h - h) / 2, w: w, h: h, src: r.result, warna: SE.warna, fon: SE.fon, saiz: SE.saiz });
+                };
+                im.src = r.result;
+            };
+            r.readAsDataURL(f);
+        }
+        function sePadTandatangan() {
+            Swal.fire({
+                title: 'Tandatangan',
+                html: '<canvas id="seSig" class="se-sig-pad" width="640" height="360"></canvas>' +
+                      '<div style="margin-top:8px;font-size:12px;color:#64748B">Lukis tandatangan dengan tetikus atau jari</div>',
+                showCancelButton: true, confirmButtonText: 'LETAK PADA MUKA', cancelButtonText: 'BATAL',
+                confirmButtonColor: '#059669', width: 560,
+                didOpen: () => {
+                    const c = document.getElementById('seSig'), x = c.getContext('2d');
+                    x.lineWidth = 4; x.lineCap = 'round'; x.strokeStyle = '#111827';
+                    let lukis = false;
+                    const pos = e => { const r = c.getBoundingClientRect();
+                        return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; };
+                    c.addEventListener('pointerdown', e => { lukis = true; const p = pos(e); x.beginPath(); x.moveTo(p[0], p[1]); });
+                    c.addEventListener('pointermove', e => { if (!lukis) return; const p = pos(e); x.lineTo(p[0], p[1]); x.stroke(); });
+                    window.addEventListener('pointerup', () => lukis = false, { once: true });
+                }
+            }).then(res => {
+                if (!res.isConfirmed) return;
+                const c = document.getElementById('seSig'); if (!c) return;
+                const m = SE.muka[SE.kini];
+                seTambahObjek({ jenis: 'gambar', x: m.w - 230, y: m.h - 140, w: 200, h: 112,
+                    src: c.toDataURL('image/png'), warna: SE.warna, fon: SE.fon, saiz: SE.saiz });
+            });
+        }
+        function seMukaKosong() {
+            const c = document.createElement('canvas'); c.width = 1190; c.height = 1684;
+            const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+            return { img: c.toDataURL('image/jpeg', 0.9), w: 595, h: 842, objek: [], lukis: [] };
+        }
+        function seMukaBaharu() { SE.muka.splice(SE.kini + 1, 0, seMukaKosong()); SE.kini++; sePapar(); seUbah(); }
+        function seMukaSalin() {
+            const salin = JSON.parse(JSON.stringify(SE.muka[SE.kini]));
+            salin.objek.forEach(o => o.id = 'o' + Date.now() + Math.floor(Math.random() * 9999));
+            SE.muka.splice(SE.kini + 1, 0, salin); SE.kini++; sePapar(); seUbah();
+        }
+        function seMukaPadam() {
+            if (SE.muka.length <= 1) { Swal.fire('Tidak Boleh', 'Fail mesti ada sekurang-kurangnya satu muka surat.', 'warning'); return; }
+            Swal.fire({ title: 'Padam muka ' + (SE.kini + 1) + '?', icon: 'warning', showCancelButton: true,
+                confirmButtonText: 'PADAM', cancelButtonText: 'BATAL', confirmButtonColor: '#DC2626' }).then(r => {
+                if (!r.isConfirmed) return;
+                SE.muka.splice(SE.kini, 1);
+                SE.kini = Math.max(0, SE.kini - 1); sePapar(); seUbah();
+            });
+        }
+        function seMukaPutar() {
+            const m = SE.muka[SE.kini], im = new Image();
+            im.onload = () => {
+                const c = document.createElement('canvas'); c.width = im.height; c.height = im.width;
+                const x = c.getContext('2d');
+                x.translate(c.width / 2, c.height / 2); x.rotate(Math.PI / 2);
+                x.drawImage(im, -im.width / 2, -im.height / 2);
+                const w = m.w; m.w = m.h; m.h = w; m.img = c.toDataURL('image/jpeg', 0.92);
+                m.objek = []; m.lukis = []; SE.terpilih = null;
+                sePapar(); seUbah();
+            };
+            im.src = m.img;
+        }
+        function seThumbs() {
+            const bar = document.getElementById('seThumbs'); if (!bar) return;
+            bar.innerHTML = SE.muka.map((m, i) =>
+                '<div class="se-thumb' + (i === SE.kini ? ' aktif' : '') + '" onclick="SE.kini=' + i + ';SE.terpilih=null;sePapar()">' +
+                '<img src="' + m.img + '" alt=""><span>MUKA ' + (i + 1) + '</span></div>').join('');
+        }
+
+        // ---------- FLIPBOOK ----------
+        function sePaparBuku() {
+            const kawasan = document.getElementById('seKawasan');
+            const lebar = window.innerWidth >= 760;
+            const m = SE.muka[SE.kini];
+            const s = seSaizPapar(m, lebar ? 520 : 860);
+            const kiri = lebar ? SE.muka[SE.kini] : null;
+            const kanan = lebar ? SE.muka[SE.kini + 1] : SE.muka[SE.kini];
+            const halaman = (mm, kelas) => mm
+                ? '<div class="se-halaman ' + kelas + '" style="width:' + s.w + 'px;height:' + s.h + 'px"><img src="' + mm.img + '" alt=""></div>'
+                : '<div class="se-halaman ' + kelas + '" style="width:' + s.w + 'px;height:' + s.h + 'px;background:linear-gradient(140deg,#0A1E42,#123B82)"></div>';
+            kawasan.innerHTML =
+                '<div class="se-buku" id="seBuku"><div class="se-spread">' +
+                (lebar ? halaman(kiri, 'kiri') + halaman(kanan, 'kanan') : halaman(kanan, 'kanan')) +
+                '</div>' +
+                '<div class="se-zon kiri" onclick="seNav(-1)"><span class="material-icons">chevron_left</span></div>' +
+                '<div class="se-zon kanan" onclick="seNav(1)"><span class="material-icons">chevron_right</span></div></div>' +
+                '<div style="margin-top:16px;color:#BFDBFE;font-weight:700;font-size:12.5px">Klik tepi buku, guna butang Sebelum/Seterus, atau kekunci anak panah untuk selak</div>';
+            const buku = document.getElementById('seBuku');
+            let mulaX = null;
+            buku.addEventListener('pointerdown', e => mulaX = e.clientX);
+            buku.addEventListener('pointerup', e => {
+                if (mulaX === null) return;
+                const dx = e.clientX - mulaX; mulaX = null;
+                if (dx < -50) seNav(1); else if (dx > 50) seNav(-1);
+            });
+        }
+        function seSelak(arah, baharu) {
+            if (SE.flipSibuk) return;
+            const buku = document.getElementById('seBuku');
+            const lebar = window.innerWidth >= 760;
+            if (!buku) { SE.kini = baharu; sePapar(); return; }
+            SE.flipSibuk = true;
+            const m = SE.muka[SE.kini], s = seSaizPapar(m, lebar ? 520 : 860);
+            const flip = document.createElement('div');
+            flip.className = 'se-flip';
+            const mukaDepan = arah > 0 ? (lebar ? SE.muka[SE.kini + 1] : SE.muka[SE.kini]) : SE.muka[SE.kini];
+            const mukaBelakang = arah > 0 ? SE.muka[baharu] : (lebar ? SE.muka[baharu + 1] : SE.muka[baharu]);
+            flip.style.width = s.w + 'px';
+            if (lebar) { flip.style.left = (arah > 0 ? s.w : 0) + 'px'; flip.style.transformOrigin = arah > 0 ? 'left center' : 'right center'; }
+            else { flip.style.left = '0'; flip.style.transformOrigin = arah > 0 ? 'left center' : 'right center'; }
+            flip.innerHTML =
+                '<div class="se-muka">' + (mukaDepan ? '<img src="' + mukaDepan.img + '">' : '') + '</div>' +
+                '<div class="se-muka se-belakang">' + (mukaBelakang ? '<img src="' + mukaBelakang.img + '">' : '') + '</div>';
+            flip.style.animation = (arah > 0 ? 'seSelakKanan' : 'seSelakKiri') + ' .62s cubic-bezier(.3,.6,.4,1) forwards';
+            buku.appendChild(flip);
+            setTimeout(() => { SE.kini = baharu; SE.flipSibuk = false; sePapar(); }, 630);
+        }
+
+        // ---------- SIMPAN ----------
+        function seRenderMuka(m) {
+            return new Promise(ok => {
+                const skala = 2.4;
+                const c = document.createElement('canvas');
+                c.width = Math.round(m.w * skala); c.height = Math.round(m.h * skala);
+                const x = c.getContext('2d');
+                x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+                const im = new Image();
+                im.onload = async () => {
+                    x.drawImage(im, 0, 0, c.width, c.height);
+                    x.lineCap = 'round'; x.lineJoin = 'round';
+                    m.lukis.forEach(p => {
+                        x.strokeStyle = p.warna; x.globalAlpha = p.alpha; x.lineWidth = p.saiz * skala;
+                        x.beginPath();
+                        p.titik.forEach((t, i) => { const px = t[0] * c.width, py = t[1] * c.height; i ? x.lineTo(px, py) : x.moveTo(px, py); });
+                        x.stroke();
+                    });
+                    x.globalAlpha = 1;
+                    for (const o of m.objek) await seRenderObjek(x, o, skala);
+                    ok(c.toDataURL('image/jpeg', 0.92));
+                };
+                im.src = m.img;
+            });
+        }
+        function seRenderObjek(x, o, skala) {
+            return new Promise(ok => {
+                const X = o.x * skala, Y = o.y * skala, W = o.w * skala, H = o.h * skala;
+                if (o.jenis === 'gambar') {
+                    const im = new Image();
+                    im.onload = () => { x.drawImage(im, X, Y, W, H); ok(); };
+                    im.onerror = () => ok();
+                    im.src = o.src; return;
+                }
+                if (o.jenis === 'putih') { x.fillStyle = '#fff'; x.fillRect(X, Y, W, H); return ok(); }
+                if (o.jenis === 'nota') {
+                    x.fillStyle = '#FEF08A'; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 6;
+                    x.fillRect(X, Y, W, H); x.shadowBlur = 0; x.shadowOffsetY = 0;
+                }
+                if (o.jenis === 'teks' || o.jenis === 'nota') {
+                    const pad = (o.jenis === 'nota' ? 8 : 2) * skala / 1.2;
+                    x.fillStyle = o.warna;
+                    x.font = (o.tebal ? '800 ' : '500 ') + (o.fon * skala) + 'px "Plus Jakarta Sans", Arial, sans-serif';
+                    x.textBaseline = 'top';
+                    const perkataan = String(o.teks || '').split(/\s+/);
+                    let baris = '', yy = Y + pad;
+                    const tulis = t => { x.fillText(t, X + pad, yy); yy += o.fon * skala * 1.3; };
+                    perkataan.forEach(p => {
+                        const cuba = baris ? baris + ' ' + p : p;
+                        if (x.measureText(cuba).width > W - pad * 2 && baris) { tulis(baris); baris = p; }
+                        else baris = cuba;
+                    });
+                    if (baris) tulis(baris);
+                    return ok();
+                }
+                if (o.jenis === 'cop') {
+                    x.save();
+                    x.translate(X + W / 2, Y + H / 2); x.rotate(-8 * Math.PI / 180);
+                    x.strokeStyle = o.warna; x.lineWidth = 3 * skala;
+                    x.fillStyle = 'rgba(255,255,255,.25)';
+                    if (o.teks.length <= 2) { x.beginPath(); x.arc(0, 0, Math.min(W, H) / 2, 0, 7); x.fill(); x.stroke(); }
+                    else { x.beginPath(); x.roundRect(-W / 2, -H / 2, W, H, 10 * skala); x.fill(); x.stroke(); }
+                    x.fillStyle = o.warna;
+                    x.font = '900 ' + (o.fon * skala) + 'px "Plus Jakarta Sans", Arial, sans-serif';
+                    x.textAlign = 'center'; x.textBaseline = 'middle';
+                    x.fillText(o.teks, 0, 2);
+                    x.restore();
+                    return ok();
+                }
+                if (o.jenis === 'bentuk') {
+                    x.strokeStyle = o.warna; x.lineWidth = Math.max(1.5, o.saiz * skala); x.lineCap = 'round';
+                    if (o.bentuk === 'kotak') { x.beginPath(); x.roundRect(X, Y, W, H, 6 * skala); x.stroke(); }
+                    else if (o.bentuk === 'bulat') { x.beginPath(); x.ellipse(X + W / 2, Y + H / 2, W / 2, H / 2, 0, 0, 7); x.stroke(); }
+                    else {
+                        x.beginPath(); x.moveTo(X, Y + H); x.lineTo(X + W, Y); x.stroke();
+                        if (o.bentuk === 'anakpanah') {
+                            const sudut = Math.atan2(-H, W);
+                            x.beginPath();
+                            x.moveTo(X + W, Y);
+                            x.lineTo(X + W - 18 * skala * Math.cos(sudut - 0.45), Y - 18 * skala * Math.sin(sudut - 0.45));
+                            x.moveTo(X + W, Y);
+                            x.lineTo(X + W - 18 * skala * Math.cos(sudut + 0.45), Y - 18 * skala * Math.sin(sudut + 0.45));
+                            x.stroke();
+                        }
+                    }
+                    return ok();
+                }
+                ok();
+            });
+        }
+        async function seBinaPDF() {
+            await seMuatSkrip(SE_CDN.pdflib);
+            const doc = await PDFLib.PDFDocument.create();
+            for (const m of SE.muka) {
+                const dataUrl = await seRenderMuka(m);
+                const jpg = await doc.embedJpg(seB64KeBytes(dataUrl.split(',')[1]));
+                const page = doc.addPage([m.w, m.h]);
+                page.drawImage(jpg, { x: 0, y: 0, width: m.w, height: m.h });
+            }
+            return await doc.save();
+        }
+        async function seSimpan() {
+            if (SE.fid === '__test__') { Swal.fire('Ujian', 'Mod ujian — tidak disimpan.', 'info'); return; }
+            showLoading(true, 'MENYIMPAN FAIL...');
+            try {
+                const bytes = await seBinaPDF();
+                const namaPdf = SE.nama.replace(/\.[^.]+$/, '') + '.pdf';
+                const res = await runAPI('updatePDF', { fileId: SE.fid, data: seBytesKeB64(bytes), newName: namaPdf });
+                showLoading(false);
+                if (res && res.status === 'success') {
+                    SE.kotor = false; SE.nama = namaPdf;
+                    document.getElementById('seNama').innerText = namaPdf;
+                    Swal.fire('Berjaya', 'Fail berjaya disimpan sebagai PDF. Rekod bintang dan komen kekal.', 'success');
+                    if (typeof user !== 'undefined' && user) {
+                        if (user.activeRole === 'ADMIN_KUMPULAN') fetchAdminDashboard(document.getElementById('viewingWeek').innerText);
+                        else fetchTeacherFiles(document.getElementById('lblTeacherWeek').innerText);
+                    }
+                } else Swal.fire('Ralat', res ? res.message : 'Gagal simpan', 'error');
+            } catch (err) {
+                showLoading(false);
+                Swal.fire('Ralat Simpan', err.message, 'error');
+            }
+        }
+        async function seMuatTurun() {
+            showLoading(true, 'MENYEDIAKAN PDF...');
+            try {
+                const bytes = await seBinaPDF();
+                const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+                const a = document.createElement('a');
+                a.href = url; a.download = SE.nama.replace(/\.[^.]+$/, '') + '.pdf';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            } catch (err) { Swal.fire('Ralat', err.message, 'error'); }
+            showLoading(false);
+        }
+        function seTutup(paksa) {
+            const ed = document.getElementById('superEditor');
+            if (!ed) return;
+            const tutup = () => {
+                ed.classList.remove('buka');
+                if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+            };
+            if (!paksa && SE.kotor && SE.mod === 'edit') {
+                Swal.fire({ title: 'Suntingan belum disimpan', text: 'Tutup tanpa simpan?', icon: 'warning',
+                    showCancelButton: true, confirmButtonText: 'TUTUP TANPA SIMPAN', cancelButtonText: 'KEMBALI EDIT',
+                    confirmButtonColor: '#DC2626' }).then(r => { if (r.isConfirmed) tutup(); });
+            } else tutup();
         }
 
         // --- NEW ADMIN WEEK MENU FUNCTIONS ---
