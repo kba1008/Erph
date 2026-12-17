@@ -72,7 +72,8 @@ function doPost(e) {
     let result;
     const TINDAKAN_TULIS = ["signup", "createWeek", "saveGroup", "updateGroup", "deleteGroup",
       "resetUserPassword", "changePassword", "deleteUser", "reorderWeeks", "renameWeek",
-      "deleteWeek", "deleteFile", "rateStar", "saveReflection", "setLicense"];
+      "deleteWeek", "deleteFile", "rateStar", "saveReflection", "setLicense",
+      "updatePDF", "saveStickyNote", "clearStickyNote"];
     const jalankan = function() {
 
     if (action === "login") result = verifyUserLogin(data.email || data.ic, data.password);
@@ -114,6 +115,8 @@ function doPost(e) {
     else if (action === "getPublicMatrix") result = backendGetPublicMatrix(data);
     else if (action === "getLicense") result = backendGetLicense();
     else if (action === "setLicense") result = backendSetLicense(data);
+    else if (action === "saveStickyNote") result = backendSaveStickyNote(data);
+    else if (action === "clearStickyNote") result = backendClearStickyNote(data);
     else result = { status: "error", message: "Action tidak dikenali: " + action };
     return result;
     };
@@ -317,13 +320,44 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
   } catch (e) { return { status: "error", message: "Ralat Kumpulan: " + e.toString() }; }
 }
 
+const KEPALA_RATINGS = ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating",
+  "Comment", "AIRating", "Reflection", "EditedBy", "EditedAt", "StickyNote", "StickyBy", "StickyAt"];
 function getRatingsMap(rawSediaAda) {
-  const data = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 10);
+  const data = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 15);
   let map = {};
   for(let i=1; i<data.length; i++) {
-    map[data[i][4]] = { rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0, reflection: data[i][9] || "" };
+    map[data[i][4]] = { rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0,
+      reflection: data[i][9] || "", editedBy: data[i][10] || "",
+      editedAt: data[i][11] ? new Date(data[i][11]).toISOString() : "",
+      stickyNote: data[i][12] || "", stickyBy: data[i][13] || "",
+      stickyAt: data[i][14] ? new Date(data[i][14]).toISOString() : "" };
   }
   return map;
+}
+// Cari baris Ratings fail ini; cipta jika belum ada (untuk rekod edit/nota ketua).
+function barisRatingsFail_(data) {
+  const sheet = getSheetSafe(SHEET_NAME_RATINGS, KEPALA_RATINGS);
+  if (sheet.getLastColumn() < 15) sheet.getRange(1, 1, 1, 15).setValues([KEPALA_RATINGS]);
+  const raw = sheet.getDataRange().getValues();
+  for (let i = 1; i < raw.length; i++) if (raw[i][4] === data.fileId) return { sheet: sheet, row: i + 1 };
+  sheet.appendRow([new Date(), data.group || "", data.week || "", data.teacherName || "",
+    data.fileId, data.fileName || "", 0, "", 0, "", "", "", "", "", ""]);
+  return { sheet: sheet, row: sheet.getLastRow() };
+}
+function backendSaveStickyNote(data) {
+  try {
+    if (!data.fileId || !String(data.note || "").trim()) return { status: "error", message: "Nota ketua kosong." };
+    const b = barisRatingsFail_(data);
+    b.sheet.getRange(b.row, 13, 1, 3).setValues([[String(data.note).trim(), data.stickyBy || "", new Date()]]);
+    return { status: "success", message: "Nota ketua dihantar kepada cikgu." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
+}
+function backendClearStickyNote(data) {
+  try {
+    const b = barisRatingsFail_(data);
+    b.sheet.getRange(b.row, 13, 1, 3).setValues([["", "", ""]]);
+    return { status: "success", message: "Nota ketua ditandakan selesai." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
 }
 
 function getAdminSubmissionsData(groupName, weekName) {
@@ -376,6 +410,9 @@ function getAdminSubmissionsData(groupName, weekName) {
              f.comment = ratingMap[f.id].comment;
              f.aiRating = ratingMap[f.id].aiRating;
              f.reflection = ratingMap[f.id].reflection || "";
+             f.editedBy = ratingMap[f.id].editedBy || ""; f.editedAt = ratingMap[f.id].editedAt || "";
+             f.stickyNote = ratingMap[f.id].stickyNote || ""; f.stickyBy = ratingMap[f.id].stickyBy || "";
+             f.stickyAt = ratingMap[f.id].stickyAt || "";
              totalStars += parseInt(f.rating || 0);
            }
         });
@@ -402,7 +439,7 @@ function getTeacherFiles(groupName, weekName, userName) {
     const folder = DriveApp.getFolderById(targetId);
     const files = folder.getFiles();
     let list = [];
-    const rawRatings = bacaTab_(SHEET_NAME_RATINGS, 10);
+    const rawRatings = bacaTab_(SHEET_NAME_RATINGS, 15);
     const ratingMap = getRatingsMap(rawRatings);
 
     while(files.hasNext()) {
@@ -412,7 +449,10 @@ function getTeacherFiles(groupName, weekName, userName) {
              let r = ratingMap[fid] ? ratingMap[fid].rating : 0;
              let c = ratingMap[fid] ? ratingMap[fid].comment : "";
              let air = ratingMap[fid] ? ratingMap[fid].aiRating : 0;
-             list.push({ id: fid, name: f.getName(), url: f.getUrl(), rating: r, comment: c, aiRating: air, reflection: ratingMap[fid] ? (ratingMap[fid].reflection || "") : "" }); 
+             const rm = ratingMap[fid] || {};
+             list.push({ id: fid, name: f.getName(), url: f.getUrl(), rating: r, comment: c, aiRating: air,
+               reflection: rm.reflection || "", editedBy: rm.editedBy || "", editedAt: rm.editedAt || "",
+               stickyNote: rm.stickyNote || "", stickyBy: rm.stickyBy || "", stickyAt: rm.stickyAt || "" }); 
         }
     }
     
@@ -948,6 +988,17 @@ function backendUpdatePDF(data) {
         }
       } catch (e2) { /* nama gagal tukar tidak batalkan simpanan */ }
     }
+    // Rekod siapa yang edit (ketua kumpulan / guru sendiri) + nota pelekat ketua.
+    try {
+      if (data.editedBy || (data.stickyNotes && data.stickyNotes.length)) {
+        const b = barisRatingsFail_(data);
+        if (data.editedBy) b.sheet.getRange(b.row, 11, 1, 2).setValues([[data.editedBy, new Date()]]);
+        if (data.stickyNotes && data.stickyNotes.length) {
+          b.sheet.getRange(b.row, 13, 1, 3).setValues([[
+            data.stickyNotes.join("\n"), data.editedBy || "", new Date()]]);
+        }
+      }
+    } catch (e3) { /* rekod gagal tidak batalkan simpanan fail */ }
     return { status: "success", message: "PDF berjaya disimpan." };
   } catch (e) { return { status: "error", message: "Gagal simpan PDF: " + e.toString() }; }
 }

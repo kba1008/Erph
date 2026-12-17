@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbw7t2Ii9BhfVc-JJ_53dQh_wxn7_Yk6u4e_r4FJwulqmmbqw9Dl5S1ysmyZ65z5SdF7Tg/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1072,12 +1072,48 @@
         .se-obj{position:absolute;cursor:move;touch-action:none;outline:1.5px dashed transparent;border-radius:4px}
         .se-obj:hover{outline-color:rgba(37,99,235,.55)}
         .se-obj.terpilih{outline:2px solid #2563EB;box-shadow:0 0 0 4px rgba(37,99,235,.18)}
-        .se-obj .se-teks{width:100%;height:100%;outline:none;overflow:hidden;line-height:1.3;white-space:pre-wrap;word-break:break-word;
+        .se-obj .se-teks{width:100%;height:100%;outline:none;overflow:hidden;line-height:1.3;white-space:pre-wrap;word-break:break-word;pointer-events:none}
+        .se-obj.mengedit{outline:2px solid #F59E0B!important;box-shadow:0 0 0 5px rgba(245,158,11,.25)}
+        .se-obj.mengedit .se-teks{pointer-events:auto;cursor:text}
+        .se-obj .se-seret{position:absolute;top:-26px;left:-2px;display:none;align-items:center;gap:4px;
+            background:linear-gradient(120deg,#0284C7,#2563EB);color:#fff;font-size:10px;font-weight:900;
+            padding:4px 10px;border-radius:99px;cursor:move;box-shadow:0 6px 14px -6px rgba(0,0,0,.6);z-index:6;white-space:nowrap}
+        .se-obj.terpilih .se-seret{display:inline-flex}
+        .se-obj .se-teks{
             font-family:'Plus Jakarta Sans',Arial,sans-serif}
         .se-obj .se-ubah{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;cursor:nwse-resize;
             background:linear-gradient(145deg,#38BDF8,#1D4ED8);border:2.5px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.45);display:none;z-index:5}
         .se-obj.terpilih .se-ubah{display:block}
         .se-obj img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+        .se-teks-asal{position:absolute;border:1.5px dashed rgba(217,119,6,.0);border-radius:4px;cursor:text;z-index:3;pointer-events:none}
+        body.se-mod-editteks .se-teks-asal{pointer-events:auto}
+        .se-teks-asal:hover{border-color:#D97706;background:rgba(251,191,36,.28)}
+        body.se-mod-editteks .se-teks-asal{border-color:rgba(217,119,6,.75);background:rgba(251,191,36,.14)}
+        .se-obj .se-sticky{width:100%;height:100%;position:relative;padding:14px 12px 26px;border-radius:3px 3px 14px 3px;
+            background:linear-gradient(160deg,#FEF9C3,#FDE047 55%,#FACC15);color:#713F12;
+            box-shadow:0 18px 30px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.8);
+            transform:rotate(-2deg)}
+        .se-obj .se-sticky::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+            width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FCA5A5,#DC2626 65%);
+            box-shadow:0 4px 8px rgba(0,0,0,.45)}
+        .se-obj .se-sticky::after{content:"";position:absolute;right:0;bottom:0;width:26px;height:26px;
+            background:linear-gradient(315deg,transparent 49%,rgba(113,63,18,.28) 50%,#FEF08A 100%);border-radius:0 0 14px 0}
+        .se-sticky-kaki{position:absolute;left:12px;right:12px;bottom:6px;font-size:9.5px;font-weight:900;
+            letter-spacing:.06em;color:#92400E;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .info-ketua{display:flex;align-items:center;gap:7px;margin-top:8px;padding:8px 11px;border-radius:11px;
+            background:linear-gradient(120deg,#EFF6FF,#DBEAFE);border:1.5px solid #93C5FD;color:#1E3A8A;
+            font-size:11px;font-weight:800;box-shadow:0 8px 18px -12px rgba(29,78,216,.7)}
+        .kad-sticky{position:relative;margin-top:10px;padding:16px 14px 12px;border-radius:4px 4px 18px 4px;
+            background:linear-gradient(160deg,#FEF9C3,#FDE047 55%,#FACC15);color:#713F12;transform:rotate(-1deg);
+            box-shadow:0 18px 32px -14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.85)}
+        .kad-sticky::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+            width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FCA5A5,#DC2626 65%);
+            box-shadow:0 4px 8px rgba(0,0,0,.45)}
+        .kad-sticky::after{content:"";position:absolute;right:0;bottom:0;width:30px;height:30px;
+            background:linear-gradient(315deg,transparent 49%,rgba(113,63,18,.28) 50%,#FEF08A 100%);border-radius:0 0 18px 0}
+        .kad-sticky .tajuk{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#92400E}
+        .kad-sticky .isi{font-size:13px;font-weight:700;line-height:1.45;margin-top:4px;white-space:pre-wrap}
+        .kad-sticky .kaki{font-size:10px;font-weight:900;color:#92400E;margin-top:8px;text-transform:uppercase;letter-spacing:.06em}
         .se-thumb-bar{width:118px;flex:0 0 118px;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:10px;
             background:rgba(5,15,34,.55);border-left:1px solid rgba(125,211,252,.25)}
         .se-thumb{cursor:pointer;border-radius:10px;overflow:hidden;border:2.5px solid rgba(191,219,254,.35);background:#fff;
@@ -2377,6 +2413,56 @@
             });
         }
 
+
+        function formatTarikhMasa(iso) {
+            if (!iso) return '';
+            const d = new Date(iso); if (isNaN(d)) return '';
+            return d.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
+                   d.toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' });
+        }
+        function htmlInfoKetua(f) {
+            let h = '';
+            if (f.editedBy) h += `<div class="info-ketua"><span class="material-icons" style="font-size:17px">edit_note</span><span>Diedit oleh: ${f.editedBy}${f.editedAt ? ' • ' + formatTarikhMasa(f.editedAt) : ''}</span></div>`;
+            return h;
+        }
+        function htmlKadSticky(f, untukGuru) {
+            if (!f.stickyNote) return '';
+            const bersih = String(f.stickyNote).replace(/</g, '&lt;');
+            return `<div class="kad-sticky"><div class="tajuk">📌 Pesanan Ketua — Sila Baiki</div>
+                <div class="isi">${bersih}</div>
+                <div class="kaki">${f.stickyBy || 'Ketua Kumpulan'}${f.stickyAt ? ' • ' + formatTarikhMasa(f.stickyAt) : ''}</div>
+                ${untukGuru ? `<button onclick="selesaiSticky('${f.id}')" class="mt-2 bg-green-600 text-white text-[11px] font-black px-3 py-1.5 rounded-full shadow hover:bg-green-500">✓ SUDAH BAIKI</button>` : ''}
+            </div>`;
+        }
+        async function selesaiSticky(fid) {
+            const res = await runAPI('clearStickyNote', { fileId: fid, group: user.activeGroup,
+                week: document.getElementById('lblTeacherWeek').innerText, teacherName: user.name });
+            if (res && res.status === 'success') {
+                Swal.fire('Terima Kasih', 'Pesanan ketua ditandakan selesai.', 'success');
+                fetchTeacherFiles(document.getElementById('lblTeacherWeek').innerText);
+            } else Swal.fire('Ralat', res ? res.message : 'Gagal', 'error');
+        }
+        async function notaKetua(fid, cleanName, teacherName) {
+            const { value: nota } = await Swal.fire({
+                title: '📌 Nota Pelekat Ketua',
+                html: '<div style="text-align:left;font-size:13px;color:#475569">Pesanan kuning ini akan naik pada RPH <b>' +
+                      cleanName + '</b> (' + teacherName + ') supaya cikgu baiki kesilapan.</div>',
+                input: 'textarea', inputPlaceholder: 'Contoh: Objektif minggu ini salah, sila betulkan dan hantar semula.',
+                showCancelButton: true, confirmButtonText: 'HANTAR NOTA', cancelButtonText: 'BATAL',
+                confirmButtonColor: '#D97706',
+                inputValidator: v => !v || !v.trim() ? 'Tulis pesanan dahulu' : undefined
+            });
+            if (!nota) return;
+            const res = await runAPI('saveStickyNote', { fileId: fid, note: nota.trim(),
+                stickyBy: user.name + ' (Ketua Kumpulan)', group: user.activeGroup,
+                week: document.getElementById('viewingWeek').innerText,
+                teacherName: teacherName, fileName: cleanName });
+            if (res && res.status === 'success') {
+                Swal.fire('Nota Dihantar', 'Cikgu akan nampak nota kuning pada RPH tersebut.', 'success');
+                fetchAdminDashboard(document.getElementById('viewingWeek').innerText);
+            } else Swal.fire('Ralat', res ? res.message : 'Gagal hantar nota', 'error');
+        }
+
         async function fetchTeacherFiles(weekName) {
             document.getElementById('teacherFilesArea').classList.remove('hidden');
             document.getElementById('lblTeacherWeek').innerText = weekName;
@@ -2415,8 +2501,8 @@
                             <div class="mt-1 flex items-center">${statusBadge}</div>
                         </div>
                         <div class="flex space-x-1">
-                           <button onclick="openSuperEditor('${f.id}', '${cleanName}', 'view')" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100" title="Lihat Selak Buku"><span class="material-icons text-sm">visibility</span></button>
-                           <button onclick="openPDFForGrading('${f.id}', '${cleanName}')" class="bg-pink-50 text-pink-700 p-2 rounded-lg hover:bg-pink-100 border border-pink-100" title="Edit/Annotate">
+                           <button onclick="openSuperEditor('${f.id}', '${cleanName}', 'view', user.name)" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100" title="Lihat Selak Buku"><span class="material-icons text-sm">visibility</span></button>
+                           <button onclick="openPDFForGrading('${f.id}', '${cleanName}', user.name)" class="bg-pink-50 text-pink-700 p-2 rounded-lg hover:bg-pink-100 border border-pink-100" title="Edit/Annotate">
                               <span class="material-icons text-sm">edit</span>
                            </button>
                            <button onclick="saveRefleksi('${f.id}', '${f.reflection||''}')" class="bg-green-50 text-green-700 p-2 rounded-lg hover:bg-green-100 border border-green-100" title="Tulis Refleksi">
@@ -2430,6 +2516,8 @@
                     <div class="mt-2">${starHtml}</div>
                     ${comment}
                     ${reflection}
+                    ${htmlInfoKetua(f)}
+                    ${htmlKadSticky(f, true)}
                     ${verifierText}
                 </div>`;
             });
@@ -2563,8 +2651,9 @@
                             <span class="text-sm font-bold text-gray-800 break-all">${cleanName}</span>
                         </div>
                         <div class="flex space-x-1 shrink-0">
-                            <button onclick="openSuperEditor('${f.id}', '${cleanName}', 'view')" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100" title="Lihat Selak Buku"><span class="material-icons text-sm">visibility</span></button>
-                            <button onclick="openPDFForGrading('${f.id}', '${cleanName}')" class="bg-pink-50 text-pink-700 p-2 rounded-lg hover:bg-pink-100 border border-pink-100"><span class="material-icons text-sm">edit</span></button>
+                            <button onclick="openSuperEditor('${f.id}', '${cleanName}', 'view', '${teacher.teacherName}')" class="bg-indigo-50 text-indigo-700 p-2 rounded-lg hover:bg-indigo-100" title="Lihat Selak Buku"><span class="material-icons text-sm">visibility</span></button>
+                            <button onclick="openPDFForGrading('${f.id}', '${cleanName}', '${teacher.teacherName}')" class="bg-pink-50 text-pink-700 p-2 rounded-lg hover:bg-pink-100 border border-pink-100" title="Edit RPH Cikgu"><span class="material-icons text-sm">edit</span></button>
+                            <button onclick="notaKetua('${f.id}', '${cleanName}', '${teacher.teacherName}')" class="bg-yellow-300 text-yellow-900 p-2 rounded-lg hover:bg-yellow-200 border border-yellow-400 shadow" title="Tinggalkan Nota Pelekat Ketua"><span class="material-icons text-sm">sticky_note_2</span></button>
                         </div>
                     </div>
                     
@@ -2576,6 +2665,8 @@
                     </div>
                     ${f.comment ? `<div class="mt-2 text-xs text-slate-600 italic bg-yellow-50 p-2 rounded border border-yellow-100 relative"><span class="material-icons text-[10px] text-yellow-500 absolute -top-1 -left-1 bg-white rounded-full">format_quote</span>${f.comment}${aiBadge}</div>` : ''}
                     ${f.reflection ? `<div class="mt-2 text-xs text-indigo-700 italic bg-indigo-50 p-2 rounded border border-indigo-100"><span class="font-bold">Refleksi:</span> ${f.reflection}</div>` : ''}
+                    ${htmlInfoKetua(f)}
+                    ${htmlKadSticky(f, false)}
                 </div>`;
             });
         }
@@ -3182,9 +3273,9 @@
         function seBinaUI() {
             if (document.getElementById('superEditor')) return;
             const alat = [
-                ['pilih','near_me','Pilih'], ['teks','text_fields','Teks'], ['lukis','draw','Lukis'],
+                ['pilih','near_me','Pilih'], ['editteks','edit_note','Edit Teks Asal'], ['teks','text_fields','Teks Baharu'], ['lukis','draw','Lukis'],
                 ['serlah','highlight','Serlah'], ['bentuk','category','Bentuk'], ['nota','sticky_note_2','Nota'],
-                ['cop','verified','Cop'], ['gambar','add_photo_alternate','Gambar'],
+                ['cop','verified','Cop'], ['sticky','sticky_note_2','Nota Ketua'], ['gambar','add_photo_alternate','Gambar'],
                 ['tandatangan','gesture','Tandatangan'], ['putih','rectangle','Tutup Putih'],
                 ['padam','delete','Padam Objek']
             ];
@@ -3242,7 +3333,11 @@
             const ed = document.getElementById('superEditor');
             if (!ed || !ed.classList.contains('buka')) return;
             const tag = (document.activeElement || {}).tagName;
-            if (e.key === 'Escape') { seTutup(); return; }
+            if (e.key === 'Escape') {
+                const sedangTaip = document.querySelector('.se-obj.mengedit');
+                if (sedangTaip) { sedangTaip.classList.remove('mengedit'); if (document.activeElement) document.activeElement.blur(); return; }
+                seTutup(); return;
+            }
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement.isContentEditable) return;
             if (e.key === 'ArrowRight' || e.key === 'PageDown') seNav(1);
             else if (e.key === 'ArrowLeft' || e.key === 'PageUp') seNav(-1);
@@ -3252,9 +3347,9 @@
             else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); seSimpan(); }
         }
 
-        async function openSuperEditor(fid, fname, mod) {
+        async function openSuperEditor(fid, fname, mod, pemilik) {
             seBinaUI();
-            SE.fid = fid; SE.nama = fname || 'Fail'; SE.mod = mod || 'edit';
+            SE.fid = fid; SE.nama = fname || 'Fail'; SE.mod = mod || 'edit'; SE.pemilik = pemilik || '';
             SE.muka = []; SE.kini = 0; SE.undo = []; SE.redo = []; SE.terpilih = null; SE.kotor = false; SE.zum = 1;
             const ed = document.getElementById('superEditor');
             ed.classList.add('buka');
@@ -3286,7 +3381,7 @@
             showLoading(false);
         }
         // Keserasian: butang pensil lama
-        function openPDFForGrading(fid, fname) { openSuperEditor(fid, fname, 'edit'); }
+        function openPDFForGrading(fid, fname, pemilik) { openSuperEditor(fid, fname, 'edit', pemilik); }
         function closePDF() { seTutup(true); }
 
         async function seMuatPDF(bytes) {
@@ -3301,7 +3396,9 @@
                 const c = document.createElement('canvas');
                 c.width = Math.round(vp.width); c.height = Math.round(vp.height);
                 await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-                SE.muka.push({ img: c.toDataURL('image/jpeg', 0.92), w: vp1.width, h: vp1.height, objek: [], lukis: [] });
+                let teksAsal = [];
+                try { teksAsal = seKelompokTeks(await page.getTextContent(), vp1); } catch (e) {}
+                SE.muka.push({ img: c.toDataURL('image/jpeg', 0.92), w: vp1.width, h: vp1.height, objek: [], lukis: [], teksAsal: teksAsal });
             }
         }
         function seMuatGambar(bytes, mime) {
@@ -3315,7 +3412,7 @@
                     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
                     x.drawImage(im, 0, 0, c.width, c.height);
                     const lebarPt = 595, tinggiPt = Math.round(595 * c.height / c.width);
-                    SE.muka.push({ img: c.toDataURL('image/jpeg', 0.94), w: lebarPt, h: tinggiPt, objek: [], lukis: [] });
+                    SE.muka.push({ img: c.toDataURL('image/jpeg', 0.94), w: lebarPt, h: tinggiPt, objek: [], lukis: [], teksAsal: [] });
                     URL.revokeObjectURL(url); ok();
                 };
                 im.onerror = () => gagal(new Error('Gambar tidak dapat dibaca.'));
@@ -3334,13 +3431,13 @@
             const tinggiMuka = 1123, jumlah = Math.max(1, Math.ceil(bekas.scrollHeight / tinggiMuka));
             for (let i = 0; i < jumlah; i++) {
                 const c = await html2canvas(bekas, { scale: 1.6, y: i * tinggiMuka, height: tinggiMuka, windowWidth: 794, backgroundColor: '#ffffff' });
-                SE.muka.push({ img: c.toDataURL('image/jpeg', 0.92), w: 595, h: 842, objek: [], lukis: [] });
+                SE.muka.push({ img: c.toDataURL('image/jpeg', 0.92), w: 595, h: 842, objek: [], lukis: [], teksAsal: [] });
             }
             bekas.remove();
         }
 
         function seSnapshot() {
-            SE.undo.push(JSON.stringify(SE.muka.map(m => ({ img: m.img, w: m.w, h: m.h, objek: m.objek, lukis: m.lukis }))));
+            SE.undo.push(JSON.stringify(SE.muka.map(m => ({ img: m.img, w: m.w, h: m.h, objek: m.objek, lukis: m.lukis, teksAsal: m.teksAsal || [] }))));
             if (SE.undo.length > 40) SE.undo.shift();
             SE.redo = [];
         }
@@ -3364,13 +3461,23 @@
             if (alat === 'gambar') { document.getElementById('seFailGambar').click(); return; }
             if (alat === 'tandatangan') { sePadTandatangan(); return; }
             SE.alat = alat;
+            if (alat === 'editteks') {
+                const m = SE.muka[SE.kini];
+                if (!m.teksAsal || !m.teksAsal.length) {
+                    Swal.fire({ title: 'Tiada lapisan teks', text: 'Fail ini tiada teks asal yang boleh diklik (mungkin gambar imbasan). Mahu app baca teks dengan OCR?',
+                        icon: 'question', showCancelButton: true, confirmButtonText: 'YA, BACA OCR', cancelButtonText: 'TIDAK',
+                        confirmButtonColor: '#059669' }).then(r => { if (r.isConfirmed) seOCR(); });
+                }
+                seLukisTeksAsal();
+            } else document.body.classList.remove('se-mod-editteks');
             document.querySelectorAll('.se-tool[data-alat]').forEach(b => b.classList.toggle('aktif', b.dataset.alat === alat));
             const petunjuk = {
-                pilih: 'Seret objek untuk alih • penjuru untuk ubah saiz • Delete untuk padam',
-                teks: 'Klik pada muka surat untuk letak teks, kemudian taip',
+                pilih: 'Seret objek untuk alih • klik 2x teks untuk taip • penjuru untuk ubah saiz • Delete untuk padam',
+                editteks: 'Klik ayat sedia ada pada RPH untuk edit teks asal itu',
+                teks: 'Klik untuk letak teks dan taip • klik di luar, kemudian seret kotak untuk alih • klik 2x untuk taip semula',
                 lukis: 'Tekan dan seret untuk melukis', serlah: 'Seret untuk menyerlahkan',
                 bentuk: 'Seret untuk lukis bentuk', nota: 'Klik untuk letak nota pelekat',
-                cop: 'Klik untuk letak cop', putih: 'Seret kotak putih untuk tutup bahagian',
+                cop: 'Klik untuk letak cop', sticky: 'Klik untuk letak nota pelekat kuning ketua — cikgu akan nampak pesanan ini', putih: 'Seret kotak putih untuk tutup bahagian',
                 padam: 'Klik objek untuk padam'
             };
             document.getElementById('sePetunjuk').innerText = petunjuk[alat] || '';
@@ -3429,11 +3536,91 @@
                 '<div class="se-muka-wrap" id="seWrap" style="width:' + s.w + 'px;height:' + s.h + 'px">' +
                 '<img class="se-latar" src="' + m.img + '" alt="">' +
                 '<canvas class="se-lukis" id="seKanvas" width="' + Math.round(s.w * 2) + '" height="' + Math.round(s.h * 2) + '"></canvas>' +
+                '<div id="seTeksAsalLapisan" style="position:absolute;inset:0"></div>' +
                 '<div id="seObjekLapisan" style="position:absolute;inset:0"></div></div>';
+            seLukisTeksAsal();
             seLukisSemula();
             seLukisObjek();
             const wrap = document.getElementById('seWrap');
             wrap.addEventListener('pointerdown', seTekanMuka);
+        }
+
+        function seKelompokTeks(kandungan, vp1) {
+            const item = (kandungan.items || []).filter(i => i.str && i.str.trim()).map(i => {
+                const t = i.transform;
+                const fon = Math.hypot(t[2], t[3]) || i.height || 12;
+                return { teks: i.str, x: t[4], y: vp1.height - t[5] - fon, w: i.width || i.str.length * fon * 0.5, h: fon * 1.25, fon: fon };
+            }).sort((a, b) => (a.y - b.y) || (a.x - b.x));
+            const baris = [];
+            item.forEach(it => {
+                let b = baris.find(b => Math.abs(b.y - it.y) < Math.max(3, it.fon * 0.45) &&
+                    it.x > b.x + b.w - it.fon && it.x - (b.x + b.w) < it.fon * 3.2);
+                if (!b) { b = { teks: '', x: it.x, y: it.y, w: 0, h: it.h, fon: it.fon, hujung: it.x }; baris.push(b); }
+                const jarak = it.x - b.hujung;
+                b.teks += (b.teks && jarak > it.fon * 0.22 ? ' ' : '') + it.teks;
+                b.w = Math.max(b.w, it.x + it.w - b.x);
+                b.h = Math.max(b.h, it.h); b.fon = Math.max(b.fon, it.fon);
+                b.hujung = it.x + it.w;
+            });
+            return baris.filter(b => b.teks.trim()).map((b, i) => ({
+                id: 'ta' + i, teks: b.teks.trim(), x: b.x, y: b.y, w: b.w, h: b.h, fon: Math.round(b.fon * 10) / 10, diganti: false
+            }));
+        }
+        function seLukisTeksAsal() {
+            const lapisan = document.getElementById('seTeksAsalLapisan'); if (!lapisan) return;
+            const m = SE.muka[SE.kini], s = seSaizPapar(m);
+            document.body.classList.toggle('se-mod-editteks', SE.alat === 'editteks');
+            lapisan.innerHTML = (m.teksAsal || []).filter(t => !t.diganti).map(t =>
+                '<div class="se-teks-asal" data-ta="' + t.id + '" title="Klik untuk edit: ' + seEsc(t.teks.slice(0, 60)) + '"' +
+                ' style="left:' + (t.x * s.skala) + 'px;top:' + (t.y * s.skala) + 'px;width:' + (t.w * s.skala) + 'px;height:' + (t.h * s.skala) + 'px"></div>').join('');
+            lapisan.querySelectorAll('.se-teks-asal').forEach(el => {
+                el.addEventListener('pointerdown', e => {
+                    e.stopPropagation(); e.preventDefault();
+                    if (SE.alat !== 'editteks') sePilihAlat('editteks');
+                    seEditTeksAsal(el.dataset.ta);
+                });
+            });
+        }
+        function seEditTeksAsal(id) {
+            const m = SE.muka[SE.kini];
+            const t = (m.teksAsal || []).find(x => x.id === id); if (!t || t.diganti) return;
+            t.diganti = true;
+            // Tutup teks asal dengan putih, letak teks boleh edit di tempat sama
+            m.objek.push({ id: 'o' + Date.now() + 'p', jenis: 'putih', x: t.x - 2, y: t.y - 1, w: t.w + 6, h: t.h + 3,
+                warna: '#FFFFFF', fon: t.fon, saiz: 4 });
+            const o = seTambahObjek({ jenis: 'teks', x: t.x, y: t.y, w: Math.max(t.w + 30, 160), h: Math.max(t.h + 14, 34),
+                teks: t.teks, warna: '#12233F', fon: Math.max(9, Math.round(t.fon)), tebal: false, saiz: 4 });
+            seLukisTeksAsal();
+            setTimeout(() => {
+                const kotak = document.querySelector('.se-obj[data-id="' + o.id + '"]');
+                const el = kotak && kotak.querySelector('.se-teks');
+                if (el) { kotak.classList.add('mengedit'); el.focus(); document.execCommand('selectAll', false, null); }
+            }, 40);
+        }
+        async function seOCR() {
+            const m = SE.muka[SE.kini];
+            showLoading(true, 'MEMBACA TEKS (OCR)...');
+            try {
+                await seMuatSkrip('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+                const hasil = await Tesseract.recognize(m.img, 'msa+eng');
+                const perkataan = (hasil.data.words || []).filter(w => w.text && w.text.trim() && w.confidence > 35);
+                if (!perkataan.length) throw new Error('OCR tidak jumpa teks yang jelas pada muka ini.');
+                const im = new Image();
+                await new Promise(ok => { im.onload = ok; im.src = m.img; });
+                const sx = m.w / im.width, sy = m.h / im.height;
+                m.teksAsal = perkataan.map((w, i) => ({
+                    id: 'ocr' + i, teks: w.text.trim(),
+                    x: w.bbox.x0 * sx, y: w.bbox.y0 * sy,
+                    w: (w.bbox.x1 - w.bbox.x0) * sx, h: (w.bbox.y1 - w.bbox.y0) * sy,
+                    fon: Math.max(9, Math.round((w.bbox.y1 - w.bbox.y0) * sy * 0.85)), diganti: false
+                }));
+                showLoading(false);
+                seLukisTeksAsal(); seUbah();
+                Swal.fire('OCR Siap', m.teksAsal.length + ' perkataan dikesan. Klik perkataan untuk edit.', 'success');
+            } catch (err) {
+                showLoading(false);
+                Swal.fire('OCR Gagal', err.message + ' Guna alatan Tutup Putih kemudian Teks Baharu.', 'warning');
+            }
         }
         function seLukisSemula() {
             const c = document.getElementById('seKanvas'); if (!c) return;
@@ -3451,7 +3638,11 @@
         function seHTMLObjek(o, skala) {
             const gaya = 'left:' + (o.x * skala) + 'px;top:' + (o.y * skala) + 'px;width:' + (o.w * skala) + 'px;height:' + (o.h * skala) + 'px;';
             let isi = '';
-            if (o.jenis === 'teks' || o.jenis === 'nota') {
+            if (o.jenis === 'sticky') {
+                isi = '<div class="se-sticky"><div class="se-teks" contenteditable="true" spellcheck="false" style="color:#713F12;font-size:' +
+                    (o.fon * skala) + 'px;font-weight:700">' + seEsc(o.teks) + '</div>' +
+                    '<div class="se-sticky-kaki">📌 ' + seEsc(o.penulis || 'Ketua Kumpulan') + '</div></div>';
+            } else if (o.jenis === 'teks' || o.jenis === 'nota') {
                 const latar = o.jenis === 'nota' ? 'background:#FEF08A;box-shadow:0 10px 22px -10px rgba(0,0,0,.5);padding:8px;border-radius:3px;' : 'padding:2px;';
                 isi = '<div class="se-teks" contenteditable="true" spellcheck="false" style="' + latar +
                     'color:' + o.warna + ';font-size:' + (o.fon * skala) + 'px;font-weight:' + (o.tebal ? 800 : 500) + '">' + seEsc(o.teks) + '</div>';
@@ -3473,7 +3664,7 @@
                 isi = '<svg width="' + w + '" height="' + h + '" style="display:block;overflow:visible">' + bentuk + '</svg>';
             }
             return '<div class="se-obj' + (SE.terpilih === o.id ? ' terpilih' : '') + '" data-id="' + o.id + '" style="' + gaya + '">' +
-                isi + '<div class="se-ubah" data-ubah="1"></div></div>';
+                isi + '<div class="se-seret">✥ SERET • klik 2x taip</div><div class="se-ubah" data-ubah="1"></div></div>';
         }
         function seLukisObjek() {
             const lapisan = document.getElementById('seObjekLapisan'); if (!lapisan) return;
@@ -3481,14 +3672,19 @@
             lapisan.innerHTML = m.objek.map(o => seHTMLObjek(o, s.skala)).join('');
             lapisan.querySelectorAll('.se-obj').forEach(el => {
                 el.addEventListener('pointerdown', e => seTekanObjek(e, el));
+                el.addEventListener('dblclick', e => {
+                    const teks = el.querySelector('.se-teks'); if (!teks) return;
+                    e.preventDefault(); SE.terpilih = el.dataset.id;
+                    el.classList.add('mengedit'); teks.focus();
+                    document.execCommand('selectAll', false, null);
+                });
                 const teks = el.querySelector('.se-teks');
                 if (teks) {
                     teks.addEventListener('input', () => {
                         const o = m.objek.find(x => x.id === el.dataset.id);
                         if (o) { o.teks = teks.innerText; SE.kotor = true; }
                     });
-                    teks.addEventListener('blur', () => seUbah());
-                    teks.addEventListener('pointerdown', e => { if (SE.terpilih === el.dataset.id) e.stopPropagation(); });
+                    teks.addEventListener('blur', () => { el.classList.remove('mengedit'); seUbah(); });
                 }
             });
         }
@@ -3507,13 +3703,26 @@
             if (e.target.closest('.se-obj')) return;
             const m = SE.muka[SE.kini], k = seKoord(e);
             if (SE.alat === 'pilih') { SE.terpilih = null; seLukisObjek(); return; }
+            if (SE.alat === 'sticky') {
+                const penulis = (typeof user !== 'undefined' && user && user.name) ? user.name : 'Ketua Kumpulan';
+                const o = seTambahObjek({ jenis: 'sticky', x: k.x, y: k.y, w: 230, h: 170,
+                    teks: 'Sila baiki bahagian ini.', penulis: penulis,
+                    warna: '#713F12', fon: 17, tebal: true, saiz: SE.saiz });
+                setTimeout(() => {
+                    const kotak = document.querySelector('.se-obj[data-id="' + o.id + '"]');
+                    const el = kotak && kotak.querySelector('.se-teks');
+                    if (el) { kotak.classList.add('mengedit'); el.focus(); document.execCommand('selectAll', false, null); }
+                }, 30);
+                return;
+            }
             if (SE.alat === 'teks' || SE.alat === 'nota') {
                 const o = seTambahObjek({ jenis: SE.alat, x: k.x, y: k.y, w: 220, h: SE.alat === 'nota' ? 110 : 60,
                     teks: SE.alat === 'nota' ? 'Nota...' : 'Taip teks di sini', warna: SE.alat === 'nota' ? '#713F12' : SE.warna,
                     fon: SE.fon, tebal: SE.tebal, saiz: SE.saiz });
                 setTimeout(() => {
-                    const el = document.querySelector('.se-obj[data-id="' + o.id + '"] .se-teks');
-                    if (el) { el.focus(); document.execCommand('selectAll', false, null); }
+                    const kotak = document.querySelector('.se-obj[data-id="' + o.id + '"]');
+                    const el = kotak && kotak.querySelector('.se-teks');
+                    if (el) { kotak.classList.add('mengedit'); el.focus(); document.execCommand('selectAll', false, null); }
                 }, 30);
                 return;
             }
@@ -3551,12 +3760,23 @@
             const id = el.dataset.id, m = SE.muka[SE.kini];
             const o = m.objek.find(x => x.id === id); if (!o) return;
             if (SE.alat === 'padam') { e.preventDefault(); sePadamObjek(id); return; }
+            // Klik dua kali (dikesan manual kerana elemen dilukis semula):
+            // masuk mod taip untuk objek teks/nota.
+            const kiniMs = Date.now();
+            if ((o.jenis === 'teks' || o.jenis === 'nota') && SE._klikAkhir &&
+                SE._klikAkhir.id === id && kiniMs - SE._klikAkhir.ms < 450) {
+                SE._klikAkhir = null; SE.terpilih = id; seLukisObjek();
+                const kotak = document.querySelector('.se-obj[data-id="' + id + '"]');
+                const teksEl2 = kotak && kotak.querySelector('.se-teks');
+                if (teksEl2) { kotak.classList.add('mengedit'); teksEl2.focus(); document.execCommand('selectAll', false, null); }
+                e.preventDefault(); return;
+            }
+            SE._klikAkhir = { id: id, ms: kiniMs };
             SE.terpilih = id;
             SE.warna = o.warna || SE.warna; if (o.fon) SE.fon = o.fon; if (o.saiz) SE.saiz = o.saiz;
             seLukisObjek();
             const ubah = e.target.dataset && e.target.dataset.ubah;
-            const teksEl = el.querySelector('.se-teks');
-            if (teksEl && document.activeElement === teksEl && !ubah) return;
+            if (el.classList.contains('mengedit') && !ubah) return;
             e.preventDefault();
             const mula = seKoord(e), asal = { x: o.x, y: o.y, w: o.w, h: o.h };
             let bergerak = false;
@@ -3621,7 +3841,7 @@
         function seMukaKosong() {
             const c = document.createElement('canvas'); c.width = 1190; c.height = 1684;
             const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-            return { img: c.toDataURL('image/jpeg', 0.9), w: 595, h: 842, objek: [], lukis: [] };
+            return { img: c.toDataURL('image/jpeg', 0.9), w: 595, h: 842, objek: [], lukis: [], teksAsal: [] };
         }
         function seMukaBaharu() { SE.muka.splice(SE.kini + 1, 0, seMukaKosong()); SE.kini++; sePapar(); seUbah(); }
         function seMukaSalin() {
@@ -3742,12 +3962,22 @@
                     im.src = o.src; return;
                 }
                 if (o.jenis === 'putih') { x.fillStyle = '#fff'; x.fillRect(X, Y, W, H); return ok(); }
-                if (o.jenis === 'nota') {
-                    x.fillStyle = '#FEF08A'; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 6;
+                if (o.jenis === 'nota' || o.jenis === 'sticky') {
+                    const grad = x.createLinearGradient(X, Y, X + W, Y + H);
+                    grad.addColorStop(0, '#FEF9C3'); grad.addColorStop(0.55, '#FDE047'); grad.addColorStop(1, '#FACC15');
+                    x.fillStyle = grad; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 18; x.shadowOffsetY = 8;
                     x.fillRect(X, Y, W, H); x.shadowBlur = 0; x.shadowOffsetY = 0;
+                    if (o.jenis === 'sticky') {
+                        x.beginPath(); x.arc(X + W / 2, Y, 9 * skala / 1.4, 0, 7);
+                        x.fillStyle = '#DC2626'; x.fill();
+                        x.fillStyle = '#92400E';
+                        x.font = '900 ' + (9.5 * skala) + 'px "Plus Jakarta Sans", Arial, sans-serif';
+                        x.textBaseline = 'bottom';
+                        x.fillText(('📌 ' + (o.penulis || 'KETUA KUMPULAN')).toUpperCase(), X + 12 * skala / 1.4, Y + H - 5 * skala);
+                    }
                 }
-                if (o.jenis === 'teks' || o.jenis === 'nota') {
-                    const pad = (o.jenis === 'nota' ? 8 : 2) * skala / 1.2;
+                if (o.jenis === 'teks' || o.jenis === 'nota' || o.jenis === 'sticky') {
+                    const pad = (o.jenis === 'nota' || o.jenis === 'sticky' ? 12 : 2) * skala / 1.2;
                     x.fillStyle = o.warna;
                     x.font = (o.tebal ? '800 ' : '500 ') + (o.fon * skala) + 'px "Plus Jakarta Sans", Arial, sans-serif';
                     x.textBaseline = 'top';
@@ -3814,7 +4044,20 @@
             try {
                 const bytes = await seBinaPDF();
                 const namaPdf = SE.nama.replace(/\.[^.]+$/, '') + '.pdf';
-                const res = await runAPI('updatePDF', { fileId: SE.fid, data: seBytesKeB64(bytes), newName: namaPdf });
+                const ketua = (typeof user !== 'undefined' && user && user.activeRole === 'ADMIN_KUMPULAN');
+                const namaPengedit = (typeof user !== 'undefined' && user && user.name)
+                    ? user.name + (ketua ? ' (Ketua Kumpulan)' : '') : '';
+                const notaKetuaSenarai = [];
+                SE.muka.forEach((m, i) => (m.objek || []).forEach(o => {
+                    if (o.jenis === 'sticky' && o.teks && o.teks.trim())
+                        notaKetuaSenarai.push('(Muka ' + (i + 1) + ') ' + o.teks.trim());
+                }));
+                const res = await runAPI('updatePDF', { fileId: SE.fid, data: seBytesKeB64(bytes), newName: namaPdf,
+                    editedBy: namaPengedit, stickyNotes: notaKetuaSenarai,
+                    group: (typeof user !== 'undefined' && user) ? user.activeGroup : '',
+                    week: ketua ? (document.getElementById('viewingWeek') || {}).innerText || ''
+                                : (document.getElementById('lblTeacherWeek') || {}).innerText || '',
+                    teacherName: SE.pemilik || namaPengedit, fileName: namaPdf });
                 showLoading(false);
                 if (res && res.status === 'success') {
                     SE.kotor = false; SE.nama = namaPdf;
