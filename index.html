@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
-        API_URL: "https://script.google.com/macros/s/AKfycbym-HO7OQd_cBMCjHGZnG0gxphbm4p1_BBJJb7rNanxfIBxtpUntdHv2N52iktfpPq5ug/exec"
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
     };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -289,6 +289,70 @@
         .btn-tag-ahli{background:linear-gradient(120deg,var(--biru-tua),var(--biru) 58%,#0E7FB8)!important;
             box-shadow:0 5px 0 rgba(11,31,74,.30),0 14px 24px -12px rgba(21,94,239,.65)!important}
         #mGStatusEmel{font-weight:700;line-height:1.6}
+
+        /* dropdown emel tersuai 3D (senarai asal pelayar tidak boleh digayakan) */
+        .dropdown-emel{position:relative}
+        .dropdown-emel-butang{width:100%;height:56px;display:flex;align-items:center;gap:10px;text-align:left;
+            padding:0 8px 0 16px;border-radius:14px;border:1.5px solid var(--garis2);
+            background:linear-gradient(180deg,#FFFFFF,#EDF4FF);color:var(--teks);font-weight:700;
+            box-shadow:0 4px 0 rgba(11,31,74,.14),0 16px 26px -18px rgba(11,31,74,.55),inset 0 1px 0 #fff;
+            transition:transform .15s ease,box-shadow .15s ease}
+        .dropdown-emel-butang:hover{transform:translateY(-1px);
+            box-shadow:0 5px 0 rgba(11,31,74,.14),0 20px 30px -18px rgba(11,31,74,.60),inset 0 1px 0 #fff}
+        .dropdown-emel-butang:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(11,31,74,.14)}
+        .dropdown-emel-teks{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .dropdown-emel-chevron{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;
+            border-radius:11px;color:#fff;font-size:18px;
+            background:linear-gradient(145deg,var(--biru-tua),var(--biru) 60%,#0891B2);
+            box-shadow:0 4px 0 rgba(11,31,74,.30),inset 0 1px 0 rgba(255,255,255,.45);
+            transition:transform .2s ease}
+        .dropdown-emel.buka .dropdown-emel-chevron{transform:rotate(180deg)}
+        .dropdown-emel-panel{position:absolute;left:0;right:0;top:calc(100% + 10px);z-index:80;
+            max-height:356px;overflow:auto;padding:8px;border-radius:20px;
+            background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(238,245,255,.98));
+            border:1.5px solid var(--garis2);
+            box-shadow:0 6px 0 rgba(11,31,74,.10),0 34px 54px -22px rgba(11,31,74,.55),inset 0 1px 0 #fff;
+            opacity:0;visibility:hidden;transform:translateY(-8px) scale(.985);transform-origin:top center;
+            transition:opacity .18s ease,transform .18s ease,visibility .18s}
+        .dropdown-emel.buka .dropdown-emel-panel{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+        .dropdown-emel-kepala{position:sticky;top:-8px;z-index:1;margin:-8px -8px 8px;padding:12px 16px 10px;
+            font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);
+            background:linear-gradient(180deg,#FFFFFF,#EAF3FF);border-bottom:1px solid var(--garis)}
+        .pilihan-emel-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+            padding:10px 12px;margin:0 0 8px;border-radius:15px;border:1.5px solid var(--garis);
+            background:linear-gradient(180deg,#FFFFFF,#F2F7FF);color:var(--teks);
+            box-shadow:0 3px 0 rgba(11,31,74,.10),0 12px 20px -16px rgba(11,31,74,.50),inset 0 1px 0 #fff;
+            transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+        .pilihan-emel-item:last-child{margin-bottom:2px}
+        .pilihan-emel-item:hover{transform:translateY(-2px);border-color:#93C5FD;
+            box-shadow:0 5px 0 rgba(11,31,74,.12),0 18px 26px -16px rgba(21,94,239,.55),inset 0 1px 0 #fff}
+        .pilihan-emel-item:active{transform:translateY(1px)}
+        .pilihan-emel-item.terpilih{border-color:var(--biru);
+            background:linear-gradient(180deg,#EFF6FF,#DBEAFE);
+            box-shadow:0 3px 0 rgba(21,94,239,.35),0 16px 26px -16px rgba(21,94,239,.65),inset 0 1px 0 #fff}
+        .avatar-emel{flex:0 0 44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+            color:#fff;font-weight:900;font-size:15px;letter-spacing:.03em;
+            box-shadow:0 4px 0 rgba(11,31,74,.22),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -6px 10px rgba(0,0,0,.18)}
+        .avatar-emel.belum{background:linear-gradient(145deg,#F59E0B,#D97706)}
+        .avatar-emel.admin{background:linear-gradient(145deg,#EA580C,#C2410C)}
+        .avatar-emel.ahli{background:linear-gradient(145deg,var(--biru),#0891B2)}
+        .pilihan-emel-info{flex:1;min-width:0}
+        .pilihan-emel-nama{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .pilihan-emel-alamat{display:block;font-size:12px;font-weight:600;color:var(--teks2);
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .pilihan-emel-lencana{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+        .lencana-tag{font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+            padding:3px 8px;border-radius:999px;border:1px solid;
+            box-shadow:0 2px 0 rgba(11,31,74,.12),inset 0 1px 0 rgba(255,255,255,.7)}
+        .lencana-tag.belum{background:#FEF3C7;color:#92400E;border-color:#FCD34D}
+        .lencana-tag.admin{background:#FFEDD5;color:#9A3412;border-color:#FDBA74}
+        .lencana-tag.ahli{background:#DBEAFE;color:#1E40AF;border-color:#93C5FD}
+        .pilihan-emel-tanda{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+            font-weight:900;color:transparent;background:#E2E8F0;box-shadow:inset 0 2px 4px rgba(11,31,74,.18)}
+        .pilihan-emel-item.terpilih .pilihan-emel-tanda{color:#fff;
+            background:linear-gradient(145deg,var(--biru),#0891B2);
+            box-shadow:0 3px 0 rgba(11,31,74,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+        .dropdown-emel-kosong{padding:22px 16px;text-align:center;font-weight:700;color:var(--teks2)}
         .btn-simpan-lesen{background:linear-gradient(120deg,var(--biru-tua),var(--biru) 58%,#0E7FB8)!important;
             color:#fff!important;border-radius:12px!important;font-weight:800;letter-spacing:.06em;min-height:48px;
             padding:0 20px;box-shadow:0 5px 0 rgba(11,31,74,.30),0 14px 24px -12px rgba(21,94,239,.65)!important}
@@ -574,9 +638,14 @@
                         <label class="text-[10px] text-slate-400 font-bold uppercase ml-1">Pilih Emel Berdaftar Untuk Tagging</label>
                         <div class="baris-pemilih mt-2">
                             <div>
-                                <select id="mGPilihEmel" onchange="paparStatusEmelPilihan()">
-                                    <option value="">— Memuatkan senarai emel berdaftar… —</option>
-                                </select>
+                                <div class="dropdown-emel" id="mGDropdownEmel">
+                                    <button type="button" class="dropdown-emel-butang" onclick="toggleDropdownEmel(event)" aria-haspopup="listbox">
+                                        <span class="dropdown-emel-teks" id="mGPilihEmelTeks">Memuatkan senarai emel berdaftar…</span>
+                                        <span class="dropdown-emel-chevron">▾</span>
+                                    </button>
+                                    <div class="dropdown-emel-panel" id="mGPanelEmel" role="listbox"></div>
+                                    <input type="hidden" id="mGPilihEmel" value="">
+                                </div>
                             </div>
                             <div>
                                 <input type="text" id="mGCariEmel" placeholder="Cari nama / emel / kumpulan" oninput="binaDropdownEmel()">
@@ -1750,10 +1819,45 @@
             return tag;
         }
 
+        function getEmelPilihan() {
+            const el = document.getElementById('mGPilihEmel');
+            return el ? el.value : '';
+        }
+
+        function toggleDropdownEmel(ev) {
+            if (ev) ev.stopPropagation();
+            const kotak = document.getElementById('mGDropdownEmel');
+            if (kotak) kotak.classList.toggle('buka');
+        }
+
+        function tutupDropdownEmel() {
+            const kotak = document.getElementById('mGDropdownEmel');
+            if (kotak) kotak.classList.remove('buka');
+        }
+
+        if (!window.__dropdownEmelDitutup) {
+            window.__dropdownEmelDitutup = true;
+            document.addEventListener('click', function(ev) {
+                const kotak = document.getElementById('mGDropdownEmel');
+                if (kotak && !kotak.contains(ev.target)) kotak.classList.remove('buka');
+            });
+            document.addEventListener('keydown', function(ev) {
+                if (ev.key === 'Escape') tutupDropdownEmel();
+            });
+        }
+
+        function pilihEmelDropdown(email) {
+            const el = document.getElementById('mGPilihEmel');
+            if (el) el.value = email;
+            tutupDropdownEmel();
+            binaDropdownEmel();
+        }
+
         function binaDropdownEmel() {
-            const sel = document.getElementById('mGPilihEmel');
-            if (!sel) return;
-            const pilihanSemasa = sel.value;
+            const panel = document.getElementById('mGPanelEmel');
+            const teksButang = document.getElementById('mGPilihEmelTeks');
+            if (!panel || !teksButang) return;
+            const pilihanSemasa = getEmelPilihan();
             const cari = (document.getElementById('mGCariEmel') || {}).value || '';
             const kata = cari.trim().toLowerCase();
 
@@ -1771,21 +1875,69 @@
                 .filter(u => !kata || (u.name + ' ' + u.email + ' ' + u.tag.join(' ')).toLowerCase().includes(kata))
                 .sort((a, b) => (a.tag.length - b.tag.length) || a.name.localeCompare(b.name));
 
-            sel.innerHTML = '';
-            const kosong = document.createElement('option');
-            kosong.value = '';
-            kosong.textContent = senarai.length
-                ? '— Pilih emel berdaftar (' + senarai.length + ') —'
-                : '— Tiada emel berdaftar sepadan —';
-            sel.appendChild(kosong);
+            panel.innerHTML = '';
+            const kepala = document.createElement('div');
+            kepala.className = 'dropdown-emel-kepala';
+            kepala.textContent = 'Pilih emel berdaftar (' + senarai.length + ')';
+            panel.appendChild(kepala);
+
+            if (!senarai.length) {
+                const kosong = document.createElement('div');
+                kosong.className = 'dropdown-emel-kosong';
+                kosong.textContent = 'Tiada emel berdaftar sepadan.';
+                panel.appendChild(kosong);
+            }
+
             senarai.forEach(u => {
-                const opt = document.createElement('option');
-                opt.value = u.email;
-                opt.textContent = (u.name || u.email) + ' — ' + u.email
-                    + (u.tag.length ? '  [' + u.tag.join(' • ') + ']' : '  [BELUM DITAG]');
-                sel.appendChild(opt);
+                const jenis = u.tag.some(t => t.indexOf('Admin:') === 0) ? 'admin'
+                    : (u.tag.length ? 'ahli' : 'belum');
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'pilihan-emel-item' + (u.email === pilihanSemasa ? ' terpilih' : '');
+                item.setAttribute('role', 'option');
+                item.dataset.email = u.email;
+                item.onclick = function() { pilihEmelDropdown(u.email); };
+
+                const avatar = document.createElement('span');
+                avatar.className = 'avatar-emel ' + jenis;
+                avatar.textContent = (u.name || u.email).split(/\s+/).filter(Boolean)
+                    .slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('') || '@';
+                item.appendChild(avatar);
+
+                const info = document.createElement('span');
+                info.className = 'pilihan-emel-info';
+                const nama = document.createElement('span');
+                nama.className = 'pilihan-emel-nama';
+                nama.textContent = u.name || u.email;
+                const alamat = document.createElement('span');
+                alamat.className = 'pilihan-emel-alamat';
+                alamat.textContent = u.email;
+                const lencana = document.createElement('span');
+                lencana.className = 'pilihan-emel-lencana';
+                (u.tag.length ? u.tag : ['BELUM DITAG']).forEach(t => {
+                    const pill = document.createElement('span');
+                    pill.className = 'lencana-tag ' + (t === 'BELUM DITAG' ? 'belum'
+                        : (t.indexOf('Admin:') === 0 ? 'admin' : 'ahli'));
+                    pill.textContent = t;
+                    lencana.appendChild(pill);
+                });
+                info.appendChild(nama);
+                info.appendChild(alamat);
+                info.appendChild(lencana);
+                item.appendChild(info);
+
+                const tanda = document.createElement('span');
+                tanda.className = 'pilihan-emel-tanda';
+                tanda.textContent = '✓';
+                item.appendChild(tanda);
+                panel.appendChild(item);
             });
-            if (pilihanSemasa && senarai.some(u => u.email === pilihanSemasa)) sel.value = pilihanSemasa;
+
+            const terpilih = unik.find(u => u.email === pilihanSemasa);
+            teksButang.textContent = terpilih
+                ? (terpilih.name || terpilih.email) + ' — ' + terpilih.email
+                    + (terpilih.tag.length ? '  [' + terpilih.tag.join(' • ') + ']' : '  [BELUM DITAG]')
+                : '— Pilih emel berdaftar (' + senarai.length + ') —';
 
             const ringkasan = document.getElementById('mGRingkasanEmel');
             if (ringkasan) {
@@ -1797,10 +1949,9 @@
         }
 
         function paparStatusEmelPilihan() {
-            const sel = document.getElementById('mGPilihEmel');
             const el = document.getElementById('mGStatusEmel');
-            if (!sel || !el) return;
-            const email = sel.value;
+            if (!el) return;
+            const email = getEmelPilihan();
             if (!email) { el.innerText = 'Pilih satu emel untuk lihat status taggingnya.'; return; }
             const pengguna = (window.masterUsersCache || []).find(u =>
                 String(u.email || u.ic || '').trim().toLowerCase() === email);
@@ -1818,8 +1969,7 @@
         }
 
         function tambahEmelPilihan(peranan) {
-            const sel = document.getElementById('mGPilihEmel');
-            const email = sel ? sel.value : '';
+            const email = getEmelPilihan();
             if (!email) return Swal.fire("Pilih Emel", "Sila pilih emel berdaftar dalam dropdown dahulu.", "warning");
             const medan = document.getElementById(peranan === 'admin' ? 'mGAdmin' : 'mGMembers');
             const senarai = pecahSenaraiEmel(medan.value);
