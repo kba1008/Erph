@@ -1,30 +1,299 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
+    <script>const CONFIG = { // TUKAR LINK WEB APP PADA BARIS KE-5 SAHAJA
+        API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec"
+    };</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>eRPH SK SELAMA (K)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <!-- ADOBE PDF VIEWER SDK -->
     <script src="https://acrobatservices.adobe.com/view-sdk/viewer.js"></script>
     <!-- GOOGLE SIGN-IN CLIENT -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
-        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 9999; color: white; }
-        .tab-content { display: none; animation: fadeIn 0.5s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .active-tab { display: block; }
-        .card-week.selected { border-color: #6366f1 !important; background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%) !important; color: #312e81 !important; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-        .star-icon { cursor: pointer; transition: transform 0.2s, color 0.2s; }
-        .star-icon:hover { color: #fbbf24; transform: scale(1.2); }
-        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); }
-        .glass-nav { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .dragging { opacity: 0.5; border: 2px dashed #6366f1; transform: scale(0.95); }
+        /* ============================================================
+           eRPH SK SELAMA (K) — TEMA PUTIH KORPORAT FUTURISTIK 3D
+           Putih sebagai tema keseluruhan, fon navy kontras jelas,
+           aksen biru diraja + cyan + emas korporat.
+           Paparan penuh komputer (maks 1440px) dan mesra telefon.
+           ============================================================ */
+        :root{
+            --navy:#0B1F4A; --navy2:#12306E; --biru:#155EEF; --biru-tua:#0B2A6B;
+            --cyan:#0891B2; --cyan-terang:#22D3EE; --emas:#9A7B12; --emas-terang:#D4AF37;
+            --teks:#0F1E3D; --teks2:#43536B; --garis:#D7E1F0; --garis2:#B9CBE8;
+            --putih:#FFFFFF; --latar:#F3F7FD; --lembut:#EEF4FF;
+            --hijau:#15803D; --merah:#B91C1C; --amber:#92400E;
+            --bayang-panel:0 1px 0 #fff inset,0 30px 60px -24px rgba(11,31,74,.35),0 12px 24px -12px rgba(11,31,74,.22);
+            --bayang-kad:0 1px 0 #fff inset,0 16px 32px -16px rgba(11,31,74,.30),0 4px 10px rgba(11,31,74,.10);
+            --bayang-butang:0 6px 0 rgba(11,31,74,.28),0 14px 24px -10px rgba(21,94,239,.55);
+        }
+        *{box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body.tema-korporat{
+            font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+            color:var(--teks); min-height:100vh; margin:0; position:relative;
+            background:
+                radial-gradient(900px 480px at 88% -8%,rgba(34,211,238,.20),transparent 60%),
+                radial-gradient(820px 520px at -10% 12%,rgba(21,94,239,.16),transparent 60%),
+                radial-gradient(700px 420px at 50% 112%,rgba(212,175,55,.14),transparent 60%),
+                linear-gradient(180deg,#FFFFFF 0%,var(--latar) 46%,#EAF1FC 100%);
+            background-attachment:fixed;
+        }
+        /* grid futuristik halus di latar */
+        body.tema-korporat::before{
+            content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+            background:
+                linear-gradient(rgba(21,94,239,.055) 1px,transparent 1px),
+                linear-gradient(90deg,rgba(21,94,239,.055) 1px,transparent 1px);
+            background-size:44px 44px;
+            -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 78%);
+                    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 78%);
+        }
+        body.tema-korporat>*{position:relative;z-index:1}
+        ::selection{background:var(--biru);color:#fff}
+        ::-webkit-scrollbar{width:10px;height:10px}
+        ::-webkit-scrollbar-track{background:#E8EFF9}
+        ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--biru),var(--cyan));border-radius:99px;border:2px solid #E8EFF9}
+
+        /* ---------- fon kontras: tiada teks pudar di atas putih ---------- */
+        .text-slate-400,.text-gray-400,.text-gray-300{color:var(--teks2)!important}
+        .text-slate-500,.text-gray-500{color:#3B4C66!important}
+        .text-slate-800,.text-gray-800,.text-gray-700{color:var(--teks)!important}
+        .text-indigo-900{color:var(--navy)!important}
+        .text-indigo-600,.text-indigo-500{color:var(--biru)!important}
+        .text-yellow-400,.text-yellow-300{color:var(--amber)!important}
+        .text-green-400{color:var(--hijau)!important}
+        .text-blue-400{color:#1D4ED8!important}
+        .text-red-500{color:var(--merah)!important}
+        label{color:var(--teks2)}
+
+        /* ---------- navigasi atas ---------- */
+        .glass-nav{
+            background:rgba(255,255,255,.86)!important; backdrop-filter:blur(18px) saturate(1.4);
+            border-bottom:1px solid var(--garis); color:var(--teks)!important;
+            box-shadow:0 10px 30px -18px rgba(11,31,74,.45);
+        }
+        .glass-nav::after{content:"";display:block;height:3px;
+            background:linear-gradient(90deg,var(--biru-tua),var(--biru) 38%,var(--cyan-terang) 72%,var(--emas-terang))}
+        .nav-inner{width:min(1440px,100%);margin:0 auto;padding:10px clamp(12px,2.5vw,32px);
+            display:flex;justify-content:space-between;align-items:center;gap:12px}
+        .logo-3d{
+            width:46px;height:46px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+            border-radius:14px;color:#fff;
+            background:linear-gradient(145deg,var(--navy2),var(--biru) 55%,var(--cyan));
+            box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -8px 14px rgba(0,0,0,.22) inset,
+                       0 6px 0 rgba(11,31,74,.35),0 16px 26px -10px rgba(21,94,239,.65);
+            transform:perspective(300px) rotateX(8deg) rotateY(-10deg);
+        }
+        .logo-3d .material-icons{color:#fff!important;font-size:26px}
+        .jenama{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+        .jenama .nama{font-weight:800;letter-spacing:.10em;color:var(--navy);
+            font-size:clamp(15px,2vw,20px);white-space:nowrap}
+        .jenama .sub{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .glass-nav button{
+            border-radius:999px!important;color:#fff!important;font-weight:800;
+            box-shadow:0 4px 0 rgba(11,31,74,.30),0 12px 20px -10px rgba(11,31,74,.55);
+            transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;min-height:42px;
+        }
+        .glass-nav button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+        .glass-nav button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(11,31,74,.30)}
+        #groupBtn{background:linear-gradient(145deg,#3730A3,#4F46E5)!important}
+        #switchRoleBtn{background:linear-gradient(145deg,#166534,#16A34A)!important}
+        #changePassBtn{background:linear-gradient(145deg,#92400E,#D97706)!important}
+        #logoutBtn{background:linear-gradient(145deg,#991B1B,#DC2626)!important}
+
+        /* ---------- bekas utama: penuh skrin komputer ---------- */
+        .bekas-utama{width:min(1440px,100%);margin:0 auto;
+            padding:clamp(14px,2.5vw,34px) clamp(12px,2.5vw,32px) 64px}
+
+        /* ---------- banner korporat ---------- */
+        .hero{
+            position:relative;overflow:hidden;border-radius:26px;color:#fff;
+            padding:clamp(22px,3.4vw,40px);margin-bottom:clamp(16px,2.4vw,28px);
+            background:
+                radial-gradient(560px 260px at 92% -30%,rgba(34,211,238,.55),transparent 62%),
+                radial-gradient(480px 240px at 6% 130%,rgba(212,175,55,.38),transparent 60%),
+                linear-gradient(120deg,var(--biru-tua) 0%,var(--navy2) 42%,var(--biru) 82%,#0E7FB8 100%);
+            box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 34px 64px -26px rgba(11,31,74,.65);
+        }
+        .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+            background:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),
+                       linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);
+            background-size:38px 38px;
+            -webkit-mask-image:linear-gradient(100deg,transparent 30%,#000 95%);
+                    mask-image:linear-gradient(100deg,transparent 30%,#000 95%)}
+        .hero>*{position:relative}
+        .hero .lencana{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
+            letter-spacing:.22em;text-transform:uppercase;color:#DFF6FF;
+            border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;
+            background:rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+        .hero h1{margin:14px 0 8px;font-size:clamp(26px,4.2vw,46px);font-weight:800;line-height:1.12;letter-spacing:-.01em}
+        .hero h1 .emas{color:#F6D365}
+        .hero p{margin:0;max-width:760px;color:#E3EEFF;font-size:clamp(13px,1.6vw,16px);font-weight:600;line-height:1.65}
+        .hero .cip-baris{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+        .hero .cip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);
+            border:1px solid rgba(255,255,255,.40);border-radius:14px;padding:9px 14px;
+            font-size:12.5px;font-weight:800;letter-spacing:.04em;color:#fff;
+            box-shadow:0 8px 18px -10px rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+        .hero .cip .material-icons{font-size:18px;color:#A5F3FC}
+
+        /* ---------- panel kaca putih 3D ---------- */
+        .glass-panel,#masterPanel{
+            position:relative;background:linear-gradient(180deg,#FFFFFF,#F8FBFF)!important;
+            border:1px solid var(--garis)!important;border-radius:26px!important;color:var(--teks)!important;
+            box-shadow:var(--bayang-panel)!important;backdrop-filter:blur(14px);
+        }
+        .glass-panel::before,#masterPanel::before{content:"";position:absolute;top:0;left:26px;right:26px;height:4px;
+            border-radius:0 0 99px 99px;
+            background:linear-gradient(90deg,transparent,var(--biru) 22%,var(--cyan-terang) 55%,var(--emas-terang) 84%,transparent)}
+        .tab-content{display:none;animation:fadeIn .45s ease-out}
+        .active-tab{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+        #loginSection{max-width:600px;margin:clamp(8px,3vh,36px) auto 0;padding:clamp(24px,4vw,44px)!important}
+        #loginSection h1{color:var(--navy);letter-spacing:.02em}
+        .lencana-login{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;
+            color:var(--biru);background:var(--lembut);border:1px solid var(--garis2);
+            border-radius:999px;padding:6px 14px;margin-bottom:14px}
+        #btnTabLogin,#btnTabSignup{font-size:14px;letter-spacing:.14em;padding-bottom:10px;min-height:44px}
+        #btnTabLogin{color:var(--navy)!important;border-bottom:4px solid var(--biru)!important}
+        #btnTabSignup{color:var(--teks2)!important}
+        #btnTabSignup:hover{color:var(--biru)!important}
+        #divLogin p{color:var(--teks2)!important;font-weight:600}
+        .g_id_signin{display:flex;justify-content:center;filter:drop-shadow(0 12px 20px rgba(11,31,74,.28))}
+        button[onclick="accessMaster()"]{color:var(--teks2)!important;font-size:11px!important;min-height:44px}
+        button[onclick="accessMaster()"]:hover{color:var(--biru)!important}
+
+        /* ---------- input & butang ---------- */
+        input[type="text"],input[type="password"],input[type="email"],textarea,select{
+            background:#fff!important;color:var(--teks)!important;border:1.5px solid var(--garis2)!important;
+            border-radius:14px!important;font-size:16px;font-weight:600;
+            box-shadow:0 2px 0 rgba(11,31,74,.06) inset,0 6px 14px -10px rgba(11,31,74,.35);
+            transition:border-color .15s ease,box-shadow .15s ease;
+        }
+        input::placeholder,textarea::placeholder{color:#52637A;font-weight:700;opacity:1}
+        input:focus,textarea:focus,select:focus{outline:none!important;border-color:var(--biru)!important;
+            box-shadow:0 0 0 4px rgba(34,211,238,.28),0 10px 22px -12px rgba(21,94,239,.55)!important}
+        input[type="file"]{background:linear-gradient(180deg,#F5FAFF,#EAF3FF)!important;
+            border:2px dashed var(--biru)!important;color:var(--navy)!important;border-radius:18px!important}
+        button{font-family:inherit;cursor:pointer}
+        button:focus-visible,a:focus-visible{outline:3px solid rgba(34,211,238,.75);outline-offset:2px}
+        .bekas-utama button{transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+        .bekas-utama button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+        .bekas-utama button:active{transform:translateY(2px)}
+        button[onclick="uploadRPH()"],button[onclick="doAction('signup')"]{
+            background:linear-gradient(120deg,var(--biru-tua),var(--biru) 58%,#0E7FB8)!important;color:#fff!important;
+            border-radius:16px!important;letter-spacing:.1em;box-shadow:var(--bayang-butang)!important;min-height:56px}
+        button[onclick="doAction('createWeek')"]{
+            background:linear-gradient(120deg,var(--biru-tua),var(--biru))!important;color:#fff!important;
+            border-radius:12px!important;box-shadow:0 4px 0 rgba(11,31,74,.30),0 12px 20px -10px rgba(21,94,239,.6)!important;min-height:44px}
+        #btnSaveGroup{background:linear-gradient(120deg,#991B1B,#DC2626)!important;color:#fff!important;
+            border-radius:14px!important;box-shadow:0 5px 0 rgba(127,29,29,.45),0 14px 24px -12px rgba(220,38,38,.65)!important;min-height:54px}
+        #btnCancelEdit{background:linear-gradient(120deg,#334155,#64748B)!important;color:#fff!important;border-radius:14px!important}
+
+        /* ---------- grid penuh skrin ---------- */
+        #groupListContainer{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+        #weekList,#adminWeekList{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;
+            background:linear-gradient(180deg,#F8FBFF,#EEF4FF)!important;border:1px solid var(--garis)!important;border-radius:20px!important}
+        #teacherFileList{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+        #adminTeacherGrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+        #adminFilesContainer{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+        #leaderboardList{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+
+        /* ---------- kad 3D (termasuk kad yang dijana JS) ---------- */
+        .card-week,#groupListContainer>div,#adminTeacherGrid>div,#teacherFileList>div,
+        #adminFilesContainer>div,#leaderboardList>div{
+            background:linear-gradient(180deg,#FFFFFF,#F4F9FF)!important;color:var(--teks)!important;
+            border:1.5px solid var(--garis)!important;border-radius:18px!important;box-shadow:var(--bayang-kad)!important;
+            transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+        }
+        .card-week:hover,#groupListContainer>div:hover,#adminTeacherGrid>div:hover,
+        #teacherFileList>div:hover,#adminFilesContainer>div:hover{
+            transform:translateY(-4px);border-color:var(--cyan)!important;
+            box-shadow:0 1px 0 #fff inset,0 26px 40px -18px rgba(11,31,74,.42),0 8px 16px rgba(11,31,74,.12)!important}
+        .card-week.selected{
+            border-color:var(--biru)!important;color:#fff!important;
+            background:linear-gradient(135deg,var(--biru-tua),var(--biru) 60%,#0E7FB8)!important;
+            box-shadow:0 6px 0 rgba(11,31,74,.35),0 22px 36px -16px rgba(21,94,239,.75)!important}
+        .card-week.selected *{color:#fff!important}
+        #myStats{background:linear-gradient(160deg,#FFFDF2,#FFF3C4)!important;border:1.5px solid #E8CF7A!important;
+            border-radius:18px!important;box-shadow:var(--bayang-kad)!important}
+        #myStats p{color:#7C5E08!important}
+        #myWeeklyStars{color:#7C5E08!important}
+        #leaderboardArea{background:linear-gradient(120deg,#EEF4FF,#E6FBFF)!important;
+            border:1.5px solid var(--garis2)!important;border-radius:20px!important;box-shadow:var(--bayang-kad)!important}
+        .star-icon{cursor:pointer;transition:transform .2s,color .2s}
+        .star-icon:hover{color:#D97706;transform:scale(1.25)}
+        .dragging{opacity:.55;border:2px dashed var(--biru);transform:scale(.96)}
+
+        /* ---------- panel Master: putih korporat ---------- */
+        #masterPanel h2{color:var(--navy)!important}
+        #masterPanel .bg-slate-800,#masterPanel .bg-slate-700,#masterPanel .bg-slate-900,
+        #masterPanel [class*="from-slate-800"]{
+            background:linear-gradient(180deg,#FFFFFF,#F2F7FF)!important;
+            border:1.5px solid var(--garis)!important;border-radius:18px!important;box-shadow:var(--bayang-kad)!important}
+        #masterPanel .text-white{color:var(--teks)!important}
+        #masterPanel button.text-white,#masterPanel button .text-white{color:#fff!important}
+        #masterPanel .border-slate-700,#masterPanel .border-slate-600{border-color:var(--garis)!important}
+        #masterPanel h3{color:var(--navy)!important}
+        #masterUserList,#masterStatsList{border-radius:14px}
+        @media(min-width:1024px){
+            #masterPanel.active-tab{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+            #masterPanel.active-tab>h2{grid-column:1/-1;margin-bottom:0}
+            #masterPanel.active-tab>div{margin-bottom:0!important}
+            #masterPanel.active-tab>div:nth-of-type(1){grid-column:1/-1}
+        }
+        @media(min-width:1280px){
+            #masterPanel.active-tab{grid-template-columns:repeat(3,1fr)}
+            #masterPanel.active-tab>div:nth-of-type(5){grid-column:1/-1}
+            #masterPanel.active-tab>div:nth-of-type(5) .space-y-4{
+                display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:end}
+            #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>*{margin-top:0!important}
+            #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>.flex{grid-column:1/-1}
+        }
+
+        /* ---------- loading & PDF & SweetAlert ---------- */
+        .loading-overlay{position:fixed;inset:0;width:100%;height:100%;z-index:9999;display:none;
+            justify-content:center;align-items:center;color:var(--navy);
+            background:rgba(243,247,253,.82);backdrop-filter:blur(14px) saturate(1.3)}
+        #loading .animate-spin{border-color:var(--garis2)!important;border-top-color:var(--biru)!important;
+            border-right-color:var(--cyan-terang)!important;box-shadow:0 18px 34px -16px rgba(21,94,239,.65)}
+        #loadText{color:var(--navy)!important}
+        #pdfModal{background:rgba(11,31,74,.72)!important;backdrop-filter:blur(10px)}
+        #pdfModal>div:first-child{background:#fff!important;color:var(--teks)!important;
+            border-bottom:3px solid var(--biru)!important;box-shadow:0 14px 30px -18px rgba(11,31,74,.6)}
+        #pdfTitle{color:var(--navy)}
+        .swal2-popup{border-radius:22px!important;font-family:inherit!important;color:var(--teks)!important;
+            box-shadow:0 34px 70px -28px rgba(11,31,74,.55)!important;border:1px solid var(--garis)}
+        .swal2-title{color:var(--navy)!important}
+        .swal2-confirm{background:linear-gradient(120deg,var(--biru-tua),var(--biru))!important;border-radius:12px!important;font-weight:800!important}
+        .swal2-cancel{border-radius:12px!important;font-weight:800!important}
+        .swal2-input{border-radius:12px!important}
+
+        /* ---------- telefon ---------- */
+        @media(max-width:640px){
+            .jenama .sub{display:none}
+            .logo-3d{width:40px;height:40px;border-radius:12px}
+            .hero{border-radius:20px}
+            .hero .cip{flex:1 1 calc(50% - 10px);justify-content:center;text-align:center;font-size:12px;padding:8px 10px}
+            #weekList,#adminWeekList{grid-template-columns:repeat(2,1fr)}
+            #teacherFileList,#adminTeacherGrid,#adminFilesContainer,#groupListContainer{grid-template-columns:1fr}
+            .glass-panel,#masterPanel{border-radius:20px!important}
+            #guruPanel .flex.justify-between.items-start{flex-wrap:wrap;gap:12px}
+        }
+        @media(prefers-reduced-motion:reduce){
+            *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+            html{scroll-behavior:auto}
+        }
     </style>
 </head>
-<body class="bg-[conic-gradient(at_top_right,_var(--tw-gradient-stops))] from-slate-900 via-purple-900 to-slate-900 min-h-screen font-sans selection:bg-pink-500 selection:text-white">
+<body class="tema-korporat">
 
     <div id="loading" class="loading-overlay">
         <div class="text-center">
@@ -45,13 +314,11 @@
         <div id="adobe-dc-view" class="flex-1 w-full bg-gray-100"></div>
     </div>
 
-    <nav class="glass-nav text-white p-2 md:p-4 sticky top-0 z-50 shadow-2xl">
-        <div class="container mx-auto flex justify-between items-center max-w-2xl">
+    <nav class="glass-nav sticky top-0 z-50">
+        <div class="nav-inner">
             <div class="flex items-center space-x-2">
-                <div class="bg-gradient-to-br from-pink-500 to-orange-400 p-1.5 md:p-2 rounded-lg shadow-lg">
-                    <span class="material-icons text-white text-sm md:text-base">cloud_done</span>
-                </div>
-                <span class="font-black uppercase tracking-widest text-sm md:text-lg text-transparent bg-clip-text bg-gradient-to-r from-pink-200 to-indigo-200 drop-shadow-sm truncate max-w-[130px] md:max-w-none">SK SELAMA (K)</span>
+                <div class="logo-3d"><span class="material-icons">cloud_done</span></div>
+                <span class="jenama"><span class="nama">eRPH SK SELAMA (K)</span><span class="sub">Portal Pengurusan RPH Digital</span></span>
             </div>
             <div class="flex items-center gap-1 md:gap-2">
                 <button id="groupBtn" onclick="showGroupSelection()" class="hidden bg-indigo-600/80 p-2 md:px-3 md:py-2 rounded-full text-xs font-bold text-white shadow-lg hover:bg-indigo-500 hover:scale-105 transition-transform flex items-center justify-center" title="Kumpulan">
@@ -74,9 +341,21 @@
         </div>
     </nav>
 
-    <div class="container mx-auto p-4 max-w-xl pb-20">
+    <main class="bekas-utama">
+        <section class="hero">
+            <span class="lencana"><span class="material-icons" style="font-size:15px">verified</span> Sistem Rasmi Sekolah</span>
+            <h1>Portal Pengurusan <span class="emas">RPH Digital</span></h1>
+            <p>Penghantaran, semakan dan penilaian Rancangan Pengajaran Harian guru SK SELAMA (K) secara dalam talian — tersusun mengikut kumpulan dan minggu, boleh diakses dari komputer dan telefon.</p>
+            <div class="cip-baris">
+                <span class="cip"><span class="material-icons">cloud_upload</span> Muat Naik RPH</span>
+                <span class="cip"><span class="material-icons">fact_check</span> Semakan Pentadbir</span>
+                <span class="cip"><span class="material-icons">star</span> Penilaian Bintang</span>
+                <span class="cip"><span class="material-icons">emoji_events</span> Papan Pendahulu</span>
+            </div>
+        </section>
         <div id="loginSection" class="glass-panel p-8 rounded-3xl shadow-2xl mt-8 transform transition-all hover:shadow-[0_20px_50px_rgba(8,_112,_184,_0.7)]">
             <div class="text-center mb-6">
+                <span class="lencana-login">Akses Guru &amp; Pentadbir</span>
                 <h1 class="text-3xl font-black text-slate-800 mb-1">SELAMAT DATANG</h1>
                 <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Portal Pengurusan RPH Digital</p>
             </div>
@@ -198,7 +477,7 @@
             </div>
         </div>
 
-        <div id="masterPanel" class="tab-content bg-slate-900/95 backdrop-blur p-8 rounded-3xl text-white mt-6 shadow-2xl border border-slate-700">
+        <div id="masterPanel" class="tab-content glass-panel p-6 md:p-8 mt-6">
             <h2 class="text-2xl font-black text-red-500 mb-6 flex items-center tracking-tighter"><span class="material-icons mr-2">admin_panel_settings</span> KAWALAN PUSAT</h2>
             
             <!-- LICENSE INFO BLOCK -->
@@ -260,15 +539,15 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <script>
         /* -------------------------------------------------------------------------- */
         /*             ZONA PERTAHANAN KOD RAHSIA (OBFUSCATE BLOK INI)                */
         /* -------------------------------------------------------------------------- */
         const SECURE_CORE = {
-            // CONFIG UTAMA
-            API_URL: "https://script.google.com/macros/s/AKfycbxOAmYCMSVFUfltoTdk2_0LMzEdXHRPPN8JGppobZJE3wy3K6_GvHdPiSHztig20BKd0g/exec",
+            // CONFIG UTAMA — nilai diambil dari baris ke-5 di atas fail
+            API_URL: CONFIG.API_URL,
             
             // SISTEM LESEN (TARIKH MATI)
             LICENSE: {
