@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycby1PPdcr9sMb5ehyrXNWG8poWpK8sLTBIy0c2FSDAyl9xr3piicU_BKF2-ZxNVEHbT0TA/exec",
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
         GEMINI_RPH_URL: "https://share.gemini.google/qBrBRenIQcKw"
     };</script>
     <meta charset="UTF-8">
@@ -1117,6 +1117,45 @@
         .kad-sticky .kaki{font-size:10px;font-weight:900;color:#92400E;margin-top:8px;text-transform:uppercase;letter-spacing:.06em}
         .swal2-container{z-index:10050!important}
 
+
+        /* Semua notifikasi: popup timbul menarik */
+        .swal2-container{z-index:10050!important;background:rgba(5,15,34,.62)!important;backdrop-filter:blur(7px)}
+        .swal2-popup{border-radius:28px!important;padding:30px 28px 26px!important;
+            font-family:'Plus Jakarta Sans',Arial,sans-serif!important;
+            border:2.5px solid transparent!important;
+            background:linear-gradient(#fff,#fff) padding-box,
+                       linear-gradient(135deg,#38BDF8,#2563EB 35%,#7C3AED 68%,#EC4899) border-box!important;
+            box-shadow:0 38px 90px -22px rgba(5,15,34,.72),0 18px 38px -18px rgba(37,99,235,.55),
+                       inset 0 1px 0 rgba(255,255,255,.9)!important}
+        .swal2-title{font-size:25px!important;font-weight:900!important;color:#0A1E42!important;letter-spacing:-.01em}
+        .swal2-html-container{font-size:14.5px!important;font-weight:600;color:#475569!important;line-height:1.6!important}
+        .swal2-icon{border-width:4px!important;box-shadow:0 16px 34px -14px rgba(5,15,34,.45);margin:8px auto 14px!important}
+        .swal2-icon.swal2-success{border-color:#22C55E!important;background:radial-gradient(circle at 32% 24%,#DCFCE7,#fff 72%)}
+        .swal2-icon.swal2-error{border-color:#EF4444!important;background:radial-gradient(circle at 32% 24%,#FEE2E2,#fff 72%)}
+        .swal2-icon.swal2-warning{border-color:#F59E0B!important;background:radial-gradient(circle at 32% 24%,#FEF3C7,#fff 72%)}
+        .swal2-icon.swal2-info{border-color:#38BDF8!important;background:radial-gradient(circle at 32% 24%,#E0F2FE,#fff 72%)}
+        .swal2-actions{gap:10px;margin-top:22px!important}
+        .swal2-confirm,.swal2-cancel,.swal2-deny{border-radius:16px!important;padding:13px 30px!important;
+            font-family:'Plus Jakarta Sans',Arial,sans-serif!important;font-size:14.5px!important;font-weight:900!important;
+            transition:transform .15s,box-shadow .15s!important}
+        .swal2-confirm{background:linear-gradient(120deg,#0A2A6B,#1D4ED8 55%,#0284C7)!important;color:#fff!important;
+            box-shadow:0 16px 32px -12px rgba(29,78,216,.75),inset 0 2px 0 rgba(255,255,255,.35)!important}
+        .swal2-confirm:hover{transform:translateY(-2px) scale(1.02)}
+        .swal2-cancel{background:#F1F5F9!important;color:#334155!important;
+            box-shadow:inset 0 0 0 2px #CBD5E1,0 10px 22px -12px rgba(5,15,34,.4)!important}
+        .swal2-cancel:hover{transform:translateY(-2px)}
+        .swal2-input,.swal2-textarea,.swal2-select{border-radius:15px!important;border:2px solid #CBD5E1!important;
+            font-family:'Plus Jakarta Sans',Arial,sans-serif!important;font-weight:700!important;color:#0A1E42!important;
+            box-shadow:inset 0 3px 8px rgba(5,15,34,.07)!important}
+        .swal2-input:focus,.swal2-textarea:focus{border-color:#2563EB!important;
+            box-shadow:0 0 0 5px rgba(37,99,235,.16)!important}
+        .swal2-validation-message{border-radius:13px!important;font-weight:700!important}
+        .popup-timbul{animation:popupTimbul .5s cubic-bezier(.2,1.5,.35,1) both!important}
+        @keyframes popupTimbul{from{opacity:0;transform:translateY(38px) scale(.84)}
+            60%{opacity:1;transform:translateY(-6px) scale(1.025)}to{opacity:1;transform:none}}
+        .popup-tenggelam{animation:popupTenggelam .28s ease-in both!important}
+        @keyframes popupTenggelam{to{opacity:0;transform:translateY(24px) scale(.9)}}
+        @media (prefers-reduced-motion:reduce){.popup-timbul,.popup-tenggelam{animation:none!important}}
         /* Popup Tahniah hantaran RPH */
         #popupTahniah{position:fixed;inset:0;z-index:10060;display:none;align-items:center;justify-content:center;
             padding:18px;background:rgba(5,15,34,.66);backdrop-filter:blur(8px)}
@@ -1664,6 +1703,26 @@
 
         const API_URL = SECURE_CORE.API_URL;
         
+
+        // Semua notifikasi app jadi popup timbul menarik
+        (function () {
+            if (typeof Swal === 'undefined' || Swal.__popupMenarik) return;
+            const asal = Swal.fire.bind(Swal);
+            Swal.fire = function (...args) {
+                let pilihan;
+                if (typeof args[0] === 'object' && args[0] !== null) pilihan = { ...args[0] };
+                else pilihan = { title: args[0], text: args[1], icon: args[2] };
+                pilihan.showClass = { popup: 'popup-timbul', ...(pilihan.showClass || {}) };
+                pilihan.hideClass = { popup: 'popup-tenggelam', ...(pilihan.hideClass || {}) };
+                if (!pilihan.confirmButtonText && !pilihan.input) pilihan.confirmButtonText = 'OK';
+                if (pilihan.showCancelButton && !pilihan.cancelButtonText) pilihan.cancelButtonText = 'Batal';
+                pilihan.buttonsStyling = true;
+                pilihan.reverseButtons = pilihan.reverseButtons !== false;
+                return asal(pilihan);
+            };
+            Swal.__popupMenarik = true;
+        })();
+
         let user = { email: "", groups: [], activeGroup: "", activeRole: "", name: "" };
         // --- DATA ADMIN VARIABLES ---
         let currentAdminData = [];
