@@ -1,4 +1,3 @@
-const AI_SYS_PROMPT = "Anda adalah AI Analitik Sentimen untuk RPH Pendidikan. Tugas anda: Analisis komen pentadbir terhadap RPH guru. Berikan skor integer 0 hingga 5 berdasarkan kualiti dan nada komen. \nKRITERIA SKOR:\n0 = Tiada / Negatif / Sangat Lemah\n1 = Lemah / Perlu banyak pembetulan\n2 = Memuaskan / Ada kekurangan\n3 = Baik / Memenuhi syarat\n4 = Sangat Baik\n5 = Cemerlang / Tahniah\n\nARAHAN TEGAS: HANYA berikan SATU DIGIT NOMBOR (0,1,2,3,4, atau 5). JANGAN tulis sebarang penjelasan atau teks tambahan.";
 
 const SS_ID = "15qXW76aBfW6w2gMqUjSLOoFfJXX3emAy60jROZOn7kk"; 
 const MAIN_FOLDER_ID = "1UaRu8fInaCWKgvL-Sxbo9UZKpOG4d3KU"; 
@@ -73,7 +72,8 @@ function doPost(e) {
     const TINDAKAN_TULIS = ["signup", "createWeek", "saveGroup", "updateGroup", "deleteGroup",
       "resetUserPassword", "changePassword", "deleteUser", "reorderWeeks", "renameWeek",
       "deleteWeek", "deleteFile", "rateStar", "saveReflection", "setLicense",
-      "updatePDF", "saveStickyNote", "clearStickyNote", "setMyAiUrl"];
+      "updatePDF", "saveStickyNote", "clearStickyNote", "setMyAiUrl",
+      "setMarkahTetapan", "resetMarkah"];
     const jalankan = function() {
 
     if (action === "login") result = verifyUserLogin(data.email || data.ic, data.password);
@@ -120,6 +120,9 @@ function doPost(e) {
     else if (action === "clearStickyNote") result = backendClearStickyNote(data);
     else if (action === "getMyAiUrl") result = backendGetMyAiUrl(data);
     else if (action === "setMyAiUrl") result = backendSetMyAiUrl(data);
+    else if (action === "getMarkahTetapan") result = backendGetMarkahTetapan();
+    else if (action === "setMarkahTetapan") result = backendSetMarkahTetapan(data);
+    else if (action === "resetMarkah") result = backendResetMarkah(data);
     else result = { status: "error", message: "Action tidak dikenali: " + action };
     return result;
     };
@@ -268,14 +271,16 @@ function getAvailableWeeks(groupName, role, userName) {
       if (r[1] !== groupName) continue;
       if (role === 'GURU' && r[3] !== userName) continue;
       const k = r[2];
-      if (!kira[k]) kira[k] = { total: 0, verified: 0 };
+      if (!kira[k]) kira[k] = { total: 0, verified: 0, buatSemula: 0 };
       kira[k].total++;
-      if ((parseInt(r[6]) || 0) > 0) kira[k].verified++;
+      const bintangM = parseInt(r[6]) || 0;
+      if (bintangM >= 2) kira[k].verified++;
+      else if (bintangM === 1) kira[k].buatSemula++;
     }
     return weeks.map(w => {
-      const k = kira[w] || { total: 0, verified: 0 };
+      const k = kira[w] || { total: 0, verified: 0, buatSemula: 0 };
       let status = 'DEFAULT';
-      if (role === 'GURU') status = k.total === 0 ? 'RED' : (k.verified < k.total ? 'YELLOW' : 'BLUE');
+      if (role === 'GURU') status = k.total === 0 ? 'RED' : (k.buatSemula > 0 ? 'REDO' : (k.verified < k.total ? 'YELLOW' : 'GREEN'));
       else if (role === 'ADMIN') status = (k.total > 0 && k.verified < k.total) ? 'RED' : (k.total > 0 ? 'YELLOW' : 'DEFAULT');
       return { name: w, status: status };
     });
@@ -331,6 +336,8 @@ function barisPenggunaEmel_(email) {
   const sheet = getSheetSafe(SHEET_NAME_USER, ["Timestamp", "Nama", "Email", "Password", "Role", "Group", "AiUrl"]);
   if (sheet.getLastColumn() < 7) sheet.getRange(1, 7).setValue("AiUrl");
   const raw = sheet.getDataRange().getValues();
+        const tetapanGS = tetapanMarkah_();
+        const resetGS = masaResetMarkah_();
   const emel = String(email || "").toLowerCase().trim();
   for (let i = 1; i < raw.length; i++) {
     if (String(raw[i][2]).toLowerCase().trim() === emel) return { sheet: sheet, row: i + 1, aiUrl: String(raw[i][6] || "") };
@@ -510,156 +517,61 @@ function backendRateStar(data) {
        if(raw[i][4] === data.fileId) { rowToUpdate = i + 1; break; }
      }
      
+     const komenSedia = rowToUpdate !== -1 ? String(raw[rowToUpdate - 1][7] || '').trim() : '';
+     const komenBaharu = String(data.comment || '').trim();
+     if ((parseInt(data.rating) || 0) < 2 && !komenSedia && !komenBaharu) {
+       return { status: "error", message: "Bintang bawah 2 wajib ada komen supaya guru tahu apa yang salah dan perlu dibuat semula." };
+     }
      if(rowToUpdate !== -1) {
        sheet.getRange(rowToUpdate, 7).setValue(data.rating);
+       if (komenBaharu) sheet.getRange(rowToUpdate, 8).setValue(komenBaharu);
      } else {
-       sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, data.rating, ""]);
+       sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, data.rating, komenBaharu]);
      }
      return { status: "success", message: "Rating Disimpan" };
   } catch(e) { return { status: "error", message: e.toString() }; }
 }
 
 function backendSaveComment(data) {
+  // Ulasan manual sahaja — tiada analisis AI.
   try {
      const sheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating"]);
-     const raw = sheet.getDataRange().getValues();
-     let rowToUpdate = -1;
-     
-     for(let i=1; i<raw.length; i++) {
-       if(raw[i][4] === data.fileId) { rowToUpdate = i + 1; break; }
-     }
-     
-     let aiRating = 0;
-     let aiError = null;
-
-     if(data.comment && data.comment.trim() !== "") {
-       try {
-         const apiKey = getGroqApiKey();
-         aiRating = callGroqAI(apiKey, data.comment);
-       } catch(aiErr) {
-         let eStr = aiErr.toString();
-         if(eStr.includes("401")) {
-            aiError = "RALAT API KEY (401): Pastikan API Key di tab 'API_KEY' betul & tiada 'space'.";
-         } else if(eStr.includes("permission") || eStr.includes("external_request")) {
-             aiError = "RALAT KEBENARAN: Sila buka Editor Apps Script, tekan 'Run' pada mana-mana fungsi untuk sahkan kebenaran (Authorize).";
-         } else {
-             aiError = "AI Gagal: " + eStr;
-         }
-         aiRating = 0; 
-       }
-     }
-
      const hasilTulis = denganKunci_(function() {
-       // Cari semula baris dalam kunci (mungkin berubah semasa AI berjalan)
        const segar = sheet.getDataRange().getValues();
        let baris = -1;
        for (let i = 1; i < segar.length; i++) { if (segar[i][4] === data.fileId) { baris = i + 1; break; } }
        if (baris !== -1) {
-         sheet.getRange(baris, 8, 1, 2).setValues([[data.comment, aiRating]]);
+         sheet.getRange(baris, 8, 1, 2).setValues([[data.comment, 0]]);
        } else {
-         sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, 0, data.comment, aiRating]);
+         sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, 0, data.comment, 0]);
        }
        return { status: "success" };
      });
      if (hasilTulis.status !== "success") return hasilTulis;
-     
-     let msg = "Komen Disimpan.";
-     if(aiError) msg += " " + aiError;
-     
-     return { status: "success", message: msg, aiError: aiError };
+     return { status: "success", message: "Ulasan disimpan." };
   } catch(e) { return { status: "error", message: e.toString() }; }
 }
 
-// --- AI & API HELPERS ---
 
-// FUNGSI BAHARU: Ambil API Key dari Google Sheet
-function getGroqApiKey() {
-  const ss = getSS();
-  const sheet = ss.getSheetByName(SHEET_NAME_API); // SHEET_NAME_API = "API_KEY"
-  
-  if (!sheet) {
-    throw new Error("Tab 'API_KEY' tidak dijumpai di dalam Google Sheet.");
-  }
-  
-  // Ambil nilai dari sel A1, tukar ke string dan buang space kosong
-  const apiKey = sheet.getRange("A1").getValue().toString().trim();
-  
-  if (!apiKey || apiKey === "") {
-    throw new Error("Sila masukkan API Key Groq yang sah di sel A1 dalam tab 'API_KEY'.");
-  }
-  
-  return apiKey;
-}
 
-function callGroqAI(apiKey = "", comment = "") {
-  const url = "https://api.groq.com/openai/v1/chat/completions";
-  const payload = {
-    "model": "llama-3.3-70b-versatile",
-    "messages": [
-      { "role": "system", "content": AI_SYS_PROMPT },
-      { "role": "user", "content": comment }
-    ],
-    "temperature": 0.1,
-    "max_tokens": 10
-  };
-  
-  const options = {
-    "method": "post",
-    "headers": { 
-      "Authorization": "Bearer " + apiKey.trim(),
-      "Content-Type": "application/json"
-    },
-    "payload": JSON.stringify(payload),
-    "muteHttpExceptions": true
-  };
-  
-  const res = UrlFetchApp.fetch(url, options);
-  const code = res.getResponseCode();
-  const text = res.getContentText();
-
-  if (code !== 200) {
-    throw new Error("API Status " + code + ": " + text);
-  }
-
-  const json = JSON.parse(text);
-  if (!json.choices || !json.choices.length) {
-    throw new Error("Empty AI Response");
-  }
-  
-  const content = json.choices[0].message.content;
-  const match = content.match(/\d/);
-  if (!match) {
-    throw new Error("AI Output No Digit: " + content);
-  }
-
-  const rating = parseInt(match[0], 10);
-  return Math.min(Math.max(rating, 0), 5);
-}
 
 function calculateCumulativeScore(group, rawSediaAda) {
-  const raw = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 7);
-  let temp = {}; 
-  
-  for(let i=1; i<raw.length; i++) {
-     if(raw[i][1] === group) {
-        let t = raw[i][3];
-        let w = raw[i][2];
-        let r = parseInt(raw[i][6] || 0);
-        if(!temp[t]) temp[t] = {};
-        if(!temp[t][w]) temp[t][w] = { s: 0, c: 0 };
-        temp[t][w].s += r;
-        temp[t][w].c++;
-     }
-  }
-  
-  let final = {};
-  for(let t in temp) {
-     let sumWeekly = 0;
-     for(let w in temp[t]) {
-        let avg = temp[t][w].c > 0 ? (temp[t][w].s / temp[t][w].c) : 0;
-        sumWeekly += avg;
-     }
-     final[t] = sumWeekly;
+  const raw = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 15);
+  const tetapan = tetapanMarkah_();
+  const reset = masaResetMarkah_();
+  const final = {}, mingguGuru = {};
+  for (let i = 1; i < raw.length; i++) {
+    if (raw[i][1] !== group) continue;
+    const masa = raw[i][0] instanceof Date ? raw[i][0] : new Date(raw[i][0]);
+    if (reset && !isNaN(masa.getTime()) && masa < reset) continue;
+    const t = raw[i][3];
+    if (!t) continue;
+    final[t] = (final[t] || 0) + pointBarisMarkah_(raw[i], tetapan);
+    const kunciMinggu = t + '|' + raw[i][2];
+    if (!mingguGuru[kunciMinggu]) {
+      mingguGuru[kunciMinggu] = 1;
+      final[t] += tetapan.konsisten;
+    }
   }
   return final;
 }
@@ -689,10 +601,11 @@ function backendGetGlobalStats() {
         for(let i=1; i<raw.length; i++) {
             let grp = raw[i][1];
             let name = raw[i][3];
-            let r = parseInt(raw[i][6] || 0);
+            const masaGS = raw[i][0] instanceof Date ? raw[i][0] : new Date(raw[i][0]);
+            if (resetGS && !isNaN(masaGS.getTime()) && masaGS < resetGS) continue;
             let key = grp + "|" + name;
             if(!stats[key]) stats[key] = 0;
-            stats[key] += r;
+            stats[key] += pointBarisMarkah_(raw[i], tetapanGS);
         }
         
         let result = [];
@@ -1156,17 +1069,6 @@ function backendSetLicense(data) {
   } catch (e) { return { status: "error", message: e.toString() }; }
 }
 
-function testGroqAI() {
-  const apiKey = getGroqApiKey(); 
-  const komenUjian = "RPH sangat kemas, objektif tercapai dan aktiviti memfokuskan PAK21.";
-  
-  try {
-    const markah = callGroqAI(apiKey, komenUjian);
-    Logger.log("Berjaya! Markah AI yang diberi: " + markah);
-  } catch (e) {
-    Logger.log("Ralat: " + e.message);
-  }
-}
 
 // ============================================================
 // PAPAN PENDAHULU AWAM (paparan hadapan sebelum log masuk)
@@ -1222,7 +1124,10 @@ function backendGetPublicLeaderboard(data) {
         };
       }
 
-      const rekod = bacaTab_(SHEET_NAME_RATINGS, 7);
+      const rekod = bacaTab_(SHEET_NAME_RATINGS, 15);
+      const tetapanLB = tetapanMarkah_();
+      const resetLB = masaResetMarkah_();
+      const mingguLB = {};
       for (let i = 1; i < rekod.length; i++) {
         const r = rekod[i];
         if (kumpulan && String(r[1]) !== kumpulan) continue;
@@ -1230,6 +1135,7 @@ function backendGetPublicLeaderboard(data) {
         if (isNaN(masa.getTime())) continue;
         const masaKL = new Date(Utilities.formatDate(masa, zon, "yyyy-MM-dd'T'HH:mm:ss"));
         if (masaKL < mula || masaKL >= akhir) continue;
+        if (resetLB && masa < resetLB) continue;
         const nama = String(r[3] || "").trim();
         if (!nama) continue;
         const kunci = nama.toLowerCase();
@@ -1238,7 +1144,9 @@ function backendGetPublicLeaderboard(data) {
           peta[kunci] = { name: nama, group: String(r[1] || ""), total: 0, files: 0, rated: 0 };
         }
         const bintang = parseInt(r[6]) || 0;
-        peta[kunci].total += bintang;
+        peta[kunci].total += pointBarisMarkah_(r, tetapanLB);
+        const kunciMingguLB = kunci + '|' + r[2];
+        if (!mingguLB[kunciMingguLB]) { mingguLB[kunciMingguLB] = 1; peta[kunci].total += tetapanLB.konsisten; }
         peta[kunci].files++;
         if (bintang > 0) peta[kunci].rated++;
       }
@@ -1473,4 +1381,79 @@ function backendGetThumbnails(data) {
     } catch (e) { thumbnails[id] = null; }
   });
   return { status: "success", thumbnails: thumbnails };
+}
+
+/* ============================================================
+   PENGIRAAN MARKAH (point) — tetapan Master Admin + reset
+   Aspek dinilai (point boleh diedit Master Admin):
+   1. hantar    — setiap fail RPH dihantar
+   2. bintang   — setiap bintang penilaian ketua (1-5)
+   3. refleksi  — refleksi guru ditulis pada fail
+   4. konsisten — bonus setiap minggu yang ada hantaran
+   5. awal      — bonus hantar awal minggu (Isnin-Selasa)
+   Reset: rekod sebelum masa reset tidak dikira lagi
+   (fail dan bintang asal tidak dipadam).
+   ============================================================ */
+const MARKAH_LALAI = { hantar: 10, bintang: 5, refleksi: 5, konsisten: 5, awal: 3 };
+function tetapanMarkah_() {
+  try {
+    const simpanan = PropertiesService.getScriptProperties().getProperty('MARKAH_TETAPAN');
+    if (simpanan) {
+      const t = JSON.parse(simpanan), hasil = {};
+      Object.keys(MARKAH_LALAI).forEach(k => {
+        const v = Number(t[k]);
+        hasil[k] = isFinite(v) && v >= 0 ? v : MARKAH_LALAI[k];
+      });
+      return hasil;
+    }
+  } catch (e) {}
+  return Object.assign({}, MARKAH_LALAI);
+}
+function masaResetMarkah_() {
+  const v = PropertiesService.getScriptProperties().getProperty('MARKAH_RESET_PADA');
+  const masa = v ? new Date(v) : null;
+  return masa && !isNaN(masa.getTime()) ? masa : null;
+}
+function pointBarisMarkah_(r, tetapan) {
+  // r: baris Ratings (A masa, G bintang, I AI, J refleksi)
+  let point = tetapan.hantar;
+  point += (parseInt(r[6]) || 0) * tetapan.bintang;
+  if (String(r[9] || '').trim()) point += tetapan.refleksi;
+  const masa = r[0] instanceof Date ? r[0] : new Date(r[0]);
+  if (!isNaN(masa.getTime())) {
+    try {
+      const hari = Number(Utilities.formatDate(masa, 'Asia/Kuala_Lumpur', 'u')); // 1 Isnin .. 7 Ahad
+      if (hari <= 2) point += tetapan.awal;
+    } catch (e) {}
+  }
+  return point;
+}
+function backendGetMarkahTetapan() {
+  const reset = masaResetMarkah_();
+  return { status: 'success', tetapan: tetapanMarkah_(),
+           resetPada: reset ? reset.toISOString() : '' };
+}
+function backendSetMarkahTetapan(data) {
+  if (!data || String(data.masterCode || '') !== MASTER_CODE) {
+    return { status: 'error', message: 'Kata laluan Master Admin salah.' };
+  }
+  const masuk = data.tetapan || {}, bersih = {};
+  for (const k of Object.keys(MARKAH_LALAI)) {
+    const v = Number(masuk[k]);
+    if (!isFinite(v) || v < 0 || v > 1000) {
+      return { status: 'error', message: 'Point ' + k + ' mesti nombor 0 hingga 1000.' };
+    }
+    bersih[k] = v;
+  }
+  PropertiesService.getScriptProperties().setProperty('MARKAH_TETAPAN', JSON.stringify(bersih));
+  return { status: 'success', tetapan: bersih, message: 'Tetapan markah disimpan.' };
+}
+function backendResetMarkah(data) {
+  if (!data || String(data.masterCode || '') !== MASTER_CODE) {
+    return { status: 'error', message: 'Kata laluan Master Admin salah. Markah TIDAK direset.' };
+  }
+  const kini = new Date();
+  PropertiesService.getScriptProperties().setProperty('MARKAH_RESET_PADA', kini.toISOString());
+  return { status: 'success', resetPada: kini.toISOString(),
+           message: 'Semua markah direset kepada kosong.' };
 }

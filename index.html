@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycbzL33rfD4XnCRd22m9hIm47cFowLqOoyOnhwvpUEkYmBgXPR4OKgh-99-qBj57urjO7gA/exec",
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
         GEMINI_RPH_URL: "https://share.gemini.google/qBrBRenIQcKw"
     };</script>
     <meta charset="UTF-8">
@@ -251,11 +251,11 @@
         }
         @media(min-width:1280px){
             #masterPanel.active-tab{grid-template-columns:repeat(3,1fr)}
-            #masterPanel.active-tab>div:nth-of-type(5){grid-column:1/-1}
-            #masterPanel.active-tab>div:nth-of-type(5) .space-y-4{
+            #masterPanel.active-tab>div:nth-of-type(6){grid-column:1/-1}
+            #masterPanel.active-tab>div:nth-of-type(6) .space-y-4{
                 display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
-            #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>*{margin-top:0!important}
-            #masterPanel.active-tab>div:nth-of-type(5) .space-y-4>.flex{grid-column:1/-1}
+            #masterPanel.active-tab>div:nth-of-type(6) .space-y-4>*{margin-top:0!important}
+            #masterPanel.active-tab>div:nth-of-type(6) .space-y-4>.flex{grid-column:1/-1}
         }
 
         /* borang kumpulan simetri: tagging penuh, Nama/Admin sama lebar,
@@ -791,7 +791,7 @@
         .lb-podium-nama{font-size:13px!important;font-weight:800!important;color:#0F2447!important}
         .lb-podium-kumpulan{font-size:10px!important;color:#64748B!important}
         .lb-podium-bintang{font-size:20px!important;font-weight:800!important;color:#0A1E42!important;margin-top:8px!important}
-        .lb-podium-bintang::after{content:" bintang";font-size:11px;font-weight:600;color:#64748B}
+        .lb-podium-bintang::after{content:" point";font-size:11px;font-weight:600;color:#64748B}
 
         /* senarai kedudukan: baris jadual nipis */
         .lb-senarai{max-height:420px;border:1px solid #E2E8F0;border-radius:12px;padding:0!important}
@@ -1150,6 +1150,14 @@
         .swal2-input:focus,.swal2-textarea:focus{border-color:#2563EB!important;
             box-shadow:0 0 0 5px rgba(37,99,235,.16)!important}
         .swal2-validation-message{border-radius:13px!important;font-weight:700!important}
+
+        .swal2-icon.swal2-question{border-color:#7C3AED!important;color:#7C3AED!important;
+            background:radial-gradient(circle at 32% 24%,#EDE9FE,#fff 72%)}
+        .swal2-input,.swal2-textarea{width:100%!important;margin:16px auto 2px!important;
+            padding:14px 16px!important;font-size:15px!important;line-height:1.55!important;
+            background:linear-gradient(180deg,#F8FAFC,#fff)!important}
+        .swal2-textarea{min-height:118px;resize:vertical}
+        .swal2-input::placeholder,.swal2-textarea::placeholder{color:#94A3B8;font-weight:600}
         .popup-timbul{animation:popupTimbul .5s cubic-bezier(.2,1.5,.35,1) both!important}
         @keyframes popupTimbul{from{opacity:0;transform:translateY(38px) scale(.84)}
             60%{opacity:1;transform:translateY(-6px) scale(1.025)}to{opacity:1;transform:none}}
@@ -1197,6 +1205,49 @@
 
         /* Thumbnail muka pertama pada kad fail */
         /* Kad Jana RPH AI — gempak, kemas, tanpa nama mana-mana AI */
+
+        .aspek-markah{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.65);
+            border:1.5px solid var(--garis);border-radius:16px;padding:12px 14px;cursor:pointer}
+        .aspek-markah span{flex:1;min-width:0}
+        .aspek-markah b{display:block;font-size:13px;color:var(--navy)}
+        .aspek-markah small{display:block;font-size:11px;color:var(--teks2);font-weight:600;margin-top:2px}
+        .aspek-markah input{width:76px;padding:9px;border-radius:12px;border:2px solid #BFDBFE;
+            font-weight:900;font-size:16px;text-align:center;color:var(--navy);background:#fff}
+        .aspek-markah input:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+        .aspek-markah em{font-style:normal;font-size:10.5px;font-weight:900;color:var(--teks2);letter-spacing:.06em}
+        .btn-simpan-markah{padding:12px 20px;border:0;border-radius:14px;cursor:pointer;color:#fff;font-weight:900;font-size:12.5px;
+            background:linear-gradient(120deg,#1D4ED8,#6D28D9);box-shadow:0 12px 24px -10px rgba(29,78,216,.7)}
+        .btn-reset-markah{padding:12px 20px;border:0;border-radius:14px;cursor:pointer;color:#fff;font-weight:900;font-size:12.5px;
+            background:linear-gradient(120deg,#DC2626,#991B1B);box-shadow:0 12px 24px -10px rgba(220,38,38,.7)}
+        /* Sticker notepad ulasan bos pada kad fail */
+        .sticker-ulasan{position:relative;margin-top:12px;border-radius:6px 6px 22px 6px;padding:26px 16px 14px;
+            background:repeating-linear-gradient(180deg,#FFFDE7 0 27px,#FEF3C7 27px 28px);
+            border:1.5px solid #F59E0B;transform:rotate(-.6deg);
+            box-shadow:0 16px 28px -14px rgba(146,64,14,.55)}
+        .sticker-ulasan::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+            width:74px;height:20px;border-radius:3px;background:rgba(253,224,71,.75);
+            border-left:2px dashed rgba(146,64,14,.35);border-right:2px dashed rgba(146,64,14,.35)}
+        .sticker-ulasan .tajuk{font-size:10.5px;font-weight:900;letter-spacing:.12em;color:#92400E;text-transform:uppercase}
+        .sticker-ulasan .isi{font-size:14px;font-weight:700;color:#451A03;line-height:1.65;margin-top:5px;white-space:pre-wrap;word-break:break-word}
+        .sticker-ulasan.buat-semula{background:repeating-linear-gradient(180deg,#FFF1F2 0 27px,#FFE4E6 27px 28px);border-color:#E11D48}
+        .sticker-ulasan.buat-semula .tajuk{color:#9F1239}
+        .sticker-ulasan.buat-semula .isi{color:#4C0519}
+        /* Butang ulasan besar mesra jari */
+        .btn-ulasan{min-width:118px;min-height:52px;padding:10px 16px;border-radius:16px;cursor:pointer;
+            display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:13px;
+            color:#334155;background:#fff;border:2.5px solid #CBD5E1;
+            box-shadow:0 10px 20px -12px rgba(5,15,34,.5);transition:transform .15s}
+        .btn-ulasan:active{transform:scale(.96)}
+        .btn-ulasan .material-icons{font-size:27px}
+        .btn-ulasan.ada-ulasan{color:#fff;border-color:transparent;
+            background:linear-gradient(120deg,#059669,#16A34A 55%,#65A30D);
+            box-shadow:0 14px 26px -12px rgba(22,163,74,.8)}
+        .btn-ulasan.buat-semula{color:#fff;border-color:transparent;
+            background:linear-gradient(120deg,#E11D48,#DC2626 55%,#EA580C);
+            box-shadow:0 14px 26px -12px rgba(220,38,38,.8)}
+        .star-icon{cursor:pointer;padding:6px 3px}
+        /* Kotak minggu guru ikut keadaan */
+        .minggu-status{display:block;font-size:9.5px;font-weight:900;letter-spacing:.08em;margin-top:5px}
         .kad-ai{position:relative;height:100%;border-radius:26px;padding:22px;color:#fff;overflow:hidden;
             background:radial-gradient(420px 220px at 110% -10%,rgba(244,114,182,.55),transparent 60%),
                        radial-gradient(380px 240px at -10% 110%,rgba(34,211,238,.45),transparent 60%),
@@ -1608,6 +1659,25 @@
                 </div>
             </div>
 
+
+            <!-- PENGIRAAN MARKAH -->
+            <div class="mb-10 bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-inner" id="blokMarkah">
+                <h3 class="text-xs font-black text-amber-400 mb-1 border-b border-slate-700 pb-2 uppercase tracking-widest">Pengiraan Markah (Point)</h3>
+                <p class="text-[11px] text-slate-400 mb-4">Aspek yang dinilai pada papan pendahulu dan markah terkumpul guru. Edit point setiap aspek, kemudian tekan SIMPAN TETAPAN MARKAH.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="senaraiAspekMarkah">
+                    <label class="aspek-markah"><span><b>1. Hantar RPH</b><small>Setiap fail RPH dihantar</small></span><input type="number" min="0" max="1000" step="1" id="markahHantar"><em>point</em></label>
+                    <label class="aspek-markah"><span><b>2. Bintang Ketua</b><small>Setiap bintang penilaian ketua (1–5)</small></span><input type="number" min="0" max="1000" step="1" id="markahBintang"><em>point</em></label>
+                    <label class="aspek-markah"><span><b>3. Refleksi Guru</b><small>Refleksi ditulis pada fail</small></span><input type="number" min="0" max="1000" step="1" id="markahRefleksi"><em>point</em></label>
+                    <label class="aspek-markah"><span><b>4. Konsisten Mingguan</b><small>Bonus setiap minggu ada hantaran</small></span><input type="number" min="0" max="1000" step="1" id="markahKonsisten"><em>point</em></label>
+                    <label class="aspek-markah"><span><b>5. Hantar Awal</b><small>Bonus hantar Isnin–Selasa</small></span><input type="number" min="0" max="1000" step="1" id="markahAwal"><em>point</em></label>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-4">
+                    <button type="button" onclick="simpanTetapanMarkah()" class="btn-simpan-markah">SIMPAN TETAPAN MARKAH</button>
+                    <button type="button" onclick="resetSemuaMarkah()" class="btn-reset-markah">RESET SEMUA MARKAH</button>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-3" id="statusResetMarkah">Reset menjadikan semua markah kosong kembali. Fail dan bintang asal tidak dipadam — hanya kiraan point bermula semula.</p>
+            </div>
+
             <!-- SENARAI USER -->
             <div class="mb-10 bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-inner">
                 <h3 class="text-xs font-black text-blue-400 mb-3 border-b border-slate-700 pb-2 uppercase tracking-widest">Senarai Pengguna (Emel)</h3>
@@ -1792,7 +1862,8 @@
                 else pilihan = { title: args[0], text: args[1], icon: args[2] };
                 pilihan.showClass = { popup: 'popup-timbul', ...(pilihan.showClass || {}) };
                 pilihan.hideClass = { popup: 'popup-tenggelam', ...(pilihan.hideClass || {}) };
-                if (!pilihan.confirmButtonText && !pilihan.input) pilihan.confirmButtonText = 'OK';
+                if (pilihan.input && !pilihan.icon) pilihan.icon = 'question';
+                if (!pilihan.confirmButtonText) pilihan.confirmButtonText = pilihan.input ? 'SIMPAN' : 'OK';
                 if (pilihan.showCancelButton && !pilihan.cancelButtonText) pilihan.cancelButtonText = 'Batal';
                 pilihan.buttonsStyling = true;
                 pilihan.reverseButtons = pilihan.reverseButtons !== false;
@@ -1917,9 +1988,9 @@
             if (!c.exists) return '<span class="ck-sel tiada" title="MINGGU ' + c.week + ': tiada folder minggu">–</span>';
             if (c.files === 0) return '<span class="ck-sel belum" title="' + lbEsc(nama) + ' — MINGGU ' + c.week + ': belum hantar">✕</span>';
             if (c.pendingReview > 0) return '<span class="ck-sel semak" title="' + lbEsc(nama) + ' — MINGGU ' + c.week
-                + ': ' + c.files + ' fail, ' + c.pendingReview + ' belum disemak ketua">!</span>';
+                + ': ' + c.files + ' fail, ' + c.pendingReview + ' belum dicerap ketua">!</span>';
             return '<span class="ck-sel sudah" title="' + lbEsc(nama) + ' — MINGGU ' + c.week
-                + ': ' + c.files + ' fail, sudah disemak, ' + c.total + ' bintang">✓</span>';
+                + ': ' + c.files + ' fail, sudah dicerap, ' + c.total + ' point">✓</span>';
         }
         async function muatChecklistAwam() {
             const senaraiEl = document.getElementById('ckSenarai');
@@ -2226,7 +2297,7 @@
         //   diulang automatik supaya tiada rekod pendua
         // - had masa 45 saat supaya app tidak tergantung tanpa maklum balas
         const API_BACA = ['getWeeks', 'getTeacherFiles', 'getAdminSubmissionsData', 'getLeaderboard',
-            'getGlobalStats', 'getAllGroups', 'getAllUsers', 'getMasterData', 'getLicense', 'getPublicLeaderboard', 'getPublicChecklist', 'getPublicMatrix', 'getMyAiUrl', 'getThumbnails'];
+            'getGlobalStats', 'getAllGroups', 'getAllUsers', 'getMasterData', 'getLicense', 'getPublicLeaderboard', 'getPublicChecklist', 'getPublicMatrix', 'getMyAiUrl', 'getThumbnails', 'getMarkahTetapan'];
         const apiCache = new Map();
         const apiTerbang = new Map();
 
@@ -2370,14 +2441,19 @@
                             colorClass = "bg-purple-100 text-purple-900 border-purple-300 ring-2 ring-purple-200 shadow-lg";
                         } else {
                             // GURU LOGIC COLORS FOR NORMAL WEEKS
-                            if(status === 'RED') colorClass = "bg-red-50 text-red-900 border-red-200 shadow-sm"; // Belum hantar
-                            else if(status === 'YELLOW') colorClass = "bg-yellow-50 text-yellow-900 border-yellow-200 shadow-sm"; // Pending Sah
-                            else if(status === 'BLUE') colorClass = "bg-blue-50 text-blue-900 border-blue-200 shadow-sm"; // Semua Sah
+                            if(status === 'RED') colorClass = "bg-red-100 text-red-900 border-red-400 shadow-sm"; // Belum hantar
+                            else if(status === 'REDO') colorClass = "bg-red-600 text-white border-red-700 shadow-lg"; // Bos minta buat semula
+                            else if(status === 'YELLOW') colorClass = "bg-yellow-100 text-yellow-900 border-yellow-400 shadow-sm"; // Menunggu dicerap
+                            else if(status === 'GREEN' || status === 'BLUE') colorClass = "bg-green-500 text-white border-green-600 shadow-lg"; // RPH OK
                         }
 
                         const btn = document.createElement('div');
                         btn.className = `p-4 border-2 rounded-xl text-center text-sm font-bold cursor-pointer card-week ${colorClass} ${layoutClass}`;
-                        btn.innerText = w;
+                        const labelStatus = isMain ? '' : (status === 'GREEN' || status === 'BLUE' ? '✓ RPH OK' :
+                            status === 'REDO' ? '⚠ SILA BUAT SEMULA' :
+                            status === 'YELLOW' ? '⏳ MENUNGGU DICERAP' :
+                            status === 'RED' ? '✕ BELUM HANTAR' : '');
+                        btn.innerHTML = w + (labelStatus ? '<span class="minggu-status">' + labelStatus + '</span>' : '');
                         btn.onclick = () => { document.getElementById('selectedWeek').value = w; Array.from(cont.children).forEach(c => c.classList.remove('selected')); btn.classList.add('selected'); fetchTeacherFiles(w); fetchLeaderboard(w); };
                         cont.appendChild(btn);
                     });
@@ -2409,7 +2485,11 @@
 
                         const btn = document.createElement('div');
                         btn.className = `p-3 border rounded-xl font-bold shadow-sm text-sm text-center cursor-pointer hover:shadow-md transition-all ${colorClass} ${layoutClass}`;
-                        btn.innerText = w;
+                        const labelStatus = isMain ? '' : (status === 'GREEN' || status === 'BLUE' ? '✓ RPH OK' :
+                            status === 'REDO' ? '⚠ SILA BUAT SEMULA' :
+                            status === 'YELLOW' ? '⏳ MENUNGGU DICERAP' :
+                            status === 'RED' ? '✕ BELUM HANTAR' : '');
+                        btn.innerHTML = w + (labelStatus ? '<span class="minggu-status">' + labelStatus + '</span>' : '');
                         btn.onclick = () => { fetchAdminDashboard(w); }; 
                         // CONTEXT MENU
                         btn.oncontextmenu = (e) => { e.preventDefault(); showAdminWeekOptions(w); return false; };
@@ -2767,6 +2847,15 @@
             if (f.editedBy) h += `<div class="info-ketua"><span class="material-icons" style="font-size:17px">edit_note</span><span>Diedit oleh: ${f.editedBy}${f.editedAt ? ' • ' + formatTarikhMasa(f.editedAt) : ''}</span></div>`;
             return h;
         }
+
+        function htmlStickerUlasan(f) {
+            if (!f.comment) return '';
+            const bersih = String(f.comment).replace(/</g, '&lt;');
+            const buatSemula = (parseInt(f.rating) || 0) === 1;
+            return `<div class="sticker-ulasan${buatSemula ? ' buat-semula' : ''}">
+                <div class="tajuk">${buatSemula ? '⚠ Ulasan Bos — Sila Buat Semula' : '📝 Ulasan Bos'}</div>
+                <div class="isi">${bersih}</div></div>`;
+        }
         function htmlKadSticky(f, untukGuru) {
             if (!f.stickyNote) return '';
             const bersih = String(f.stickyNote).replace(/</g, '&lt;');
@@ -2816,27 +2905,47 @@
                 <div class="thumb-placeholder"><span class="material-icons">${ikon}</span><span>Memuatkan muka pertama...</span></div>
             </div>`;
         }
-        async function muatThumbnail(bekas) {
+        async function muatThumbnail(bekas, cubaSemula) {
             const kotak = Array.from(bekas.querySelectorAll('[data-thumb-id]'));
-            const perlu = kotak.map(k => k.dataset.thumbId).filter(id => !(id in cacheThumbnail));
+            // Unik sahaja; hanya thumbnail yang BERJAYA dicache. Kegagalan
+            // (backend lama, rangkaian, thumbnail fail baharu belum siap)
+            // tidak dicache kekal — jika tidak kad tersangkut "Tiada
+            // thumbnail" sepanjang sesi walaupun sebabnya sementara.
+            const perlu = [...new Set(kotak.map(k => k.dataset.thumbId)
+                .filter(id => !cacheThumbnail[id]))];
             const papar = () => kotak.forEach(k => {
                 const url = cacheThumbnail[k.dataset.thumbId];
-                if (url) k.innerHTML = `<img src="${url}" alt="Muka pertama fail" loading="lazy">`;
-                else if (url === null) {
-                    const ph = k.querySelector('.thumb-placeholder span:last-child');
-                    if (ph) ph.textContent = 'Tiada thumbnail';
-                }
+                if (url && !k.querySelector('img'))
+                    k.innerHTML = `<img src="${url}" alt="Muka pertama fail" loading="lazy">`;
             });
             papar();
             if (!perlu.length) return;
-            try {
-                const res = await runAPI('getThumbnails', { ids: perlu.slice(0, 24) });
-                const data = (res && res.thumbnails) || {};
-                perlu.forEach(id => cacheThumbnail[id] = data[id] || null);
-            } catch (e) { perlu.forEach(id => cacheThumbnail[id] = null); }
-            papar();
+            // Batch kecil berperingkat: semua fail dimuat (bukan 24 pertama
+            // sahaja — panel ketua boleh ada jauh lebih banyak kad), dan
+            // satu batch perlahan tidak menahan thumbnail batch lain.
+            for (let i = 0; i < perlu.length; i += 8) {
+                const batch = perlu.slice(i, i + 8);
+                try {
+                    const res = await runAPI('getThumbnails', { ids: batch });
+                    const data = (res && res.thumbnails) || {};
+                    batch.forEach(id => { if (data[id]) cacheThumbnail[id] = data[id]; });
+                } catch (e) { /* cuba semula pada paparan seterusnya */ }
+                papar();
+            }
+            const belum = perlu.filter(id => !cacheThumbnail[id]);
+            if (!belum.length) return;
+            kotak.forEach(k => {
+                if (cacheThumbnail[k.dataset.thumbId]) return;
+                const ph = k.querySelector('.thumb-placeholder span:last-child');
+                if (ph) ph.textContent = 'Tiada thumbnail';
+            });
+            // Fail yang baru dimuat naik: thumbnailnya mungkin belum siap
+            // di pelayan. Cuba sekali lagi senyap selepas cache bacaan
+            // 10 saat luput, selagi senarai ini masih di skrin.
+            if (!cubaSemula) setTimeout(() => {
+                if (bekas.isConnected) muatThumbnail(bekas, true);
+            }, 12000);
         }
-
         async function fetchTeacherFiles(weekName) {
             document.getElementById('teacherFilesArea').classList.remove('hidden');
             document.getElementById('lblTeacherWeek').innerText = weekName;
@@ -2855,13 +2964,11 @@
             cont.innerHTML = "";
             res.files.forEach(f => {
                 let r = f.rating || 0;
-                let aiBadge = f.aiRating ? `<span class="ml-2 bg-purple-100 text-purple-700 text-[9px] font-bold px-1 rounded border border-purple-200">AI: ${f.aiRating}★</span>` : "";
-                let comment = f.comment ? `<div class='text-[10px] text-gray-500 italic mt-1 bg-yellow-50 p-2 rounded-lg border border-yellow-100 flex justify-between items-start'><span>"${f.comment}"</span>${aiBadge}</div>` : "";
                 let reflection = f.reflection ? `<div class='text-[10px] text-indigo-700 italic mt-1 bg-indigo-50 p-2 rounded-lg border border-indigo-100'><span class="font-bold">Refleksi:</span> ${f.reflection}</div>` : "";
                 let starHtml = "";
                 for(let i=1; i<=5; i++) { starHtml += i <= r ? "<span class='text-yellow-500'>★</span>" : "<span class='text-gray-200'>★</span>"; }
                 
-                let statusBadge = r > 0 ? `<span class="bg-green-500 text-white text-[9px] px-2 py-0.5 rounded ml-2 font-bold">DISEMAK (${r}★)</span>` : `<span class="bg-yellow-400 text-yellow-900 text-[9px] px-2 py-0.5 rounded ml-2 shadow-sm font-bold">MENUNGGU SEMAKAN</span>`;
+                let statusBadge = r >= 2 ? `<span class="bg-green-500 text-white text-[9px] px-2 py-0.5 rounded ml-2 font-bold">SUDAH DICERAP (${r}★)</span>` : (r === 1 ? `<span class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded ml-2 font-bold">SILA BUAT SEMULA (1★)</span>` : `<span class="bg-yellow-400 text-yellow-900 text-[9px] px-2 py-0.5 rounded ml-2 shadow-sm font-bold">MENUNGGU DICERAP</span>`);
                 let cleanName = f.name.replace(`[${user.name}] `, '');
 
                 // VERIFIER TEXT
@@ -2889,7 +2996,7 @@
                         </div>
                     </div>
                     <div class="mt-2">${starHtml}</div>
-                    ${comment}
+                    ${htmlStickerUlasan(f)}
                     ${reflection}
                     ${htmlInfoKetua(f)}
                     ${htmlKadSticky(f, true)}
@@ -3010,14 +3117,13 @@
             teacher.files.forEach(f => {
                 let cleanName = f.name.replace(`[${teacher.teacherName}] `, '');
                 let currentRating = f.rating || 0;
-                let aiBadge = f.aiRating ? `<span class="float-right bg-purple-100 text-purple-700 text-[9px] font-bold px-1 rounded">AI: ${f.aiRating}★</span>` : "";
                 let stars = "";
                 for(let i=1; i<=5; i++) {
                     let color = i <= currentRating ? "text-yellow-500" : "text-gray-300";
-                    stars += `<span class="material-icons text-xl ${color} star-icon" onclick="rateFile('${f.id}', ${i}, '${teacher.teacherName}', '${cleanName}')">star</span>`;
+                    stars += `<span class="material-icons text-xl ${color} star-icon" onclick="rateFile('${f.id}', ${i}, '${teacher.teacherName}', '${cleanName}', '${(f.comment||'').replace(/'/g, "\\'")}')">star</span>`;
                 }
 
-                let cardBg = currentRating > 0 ? "bg-blue-50 border-blue-200" : "bg-red-50 border-red-200";
+                let cardBg = currentRating >= 2 ? "bg-green-50 border-green-300" : (currentRating === 1 ? "bg-red-50 border-red-300" : "bg-yellow-50 border-yellow-300");
 
                 cont.innerHTML += `
                 <div class="${cardBg} p-4 rounded-xl border shadow-sm">
@@ -3036,11 +3142,11 @@
                     
                     <div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg border border-slate-100">
                         <div class="flex space-x-1">${stars}</div>
-                        <button onclick="commentFile('${f.id}', '${f.comment||''}', '${teacher.teacherName}', '${cleanName}')" class="text-gray-400 hover:text-blue-600 flex items-center">
-                            <span class="material-icons text-lg">${f.comment ? 'sms' : 'add_comment'}</span>
+                        <button onclick="commentFile('${f.id}', '${(f.comment||'').replace(/'/g, "\\'")}', '${teacher.teacherName}', '${cleanName}')" class="btn-ulasan ${f.comment ? (currentRating === 1 ? 'buat-semula' : 'ada-ulasan') : ''}" title="${f.comment ? 'Ulasan sudah diberikan — tekan untuk edit' : 'Letak ulasan'}">
+                            <span class="material-icons">${f.comment ? 'rate_review' : 'add_comment'}</span>${f.comment ? 'ADA ULASAN' : 'ULASAN'}
                         </button>
                     </div>
-                    ${f.comment ? `<div class="mt-2 text-xs text-slate-600 italic bg-yellow-50 p-2 rounded border border-yellow-100 relative"><span class="material-icons text-[10px] text-yellow-500 absolute -top-1 -left-1 bg-white rounded-full">format_quote</span>${f.comment}${aiBadge}</div>` : ''}
+                    ${htmlStickerUlasan(f)}
                     ${f.reflection ? `<div class="mt-2 text-xs text-indigo-700 italic bg-indigo-50 p-2 rounded border border-indigo-100"><span class="font-bold">Refleksi:</span> ${f.reflection}</div>` : ''}
                     ${htmlInfoKetua(f)}
                     ${htmlKadSticky(f, false)}
@@ -3056,8 +3162,19 @@
             document.getElementById('adminBreadcrumb').innerText = "FOLDER GURU";
         }
 
-        async function rateFile(fid, rating, tName, fName) {
+        async function rateFile(fid, rating, tName, fName, komenSedia) {
             const wk = document.getElementById('viewingWeek').innerText;
+            let komenWajib = '';
+            if (rating < 2 && !String(komenSedia || '').trim()) {
+                const { value: c } = await Swal.fire({ title: "Bintang Bawah 2 — Komen Wajib", icon: "warning",
+                    html: "Guru kena buat semula RPH ini.<br>Tulis komen supaya guru tahu <b>apa yang salah</b> dan <b>apa perlu dibetulkan</b>.",
+                    input: "textarea", inputPlaceholder: "Contoh: Objektif tidak ikut DSKP. Sila betulkan objektif dan aktiviti, kemudian hantar semula.",
+                    inputAttributes: { rows: 4, maxlength: 500 },
+                    confirmButtonText: "SIMPAN BINTANG + KOMEN", showCancelButton: true,
+                    inputValidator: v => !String(v || '').trim() ? 'Komen wajib diisi untuk bintang bawah 2.' : undefined });
+                if (!c) return;
+                komenWajib = c.trim();
+            }
             // Bintang berubah serta-merta (optimistik) — tiada skrin menunggu,
             // tiada muat semula dashboard penuh untuk setiap penilaian.
             const bintang = Array.from(document.querySelectorAll('.star-icon'))
@@ -3066,8 +3183,9 @@
                 el.classList.toggle('text-yellow-500', i < rating);
                 el.classList.toggle('text-gray-300', i >= rating);
             });
-            const res = await runAPI('rateStar', { fileId: fid, rating: rating, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName, adminName: user.name });
+            const res = await runAPI('rateStar', { fileId: fid, rating: rating, comment: komenWajib, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName, adminName: user.name });
             if (res && res.status === "success") {
+                if (komenWajib || rating < 2) fetchAdminDashboard(wk);
                 clearTimeout(window.__segarMingguTimer);
                 window.__segarMingguTimer = setTimeout(() => doAction('getWeeksAdmin'), 1500);
             } else {
@@ -3076,15 +3194,19 @@
         }
 
         async function commentFile(fid, oldComment, tName, fName) {
-            const { value: c } = await Swal.fire({ title: "Ulasan Admin:", input: "text", inputValue: oldComment, showCancelButton: true });
+            const { value: c } = await Swal.fire({ title: "Ulasan Admin", icon: "question",
+                    html: "Tulis ulasan untuk RPH ini.<br>Ulasan akan dipapar kepada guru.",
+                    input: "textarea", inputValue: oldComment,
+                    inputPlaceholder: "Contoh: RPH lengkap dan tersusun. Tahniah!",
+                    inputAttributes: { rows: 4, maxlength: 500 },
+                    confirmButtonText: "SIMPAN ULASAN", showCancelButton: true });
             if(c === null || c === undefined) return;
-            showLoading(true, "MENYIMPAN ULASAN & ANALISIS AI...");
+            showLoading(true, "MENYIMPAN ULASAN...");
             const wk = document.getElementById('viewingWeek').innerText;
             const res = await runAPI('saveComment', { fileId: fid, comment: c, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName });
             showLoading(false);
             if(res && res.status === "success") { 
-                if(res.aiError) Swal.fire("Info AI", res.aiError, "warning").then(() => fetchAdminDashboard(wk));
-                else fetchAdminDashboard(wk);
+                Swal.fire("Berjaya", "Ulasan disimpan.", "success").then(() => fetchAdminDashboard(wk));
             }
             else if (res && res.status === 'error') {
                 Swal.fire("Ralat", res.message, "error");
@@ -3113,6 +3235,67 @@
                 SECURE_CORE.LICENSE.END_DATE = res.endDate;
                 try { localStorage.setItem('erph_lesen_tamat', res.endDate); } catch (e) {}
                 kemasKiniPaparanLesen(res.endDate);
+            }
+        }
+
+
+        // ---------- PENGIRAAN MARKAH (Master Admin) ----------
+        const MEDAN_MARKAH = { hantar: 'markahHantar', bintang: 'markahBintang',
+            refleksi: 'markahRefleksi', konsisten: 'markahKonsisten', awal: 'markahAwal' };
+        async function muatTetapanMarkah() {
+            try {
+                const res = await runAPI('getMarkahTetapan', {});
+                if (!res || res.status !== 'success') return;
+                Object.keys(MEDAN_MARKAH).forEach(k => {
+                    const el = document.getElementById(MEDAN_MARKAH[k]);
+                    if (el && res.tetapan) el.value = res.tetapan[k];
+                });
+                const st = document.getElementById('statusResetMarkah');
+                if (st && res.resetPada) {
+                    st.textContent = 'Markah terakhir direset pada ' +
+                        new Date(res.resetPada).toLocaleString('ms-MY') +
+                        '. Kiraan point bermula dari masa itu.';
+                }
+            } catch (e) {}
+        }
+        async function simpanTetapanMarkah() {
+            const tetapan = {};
+            for (const k of Object.keys(MEDAN_MARKAH)) {
+                const v = Number(document.getElementById(MEDAN_MARKAH[k]).value);
+                if (!isFinite(v) || v < 0 || v > 1000) {
+                    return Swal.fire('Semak Point', 'Point mesti nombor 0 hingga 1000.', 'warning');
+                }
+                tetapan[k] = v;
+            }
+            const res = await runAPI('setMarkahTetapan',
+                { tetapan: tetapan, masterCode: window.masterCodeSession || '' });
+            if (res && res.status === 'success') {
+                Swal.fire('Berjaya', 'Tetapan markah disimpan. Papan pendahulu kini guna point baharu.', 'success');
+                muatLeaderboardAwam();
+            } else {
+                Swal.fire('Gagal', (res && res.message) || 'Tetapan tidak dapat disimpan.', 'error');
+            }
+        }
+        async function resetSemuaMarkah() {
+            const { value: kod } = await Swal.fire({
+                title: 'Reset Semua Markah?',
+                html: 'Semua markah guru akan jadi <b>kosong (0 point)</b> kembali.<br>' +
+                      'Fail dan bintang asal tidak dipadam.<br><br>' +
+                      'Masukkan <b>kata laluan Master Admin</b> untuk sahkan:',
+                input: 'password',
+                inputPlaceholder: 'Kata laluan Master Admin',
+                showCancelButton: true,
+                confirmButtonText: 'RESET MARKAH',
+                confirmButtonColor: '#DC2626'
+            });
+            if (!kod) return;
+            const res = await runAPI('resetMarkah', { masterCode: kod });
+            if (res && res.status === 'success') {
+                Swal.fire('Berjaya', 'Semua markah telah direset kepada kosong.', 'success');
+                muatTetapanMarkah();
+                muatLeaderboardAwam();
+            } else {
+                Swal.fire('Gagal', (res && res.message) || 'Markah tidak dapat direset.', 'error');
             }
         }
 
@@ -3170,6 +3353,7 @@
 
         // Seluruh panel Master dalam SATU panggilan (dulu 4 panggilan serentak).
         async function fetchMasterData() {
+            muatTetapanMarkah();
             const res = await runAPI('getMasterData', {});
             if (res && res.status === 'success' && Array.isArray(res.groups)) {
                 if (res.endDate) kemasKiniPaparanLesen(res.endDate);
