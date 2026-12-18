@@ -329,7 +329,8 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
 }
 
 const KEPALA_RATINGS = ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating",
-  "Comment", "AIRating", "Reflection", "EditedBy", "EditedAt", "StickyNote", "StickyBy", "StickyAt"];
+  "Comment", "AIRating", "Reflection", "EditedBy", "EditedAt", "StickyNote", "StickyBy", "StickyAt",
+  "CommentBy", "CommentAt"];
 // Link penjana AI sendiri setiap pengguna (kolum G tab user: AiUrl).
 // Kosong = guna link default admin dalam index.html baris ke-6.
 function barisPenggunaEmel_(email) {
@@ -364,25 +365,27 @@ function backendSetMyAiUrl(data) {
 }
 
 function getRatingsMap(rawSediaAda) {
-  const data = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 15);
+  const data = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 17);
   let map = {};
   for(let i=1; i<data.length; i++) {
     map[data[i][4]] = { rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0,
       reflection: data[i][9] || "", editedBy: data[i][10] || "",
       editedAt: data[i][11] ? new Date(data[i][11]).toISOString() : "",
       stickyNote: data[i][12] || "", stickyBy: data[i][13] || "",
-      stickyAt: data[i][14] ? new Date(data[i][14]).toISOString() : "" };
+      stickyAt: data[i][14] ? new Date(data[i][14]).toISOString() : "",
+      commentBy: data[i][15] || "",
+      commentAt: data[i][16] ? new Date(data[i][16]).toISOString() : "" };
   }
   return map;
 }
 // Cari baris Ratings fail ini; cipta jika belum ada (untuk rekod edit/nota ketua).
 function barisRatingsFail_(data) {
   const sheet = getSheetSafe(SHEET_NAME_RATINGS, KEPALA_RATINGS);
-  if (sheet.getLastColumn() < 15) sheet.getRange(1, 1, 1, 15).setValues([KEPALA_RATINGS]);
+  if (sheet.getLastColumn() < 17) sheet.getRange(1, 1, 1, 17).setValues([KEPALA_RATINGS]);
   const raw = sheet.getDataRange().getValues();
   for (let i = 1; i < raw.length; i++) if (raw[i][4] === data.fileId) return { sheet: sheet, row: i + 1 };
   sheet.appendRow([new Date(), data.group || "", data.week || "", data.teacherName || "",
-    data.fileId, data.fileName || "", 0, "", 0, "", "", "", "", "", ""]);
+    data.fileId, data.fileName || "", 0, "", 0, "", "", "", "", "", "", "", ""]);
   return { sheet: sheet, row: sheet.getLastRow() };
 }
 function backendSaveStickyNote(data) {
@@ -454,6 +457,7 @@ function getAdminSubmissionsData(groupName, weekName) {
              f.editedBy = ratingMap[f.id].editedBy || ""; f.editedAt = ratingMap[f.id].editedAt || "";
              f.stickyNote = ratingMap[f.id].stickyNote || ""; f.stickyBy = ratingMap[f.id].stickyBy || "";
              f.stickyAt = ratingMap[f.id].stickyAt || "";
+             f.commentBy = ratingMap[f.id].commentBy || ""; f.commentAt = ratingMap[f.id].commentAt || "";
              totalStars += parseInt(f.rating || 0);
            }
         });
@@ -480,7 +484,7 @@ function getTeacherFiles(groupName, weekName, userName) {
     const folder = DriveApp.getFolderById(targetId);
     const files = folder.getFiles();
     let list = [];
-    const rawRatings = bacaTab_(SHEET_NAME_RATINGS, 15);
+    const rawRatings = bacaTab_(SHEET_NAME_RATINGS, 17);
     const ratingMap = getRatingsMap(rawRatings);
 
     while(files.hasNext()) {
@@ -493,7 +497,8 @@ function getTeacherFiles(groupName, weekName, userName) {
              const rm = ratingMap[fid] || {};
              list.push({ id: fid, name: f.getName(), url: f.getUrl(), rating: r, comment: c, aiRating: air,
                reflection: rm.reflection || "", editedBy: rm.editedBy || "", editedAt: rm.editedAt || "",
-               stickyNote: rm.stickyNote || "", stickyBy: rm.stickyBy || "", stickyAt: rm.stickyAt || "" }); 
+               stickyNote: rm.stickyNote || "", stickyBy: rm.stickyBy || "", stickyAt: rm.stickyAt || "",
+               commentBy: rm.commentBy || "", commentAt: rm.commentAt || "" }); 
         }
     }
     
@@ -524,9 +529,10 @@ function backendRateStar(data) {
      }
      if(rowToUpdate !== -1) {
        sheet.getRange(rowToUpdate, 7).setValue(data.rating);
-       if (komenBaharu) sheet.getRange(rowToUpdate, 8).setValue(komenBaharu);
+       if (komenBaharu) { sheet.getRange(rowToUpdate, 8).setValue(komenBaharu);
+         sheet.getRange(rowToUpdate, 16, 1, 2).setValues([[data.adminName || "", new Date()]]); }
      } else {
-       sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, data.rating, komenBaharu]);
+       sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, data.rating, komenBaharu, 0, "", "", "", "", "", "", data.adminName || "", new Date()]);
      }
      return { status: "success", message: "Rating Disimpan" };
   } catch(e) { return { status: "error", message: e.toString() }; }
@@ -542,8 +548,9 @@ function backendSaveComment(data) {
        for (let i = 1; i < segar.length; i++) { if (segar[i][4] === data.fileId) { baris = i + 1; break; } }
        if (baris !== -1) {
          sheet.getRange(baris, 8, 1, 2).setValues([[data.comment, 0]]);
+         sheet.getRange(baris, 16, 1, 2).setValues([[data.commentBy || data.adminName || "", new Date()]]);
        } else {
-         sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, 0, data.comment, 0]);
+         sheet.appendRow([new Date(), data.group, data.week, data.teacherName, data.fileId, data.fileName, 0, data.comment, 0, "", "", "", "", "", "", data.commentBy || data.adminName || "", new Date()]);
        }
        return { status: "success" };
      });

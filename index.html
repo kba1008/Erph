@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycbx-uNS3vnGVNX2CD0c7zUtQbF9qGwNRDOkYfME4-y-IvRCTKdQDlSlNuFnpGBs0kjkEDA/exec",
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
         GEMINI_RPH_URL: "https://share.gemini.google/qBrBRenIQcKw"
     };</script>
     <meta charset="UTF-8">
@@ -1233,6 +1233,13 @@
         .sticker-ulasan.buat-semula .tajuk{color:#9F1239}
         .sticker-ulasan.buat-semula .isi{color:#4C0519}
         /* Butang ulasan besar mesra jari */
+
+        .sticker-ulasan .nama-pentadbir{font-size:10px;font-weight:900;letter-spacing:.1em;
+            color:#92400E;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sticker-ulasan.buat-semula .nama-pentadbir{color:#9F1239}
+        .sticker-ulasan .pesanan-ketua{margin-top:10px;padding-top:8px;border-top:2px dashed rgba(146,64,14,.4)}
+        .sticker-ulasan .pesanan-ketua>span{font-size:10px;font-weight:900;letter-spacing:.1em;color:#92400E;text-transform:uppercase}
+        .sticker-ulasan .masa-ulasan{font-size:10px;font-weight:700;color:#A16207;margin-top:8px}
         .btn-ulasan{min-width:118px;min-height:52px;padding:10px 16px;border-radius:16px;cursor:pointer;
             display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:13px;
             color:#334155;background:#fff;border:2.5px solid #CBD5E1;
@@ -2848,23 +2855,25 @@
             return h;
         }
 
-        function htmlStickerUlasan(f) {
-            if (!f.comment) return '';
-            const bersih = String(f.comment).replace(/</g, '&lt;');
+        function htmlStickerUlasan(f, untukGuru) {
+            if (!f.comment && !f.stickyNote) return '';
+            const esc = t => String(t || '').replace(/</g, '&lt;');
             const buatSemula = (parseInt(f.rating) || 0) === 1;
+            const namaPentadbir = esc(f.commentBy || f.stickyBy || 'Pentadbir');
+            let isi = '';
+            if (f.comment) isi += `<div class="isi">${esc(f.comment)}</div>`;
+            if (f.stickyNote) {
+                isi += `<div class="pesanan-ketua"><span>📌 Pesanan Ketua — Sila Baiki</span><div class="isi">${esc(f.stickyNote)}</div></div>`;
+            }
+            const masa = f.commentAt || f.stickyAt;
             return `<div class="sticker-ulasan${buatSemula ? ' buat-semula' : ''}">
-                <div class="tajuk">${buatSemula ? '⚠ Ulasan Bos — Sila Buat Semula' : '📝 Ulasan Bos'}</div>
-                <div class="isi">${bersih}</div></div>`;
-        }
-        function htmlKadSticky(f, untukGuru) {
-            if (!f.stickyNote) return '';
-            const bersih = String(f.stickyNote).replace(/</g, '&lt;');
-            return `<div class="kad-sticky"><div class="tajuk">📌 Pesanan Ketua — Sila Baiki</div>
-                <div class="isi">${bersih}</div>
-                <div class="kaki">${f.stickyBy || 'Ketua Kumpulan'}${f.stickyAt ? ' • ' + formatTarikhMasa(f.stickyAt) : ''}</div>
-                ${untukGuru ? `<button onclick="selesaiSticky('${f.id}')" class="mt-2 bg-green-600 text-white text-[11px] font-black px-3 py-1.5 rounded-full shadow hover:bg-green-500">✓ SUDAH BAIKI</button>` : ''}
+                <div class="nama-pentadbir">${namaPentadbir}${buatSemula ? ' — sila buat semula' : ''}</div>
+                ${isi}
+                ${masa ? `<div class="masa-ulasan">${formatTarikhMasa(masa)}</div>` : ''}
+                ${untukGuru && f.stickyNote ? `<button onclick="selesaiSticky('${f.id}')" class="mt-2 bg-green-600 text-white text-[11px] font-black px-3 py-1.5 rounded-full shadow hover:bg-green-500">✓ SUDAH BAIKI</button>` : ''}
             </div>`;
         }
+        function htmlKadSticky(f, untukGuru) { return ''; }
         async function selesaiSticky(fid) {
             const res = await runAPI('clearStickyNote', { fileId: fid, group: user.activeGroup,
                 week: document.getElementById('lblTeacherWeek').innerText, teacherName: user.name });
@@ -2996,7 +3005,7 @@
                         </div>
                     </div>
                     <div class="mt-2">${starHtml}</div>
-                    ${htmlStickerUlasan(f)}
+                    ${htmlStickerUlasan(f, true)}
                     ${reflection}
                     ${htmlInfoKetua(f)}
                     ${htmlKadSticky(f, true)}
@@ -3146,7 +3155,7 @@
                             <span class="material-icons">${f.comment ? 'rate_review' : 'add_comment'}</span>${f.comment ? 'ADA ULASAN' : 'ULASAN'}
                         </button>
                     </div>
-                    ${htmlStickerUlasan(f)}
+                    ${htmlStickerUlasan(f, false)}
                     ${f.reflection ? `<div class="mt-2 text-xs text-indigo-700 italic bg-indigo-50 p-2 rounded border border-indigo-100"><span class="font-bold">Refleksi:</span> ${f.reflection}</div>` : ''}
                     ${htmlInfoKetua(f)}
                     ${htmlKadSticky(f, false)}
@@ -3203,7 +3212,7 @@
             if(c === null || c === undefined) return;
             showLoading(true, "MENYIMPAN ULASAN...");
             const wk = document.getElementById('viewingWeek').innerText;
-            const res = await runAPI('saveComment', { fileId: fid, comment: c, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName });
+            const res = await runAPI('saveComment', { fileId: fid, comment: c, commentBy: user.name, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName });
             showLoading(false);
             if(res && res.status === "success") { 
                 Swal.fire("Berjaya", "Ulasan disimpan.", "success").then(() => fetchAdminDashboard(wk));
