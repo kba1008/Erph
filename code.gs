@@ -104,6 +104,7 @@ function doPost(e) {
     else if (action === "googleLogin") result = backendGoogleLogin(data);
     else if (action === "reorderWeeks") result = backendReorderWeeks(data);
     else if (action === "getPDFContent") result = backendGetPDFContent(data);
+    else if (action === "getThumbnails") result = backendGetThumbnails(data);
     else if (action === "updatePDF") result = backendUpdatePDF(data);
     else if (action === "renameWeek") result = backendRenameWeek(data);
     else if (action === "deleteWeek") result = backendDeleteWeek(data);
@@ -1419,4 +1420,28 @@ function backendGetPublicMatrix(data) {
                pendingReviewFiles: terkini.pendingReviewFiles, percent: terkini.percent };
     } catch (e) { return { status: "error", message: e.toString() }; }
   });
+}
+
+/* Thumbnail muka pertama fail untuk kad Sejarah Hantaran / panel ketua.
+   Guna thumbnail rasmi Drive; cache 6 jam ikut masa kemas kini fail. */
+function backendGetThumbnails(data) {
+  const ids = (data && data.ids) || [];
+  const thumbnails = {};
+  const cache = CacheService.getScriptCache();
+  ids.slice(0, 24).forEach(function(id) {
+    try {
+      const fail = DriveApp.getFileById(String(id));
+      const kunci = 'thumb_' + id + '_' + fail.getLastUpdated().getTime();
+      let url = cache.get(kunci);
+      if (!url) {
+        const blob = fail.getThumbnail();
+        if (!blob) { thumbnails[id] = null; return; }
+        url = 'data:' + (blob.getContentType() || 'image/png') + ';base64,' +
+              Utilities.base64Encode(blob.getBytes());
+        try { cache.put(kunci, url, 21600); } catch (e) {}
+      }
+      thumbnails[id] = url;
+    } catch (e) { thumbnails[id] = null; }
+  });
+  return { status: "success", thumbnails: thumbnails };
 }

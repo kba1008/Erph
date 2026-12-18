@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycby1PPdcr9sMb5ehyrXNWG8poWpK8sLTBIy0c2FSDAyl9xr3piicU_BKF2-ZxNVEHbT0TA/exec",
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
         GEMINI_RPH_URL: "https://share.gemini.google/qBrBRenIQcKw"
     };</script>
     <meta charset="UTF-8">
@@ -1194,6 +1194,16 @@
         @media (prefers-reduced-motion:reduce){.tahniah-kad,.tahniah-trofi,.konfeti{animation:none!important}}
 
         /* Panel guru: sebelah-menyebelah di komputer */
+
+        /* Thumbnail muka pertama pada kad fail */
+        .thumb-fail{position:relative;height:210px;border-radius:14px;overflow:hidden;margin-bottom:12px;
+            background:linear-gradient(145deg,#E0F2FE,#EEF2FF);border:1.5px solid #DBEAFE;cursor:pointer}
+        .thumb-fail img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+        .thumb-fail .thumb-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;
+            align-items:center;justify-content:center;color:#64748B;font-size:11px;font-weight:800}
+        .thumb-fail .thumb-placeholder .material-icons{font-size:44px;color:#93C5FD}
+        .thumb-fail:hover img{transform:scale(1.02)}
+        .thumb-fail img{transition:transform .25s}
         .guru-susun{display:grid;grid-template-columns:1fr;gap:20px;align-items:stretch}
         .guru-kiri,.guru-kanan{min-width:0}
         #weekList{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important}
@@ -1207,7 +1217,7 @@
             transition:transform .15s,border-color .15s}
         .se-thumb:hover{transform:translateY(-2px)}
         .se-thumb.aktif{border-color:#FBBF24;box-shadow:0 0 0 3px rgba(245,158,11,.35),0 14px 24px -12px rgba(0,0,0,.8)}
-        .se-thumb img{width:100%;display:block}
+        .se-thumb img{width:100%;display:block;aspect-ratio:3/4;object-fit:contain;object-position:top;background:#fff}
         .se-thumb span{display:block;text-align:center;font-size:10px;font-weight:900;color:#0A1E42;background:#E0F2FE;padding:3px}
         .se-bawah{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;flex-wrap:wrap;
             background:rgba(5,15,34,.72);border-top:1px solid rgba(125,211,252,.3);font-weight:800;font-size:12.5px;color:#BFDBFE}
@@ -2162,7 +2172,7 @@
         //   diulang automatik supaya tiada rekod pendua
         // - had masa 45 saat supaya app tidak tergantung tanpa maklum balas
         const API_BACA = ['getWeeks', 'getTeacherFiles', 'getAdminSubmissionsData', 'getLeaderboard',
-            'getGlobalStats', 'getAllGroups', 'getAllUsers', 'getMasterData', 'getLicense', 'getPublicLeaderboard', 'getPublicChecklist', 'getPublicMatrix'];
+            'getGlobalStats', 'getAllGroups', 'getAllUsers', 'getMasterData', 'getLicense', 'getPublicLeaderboard', 'getPublicChecklist', 'getPublicMatrix', 'getMyAiUrl', 'getThumbnails'];
         const apiCache = new Map();
         const apiTerbang = new Map();
 
@@ -2475,8 +2485,10 @@
             const btnPadam = document.getElementById('btnPadamLinkAI');
             if (!el) return;
             if (linkAISendiri) {
+                // URL dikaburkan sebagai rahsia — alamat sebenar tidak dipapar
                 el.innerHTML = '🔒 Link semasa: <b>Link Sendiri Terkunci</b> — ' +
-                    linkAISendiri.replace(/</g, '&lt;');
+                    '<span aria-label="Link rahsia" style="filter:blur(5px);user-select:none;' +
+                    '-webkit-user-select:none;letter-spacing:1px">https://share.gemini.google/rahsia</span>';
                 if (btnPadam) btnPadam.classList.remove('hidden');
             } else {
                 el.innerHTML = 'Link semasa: <b>Default Admin (Gemini)</b>';
@@ -2739,6 +2751,38 @@
             } else Swal.fire('Ralat', res ? res.message : 'Gagal hantar nota', 'error');
         }
 
+
+        // Thumbnail muka pertama fail (Sejarah Hantaran + panel ketua)
+        const cacheThumbnail = {};
+        function htmlThumbnail(f, cleanName, pemilik) {
+            const ikon = /\.docx?$/i.test(cleanName) ? 'description' :
+                (/\.(png|jpe?g|gif|webp)$/i.test(cleanName) ? 'image' : 'picture_as_pdf');
+            return `<div class="thumb-fail" data-thumb-id="${f.id}" title="Klik untuk lihat fail"
+                onclick="openSuperEditor('${f.id}', '${cleanName}', 'view', ${pemilik})">
+                <div class="thumb-placeholder"><span class="material-icons">${ikon}</span><span>Memuatkan muka pertama...</span></div>
+            </div>`;
+        }
+        async function muatThumbnail(bekas) {
+            const kotak = Array.from(bekas.querySelectorAll('[data-thumb-id]'));
+            const perlu = kotak.map(k => k.dataset.thumbId).filter(id => !(id in cacheThumbnail));
+            const papar = () => kotak.forEach(k => {
+                const url = cacheThumbnail[k.dataset.thumbId];
+                if (url) k.innerHTML = `<img src="${url}" alt="Muka pertama fail" loading="lazy">`;
+                else if (url === null) {
+                    const ph = k.querySelector('.thumb-placeholder span:last-child');
+                    if (ph) ph.textContent = 'Tiada thumbnail';
+                }
+            });
+            papar();
+            if (!perlu.length) return;
+            try {
+                const res = await runAPI('getThumbnails', { ids: perlu.slice(0, 24) });
+                const data = (res && res.thumbnails) || {};
+                perlu.forEach(id => cacheThumbnail[id] = data[id] || null);
+            } catch (e) { perlu.forEach(id => cacheThumbnail[id] = null); }
+            papar();
+        }
+
         async function fetchTeacherFiles(weekName) {
             document.getElementById('teacherFilesArea').classList.remove('hidden');
             document.getElementById('lblTeacherWeek').innerText = weekName;
@@ -2771,6 +2815,7 @@
 
                 cont.innerHTML += `
                 <div class="p-3 rounded-xl border bg-white border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+                    ${htmlThumbnail(f, cleanName, 'user.name')}
                     <div class="flex justify-between items-center">
                         <div class="flex-1 overflow-hidden">
                             <p class="text-xs font-bold text-gray-700 truncate">${cleanName}</p>
@@ -2797,6 +2842,7 @@
                     ${verifierText}
                 </div>`;
             });
+            muatThumbnail(cont);
         }
 
         async function fetchLeaderboard(weekName) {
@@ -2921,6 +2967,7 @@
 
                 cont.innerHTML += `
                 <div class="${cardBg} p-4 rounded-xl border shadow-sm">
+                    ${htmlThumbnail(f, cleanName, "'" + teacher.teacherName + "'")}
                     <div class="flex justify-between items-start mb-2">
                         <div class="flex items-center space-x-2">
                             <span class="material-icons text-red-500">picture_as_pdf</span>
@@ -2945,6 +2992,7 @@
                     ${htmlKadSticky(f, false)}
                 </div>`;
             });
+            muatThumbnail(cont);
         }
 
         function backToTeacherGrid() {
@@ -4354,8 +4402,18 @@
             const jumlah = SE.muka.length, had = 41;
             let mula = 0, akhir = jumlah;
             if (jumlah > had) {
-                mula = Math.max(0, Math.min(SE.kini - 20, jumlah - had));
-                akhir = mula + had;
+                // Julat kekal stabil semasa selak muka demi muka; hanya
+                // beralih bila muka semasa hampir keluar julat. Jika julat
+                // ikut muka semasa, thumbnail dibina semula SETIAP selak.
+                const lama = (bar.dataset.kunci || '').split('-').map(Number);
+                if (lama.length === 3 && lama[2] === jumlah && SE.kini >= lama[0] && SE.kini < lama[1]
+                    && (SE.kini - lama[0] >= 4 || lama[0] === 0)
+                    && (lama[1] - 1 - SE.kini >= 4 || lama[1] === jumlah)) {
+                    mula = lama[0]; akhir = lama[1];
+                } else {
+                    mula = Math.max(0, Math.min(SE.kini - 20, jumlah - had));
+                    akhir = mula + had;
+                }
             }
             const kunci = mula + '-' + akhir + '-' + jumlah;
             if (!paksa && bar.dataset.kunci === kunci && bar.children.length) {
