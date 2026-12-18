@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycby1PPdcr9sMb5ehyrXNWG8poWpK8sLTBIy0c2FSDAyl9xr3piicU_BKF2-ZxNVEHbT0TA/exec",
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
         GEMINI_RPH_URL: "https://share.gemini.google/qBrBRenIQcKw"
     };</script>
     <meta charset="UTF-8">
@@ -3691,45 +3691,127 @@
             await Promise.all([seMuatSkrip(SE_CDN.mammoth), seMuatSkrip(SE_CDN.h2c)]);
             await kemajuan('MENUKAR WORD KEPADA MUKA SURAT...');
             const hasil = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
-            const bekas = document.createElement('div');
-            bekas.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;' +
+            const gayaMuka = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;overflow:hidden;background:#fff;color:#111;' +
                 'font-family:Arial,sans-serif;font-size:15px;line-height:1.55;padding:64px 72px;box-sizing:border-box';
-            bekas.innerHTML = '<style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px}img{max-width:100%}h1,h2,h3{color:#0A1E42}</style>' + hasil.value;
+            const gayaDalam = '<style>table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px}img{max-width:100%}h1,h2,h3{color:#0A1E42}</style>';
+            const bekas = document.createElement('div');
+            bekas.style.cssText = gayaMuka.replace('height:1123px;overflow:hidden;', '');
+            bekas.innerHTML = gayaDalam + hasil.value;
             document.body.appendChild(bekas);
+            const mukaDiv = [];
             try {
-                // Tunggu gambar dalam Word siap supaya susun atur tidak berubah
                 await Promise.all([...bekas.querySelectorAll('img')].map(im =>
                     im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; })));
-                const tinggiMuka = 1123;
-                const jumlah = Math.max(1, Math.ceil(bekas.scrollHeight / tinggiMuka));
-                // Render SEKALI sahaja untuk seluruh dokumen, kemudian potong ikut muka.
-                // Cara lama render semula seluruh dokumen bagi setiap muka (punca lag).
-                const skala = jumlah > 6 ? 1 : 1.3;
-                await kemajuan('MENYEDIAKAN ' + jumlah + ' MUKA SURAT...');
-                const penuh = await html2canvas(bekas, { scale: skala, windowWidth: 794,
-                    backgroundColor: '#ffffff', logging: false });
-                const tinggiPx = Math.round(tinggiMuka * skala);
+                // Bahagikan kandungan kepada muka surat sebenar dahulu.
+                // Setiap muka dirender berasingan (DOM kecil) — dokumen 100+
+                // muka tidak melebihi had ketinggian kanvas dan tidak lag.
+                const tinggiMuka = 1123, tinggiIsi = tinggiMuka - 128;
+                const nod = [...bekas.childNodes].filter(n =>
+                    n.nodeType === 1 || (n.textContent || '').trim());
+                let kini = null, tinggiKini = 0;
+                const mukaBaharu = () => {
+                    kini = document.createElement('div');
+                    kini.style.cssText = gayaMuka;
+                    kini.innerHTML = gayaDalam;
+                    document.body.appendChild(kini);
+                    mukaDiv.push(kini);
+                    tinggiKini = 0;
+                    return kini;
+                };
+                mukaBaharu();
+                const tinggiNod = n => {
+                    if (n.nodeType !== 1) return 24;
+                    const r = n.getBoundingClientRect();
+                    const cs = getComputedStyle(n);
+                    return r.height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                };
+                for (const n of nod) {
+                    if (n.tagName === 'STYLE') continue;
+                    const h = tinggiNod(n);
+                    if (h > tinggiIsi && n.tagName === 'TABLE') {
+                        // Jadual panjang: pecah ikut baris merentas muka
+                        const baris = [...n.querySelectorAll('tr')];
+                        let jadual = null;
+                        for (const tr of baris) {
+                            const hr = tinggiNod(tr);
+                            if (!jadual || (tinggiKini + hr > tinggiIsi && tinggiKini > 0)) {
+                                if (tinggiKini > 0) mukaBaharu();
+                                jadual = document.createElement('table');
+                                kini.appendChild(jadual);
+                            }
+                            jadual.appendChild(tr.cloneNode(true));
+                            tinggiKini += hr;
+                        }
+                        continue;
+                    }
+                    if (tinggiKini + h > tinggiIsi && tinggiKini > 0) mukaBaharu();
+                    kini.appendChild(n.cloneNode(true));
+                    tinggiKini += h;
+                }
+                bekas.remove();
+                const jumlah = mukaDiv.length;
+                const skala = jumlah > 30 ? 0.9 : (jumlah > 6 ? 1.05 : 1.3);
+                const tempatLetak = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="595" height="842">' +
+                    '<rect width="100%" height="100%" fill="#ffffff"/>' +
+                    '<text x="50%" y="50%" font-family="Arial" font-size="22" fill="#64748B" ' +
+                    'text-anchor="middle">Menyediakan muka surat...</text></svg>');
                 for (let i = 0; i < jumlah; i++) {
-                    const c = document.createElement('canvas');
-                    c.width = penuh.width; c.height = tinggiPx;
-                    const x = c.getContext('2d');
-                    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-                    x.drawImage(penuh, 0, i * tinggiPx, penuh.width, tinggiPx, 0, 0, c.width, c.height);
-                    SE.muka.push({ img: c.toDataURL('image/jpeg', 0.9), w: 595, h: 842, objek: [], lukis: [], teksAsal: [] });
-                    if (jumlah > 3) await kemajuan('MENYEDIAKAN MUKA ' + (i + 1) + ' / ' + jumlah + '...');
+                    const entri = { img: tempatLetak, w: 595, h: 842, objek: [], lukis: [],
+                        teksAsal: [], htmlMuka: mukaDiv[i].outerHTML, skalaMuka: skala };
+                    SE.muka.push(entri);
+                    mukaDiv[i].remove();
+                }
+                // Render 3 muka pertama dahulu; muka lain dirender bila dibuka.
+                for (let i = 0; i < Math.min(3, jumlah); i++) {
+                    await kemajuan('MENYEDIAKAN MUKA ' + (i + 1) + ' / ' + jumlah + '...');
+                    await seRenderMukaWord(i);
                 }
             } finally {
                 bekas.remove();
+                mukaDiv.forEach(d => d.remove());
             }
         }
 
+        async function seRenderMukaWord(i) {
+            const m = SE.muka[i];
+            if (!m || !m.htmlMuka || m._render) return m ? m._render : null;
+            m._render = (async () => {
+                await seMuatSkrip(SE_CDN.h2c);
+                const bekas = document.createElement('div');
+                bekas.innerHTML = m.htmlMuka;
+                const div = bekas.firstElementChild;
+                document.body.appendChild(div);
+                try {
+                    const c = await html2canvas(div, { scale: m.skalaMuka || 1, windowWidth: 794,
+                        backgroundColor: '#ffffff', logging: false });
+                    m.img = c.toDataURL('image/jpeg', 0.9);
+                    delete m.htmlMuka;
+                } finally { div.remove(); delete m._render; }
+            })();
+            return m._render;
+        }
+        function sePastikanMuka() {
+            [SE.kini, SE.kini + 1].forEach(i => {
+                const m = SE.muka[i];
+                if (m && m.htmlMuka) seRenderMukaWord(i).then(() => {
+                    if (SE.kini === i || SE.kini + 1 === i) { sePapar(); }
+                });
+            });
+        }
         function seSnapshot() {
-            SE.undo.push(JSON.stringify(SE.muka.map(m => ({ img: m.img, w: m.w, h: m.h, objek: m.objek, lukis: m.lukis, teksAsal: m.teksAsal || [] }))));
+            // Imej muka dikongsi rujukan (tidak disalin) supaya dokumen
+            // banyak muka tidak membebankan memori setiap suntingan.
+            SE.undo.push(SE.muka.map(m => ({ img: m.img, w: m.w, h: m.h,
+                objek: JSON.parse(JSON.stringify(m.objek)),
+                lukis: JSON.parse(JSON.stringify(m.lukis)),
+                teksAsal: JSON.parse(JSON.stringify(m.teksAsal || [])),
+                htmlMuka: m.htmlMuka, skalaMuka: m.skalaMuka })));
             if (SE.undo.length > 40) SE.undo.shift();
             SE.redo = [];
         }
-        function sePulih(json) {
-            SE.muka = JSON.parse(json);
+        function sePulih(simpanan) {
+            SE.muka = typeof simpanan === 'string' ? JSON.parse(simpanan) : simpanan;
             SE.kini = Math.min(SE.kini, SE.muka.length - 1);
             SE.terpilih = null; SE.kotor = true; sePapar();
         }
@@ -3808,11 +3890,13 @@
             document.getElementById('seInfoMuka').innerText = 'Muka ' + (SE.kini + 1) + ' / ' + SE.muka.length;
             if (edit) sePaparEdit(); else sePaparBuku();
             seThumbs();
+            sePastikanMuka();
         }
         function seSaizPapar(m, maksLebar) {
             const kawasan = document.getElementById('seKawasan');
             const lebarAda = Math.max(280, kawasan.clientWidth - 40);
-            const w = Math.min(maksLebar || 860, lebarAda) * SE.zum;
+            const tinggiAda = Math.max(320, kawasan.clientHeight - 76);
+            const w = Math.min(maksLebar || 860, lebarAda, tinggiAda * m.w / m.h) * SE.zum;
             return { w: w, h: w * m.h / m.w, skala: w / m.w };
         }
         function sePaparEdit() {
@@ -4248,15 +4332,31 @@
         }
         function seThumbs() {
             const bar = document.getElementById('seThumbs'); if (!bar) return;
-            bar.innerHTML = SE.muka.map((m, i) =>
-                '<div class="se-thumb' + (i === SE.kini ? ' aktif' : '') + '" onclick="SE.kini=' + i + ';SE.terpilih=null;sePapar()">' +
-                '<img src="' + m.img + '" alt=""><span>MUKA ' + (i + 1) + '</span></div>').join('');
+            // Dokumen banyak muka: papar thumbnail sekitar muka semasa sahaja
+            const jumlah = SE.muka.length, had = 41;
+            let mula = 0, akhir = jumlah;
+            if (jumlah > had) {
+                mula = Math.max(0, Math.min(SE.kini - 20, jumlah - had));
+                akhir = mula + had;
+            }
+            let html = '';
+            if (mula > 0) html += '<div class="se-thumb" onclick="SE.kini=' + Math.max(0, mula - 20) +
+                ';SE.terpilih=null;sePapar()"><span>▲ MUKA 1–' + mula + '</span></div>';
+            for (let i = mula; i < akhir; i++) {
+                html += '<div class="se-thumb' + (i === SE.kini ? ' aktif' : '') +
+                    '" onclick="SE.kini=' + i + ';SE.terpilih=null;sePapar()">' +
+                    '<img loading="lazy" src="' + SE.muka[i].img + '" alt=""><span>MUKA ' + (i + 1) + '</span></div>';
+            }
+            if (akhir < jumlah) html += '<div class="se-thumb" onclick="SE.kini=' + Math.min(jumlah - 1, akhir + 20) +
+                ';SE.terpilih=null;sePapar()"><span>▼ MUKA ' + (akhir + 1) + '–' + jumlah + '</span></div>';
+            bar.innerHTML = html;
         }
 
         // ---------- FLIPBOOK ----------
         function sePaparBuku() {
             const kawasan = document.getElementById('seKawasan');
-            const lebar = window.innerWidth >= 760;
+            // Fail satu muka: papar besar satu muka penuh, bukan spread kosong
+            const lebar = window.innerWidth >= 760 && SE.muka.length > 1;
             const m = SE.muka[SE.kini];
             const s = seSaizPapar(m, lebar ? 520 : 860);
             const kiri = lebar ? SE.muka[SE.kini] : null;
@@ -4270,7 +4370,8 @@
                 '</div>' +
                 '<div class="se-zon kiri" onclick="seNav(-1)"><span class="material-icons">chevron_left</span></div>' +
                 '<div class="se-zon kanan" onclick="seNav(1)"><span class="material-icons">chevron_right</span></div></div>' +
-                '<div style="margin-top:16px;color:#BFDBFE;font-weight:700;font-size:12.5px">Klik tepi buku, guna butang Sebelum/Seterus, atau kekunci anak panah untuk selak</div>';
+                '<div style="margin-top:16px;color:#BFDBFE;font-weight:700;font-size:12.5px">' +
+                (SE.muka.length > 1 ? 'Klik tepi buku, guna butang Sebelum/Seterus, atau kekunci anak panah untuk selak' : 'Fail satu muka surat') + '</div>';
             const buku = document.getElementById('seBuku');
             let mulaX = null;
             buku.addEventListener('pointerdown', e => mulaX = e.clientX);
@@ -4406,6 +4507,13 @@
             });
         }
         async function seBinaPDF() {
+            for (let i = 0; i < SE.muka.length; i++) {
+                if (SE.muka[i].htmlMuka) {
+                    const el = document.getElementById('loadText');
+                    if (el) el.innerText = 'MENYEDIAKAN MUKA ' + (i + 1) + ' / ' + SE.muka.length + '...';
+                    await seRenderMukaWord(i);
+                }
+            }
             await seMuatSkrip(SE_CDN.pdflib);
             const doc = await PDFLib.PDFDocument.create();
             for (const m of SE.muka) {
