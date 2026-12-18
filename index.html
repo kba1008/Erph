@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycbyh0uNoiqIIeiB_R3fx3Oml5M4nTwyDF3BXjqmpZYjzYbbX3dJBJqQEOkX3bu5dgebApQ/exec",
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
         GEMINI_RPH_URL: "https://share.gemini.google/qBrBRenIQcKw"
     };</script>
     <meta charset="UTF-8">
@@ -1196,6 +1196,54 @@
         /* Panel guru: sebelah-menyebelah di komputer */
 
         /* Thumbnail muka pertama pada kad fail */
+        /* Kad Jana RPH AI — gempak, kemas, tanpa nama mana-mana AI */
+        .kad-ai{position:relative;height:100%;border-radius:26px;padding:22px;color:#fff;overflow:hidden;
+            background:radial-gradient(420px 220px at 110% -10%,rgba(244,114,182,.55),transparent 60%),
+                       radial-gradient(380px 240px at -10% 110%,rgba(34,211,238,.45),transparent 60%),
+                       linear-gradient(135deg,#12082E 0%,#3B1470 42%,#7C1D8F 72%,#C2185B 100%);
+            border:1.5px solid rgba(255,255,255,.35);
+            box-shadow:0 24px 48px -18px rgba(88,28,135,.75),inset 0 1px 0 rgba(255,255,255,.35)}
+        .kad-ai::after{content:"";position:absolute;inset:0;pointer-events:none;
+            background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 48%,transparent 62%);
+            background-size:250% 100%;animation:kadAiKilau 4.5s ease-in-out infinite}
+        @keyframes kadAiKilau{0%{background-position:120% 0}55%,100%{background-position:-60% 0}}
+        .kad-ai>*{position:relative;z-index:1}
+        .kad-ai-kepala{display:flex;gap:14px;align-items:flex-start}
+        .kad-ai-ikon{flex:0 0 auto;width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+            background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#451A03;
+            box-shadow:0 12px 24px -8px rgba(245,158,11,.8),inset 0 2px 0 rgba(255,255,255,.65)}
+        .kad-ai-ikon .material-icons{font-size:32px}
+        .kad-ai-lencana{display:inline-block;font-size:9.5px;font-weight:900;letter-spacing:.18em;color:#FDE68A;
+            border:1px solid rgba(253,230,138,.55);border-radius:999px;padding:3px 9px;background:rgba(0,0,0,.22)}
+        .kad-ai-tajuk h3{font-size:23px;font-weight:900;letter-spacing:.01em;line-height:1.15;margin-top:6px;
+            text-shadow:0 2px 14px rgba(0,0,0,.35)}
+        .kad-ai-tajuk p{font-size:12.5px;font-weight:600;line-height:1.5;color:#EDE9FE;margin-top:4px}
+        .kad-ai-utama{width:100%;margin-top:18px;padding:15px;border:0;border-radius:18px;cursor:pointer;
+            background:linear-gradient(180deg,#FFFFFF,#EDE9FE);color:#4C1D95;font-weight:900;font-size:15px;
+            display:flex;align-items:center;justify-content:center;gap:9px;
+            box-shadow:0 16px 30px -12px rgba(0,0,0,.55),inset 0 -3px 0 rgba(124,58,237,.35);transition:transform .15s}
+        .kad-ai-utama:hover{transform:translateY(-2px) scale(1.01)}
+        .kad-ai-utama:active{transform:translateY(1px)}
+        .kad-ai-status{margin-top:12px;font-size:11.5px;font-weight:800;color:#EDE9FE;border-radius:13px;
+            padding:9px 12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+            white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .kad-ai-aksi{display:flex;gap:9px;margin-top:10px}
+        .kad-ai-kunci{flex:1;padding:11px;border-radius:14px;cursor:pointer;font-weight:900;font-size:12px;color:#fff;
+            background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.55);
+            display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+        .kad-ai-kunci:hover{background:rgba(255,255,255,.32)}
+        .kad-ai-padam{padding:11px 16px;border-radius:14px;cursor:pointer;font-weight:900;font-size:12px;color:#fff;
+            background:linear-gradient(180deg,#EF4444,#B91C1C);border:1.5px solid rgba(255,255,255,.55);
+            display:flex;align-items:center;justify-content:center;gap:6px}
+        .kad-ai-aksi .material-icons{font-size:16px}
+        .kad-ai-langkah{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+        .kad-ai-langkah>div{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.22);
+            border-radius:14px;padding:10px 8px;text-align:center}
+        .kad-ai-langkah b{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 auto 6px;
+            border-radius:50%;background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#451A03;font-size:12px;font-weight:900}
+        .kad-ai-langkah span{display:block;font-size:10.5px;font-weight:700;line-height:1.35;color:#F5F3FF}
+        @media (max-width:560px){.kad-ai-langkah{grid-template-columns:repeat(2,1fr)}}
+        @media (prefers-reduced-motion:reduce){.kad-ai::after{animation:none}}
         .thumb-fail{position:relative;height:210px;border-radius:14px;overflow:hidden;margin-bottom:12px;
             background:linear-gradient(145deg,#E0F2FE,#EEF2FF);border:1.5px solid #DBEAFE;cursor:pointer}
         .thumb-fail img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
@@ -1470,27 +1518,33 @@
             <button onclick="uploadRPH()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-4 rounded-2xl font-black shadow-lg hover:shadow-indigo-500/50 hover:scale-[1.02] transition-all">HANTAR FAIL</button>
             </div>
             <div class="guru-kanan">
-            <div class="rounded-3xl p-5 text-white shadow-2xl h-full" style="background:linear-gradient(130deg,#1E1B4B,#6D28D9 55%,#DB2777);border:1.5px solid rgba(255,255,255,.35)">
-                <div class="flex items-center gap-3">
-                    <span class="material-icons" style="font-size:34px;color:#FDE68A">auto_awesome</span>
-                    <div>
-                        <h3 class="font-black text-lg leading-tight">3. JANA RPH AI (GEMINI)</h3>
-                        <p class="text-xs font-semibold" style="color:#EDE9FE">Tiada RPH lagi? Jana RPH dengan AI Gemini, muat turun PDFnya, kemudian muat naik pada langkah 2 di atas.</p>
+            <div class="kad-ai">
+                <div class="kad-ai-kepala">
+                    <div class="kad-ai-ikon"><span class="material-icons">auto_awesome</span></div>
+                    <div class="kad-ai-tajuk">
+                        <span class="kad-ai-lencana">PENJANA PINTAR</span>
+                        <h3>3. JANA RPH AI</h3>
+                        <p>Tiada RPH lagi? Jana RPH dengan AI, muat turun PDFnya, kemudian muat naik pada langkah 2.</p>
                     </div>
                 </div>
-                <button onclick="bukaGeminiRPH()" class="w-full mt-4 bg-white text-purple-800 py-3.5 rounded-2xl font-black shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-2">
-                    <span class="material-icons">open_in_new</span> BUKA PENJANA RPH AI
+                <button onclick="bukaGeminiRPH()" class="kad-ai-utama">
+                    <span class="material-icons">rocket_launch</span> BUKA PENJANA RPH AI
                 </button>
-                <div id="statusLinkAI" class="mt-3 text-[11px] font-bold rounded-xl px-3 py-2" style="background:rgba(255,255,255,.16);color:#EDE9FE">Link semasa: Default Admin (Gemini)</div>
-                <div class="flex gap-2 mt-2">
-                    <button onclick="tetapkanLinkAISendiri()" class="flex-1 py-2.5 rounded-xl font-black text-xs text-white flex items-center justify-center gap-1" style="background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55)">
-                        <span class="material-icons" style="font-size:16px">lock</span> LETAK &amp; KUNCI LINK SAYA
+                <div id="statusLinkAI" class="kad-ai-status">Link semasa: Default Admin</div>
+                <div class="kad-ai-aksi">
+                    <button onclick="tetapkanLinkAISendiri()" class="kad-ai-kunci">
+                        <span class="material-icons">lock</span> LETAK &amp; KUNCI LINK SAYA
                     </button>
-                    <button id="btnPadamLinkAI" onclick="padamLinkAISendiri()" class="hidden py-2.5 px-4 rounded-xl font-black text-xs text-white flex items-center justify-center gap-1" style="background:rgba(220,38,38,.85);border:1.5px solid rgba(255,255,255,.55)">
-                        <span class="material-icons" style="font-size:16px">delete</span> PADAM LINK
+                    <button id="btnPadamLinkAI" onclick="padamLinkAISendiri()" class="kad-ai-padam hidden">
+                        <span class="material-icons">delete</span> PADAM LINK
                     </button>
                 </div>
-                <p class="text-[11px] font-semibold mt-3" style="color:#DDD6FE">Langkah: 1) Buka Gemini &amp; log masuk akaun Google. 2) Jana RPH ikut subjek/tahun/tajuk. 3) Muat turun/simpan sebagai PDF. 4) Pilih minggu, muat naik fail dan tekan HANTAR FAIL.</p>
+                <div class="kad-ai-langkah">
+                    <div><b>1</b><span>Buka penjana AI</span></div>
+                    <div><b>2</b><span>Jana ikut subjek &amp; tajuk</span></div>
+                    <div><b>3</b><span>Muat turun PDF</span></div>
+                    <div><b>4</b><span>Muat naik &amp; HANTAR FAIL</span></div>
+                </div>
             </div>
             </div>
             </div>
@@ -2488,10 +2542,10 @@
                 // URL dikaburkan sebagai rahsia — alamat sebenar tidak dipapar
                 el.innerHTML = '🔒 Link semasa: <b>Link Sendiri Terkunci</b> — ' +
                     '<span aria-label="Link rahsia" style="filter:blur(5px);user-select:none;' +
-                    '-webkit-user-select:none;letter-spacing:1px">https://share.gemini.google/rahsia</span>';
+                    '-webkit-user-select:none;letter-spacing:1px">https://penjana-ai.rahsia</span>';
                 if (btnPadam) btnPadam.classList.remove('hidden');
             } else {
-                el.innerHTML = 'Link semasa: <b>Default Admin (Gemini)</b>';
+                el.innerHTML = 'Link semasa: <b>Default Admin</b>';
                 if (btnPadam) btnPadam.classList.add('hidden');
             }
         }
@@ -2553,7 +2607,7 @@
         async function padamLinkAISendiri() {
             const sah = await Swal.fire({
                 title: 'Padam link sendiri?',
-                text: 'App akan kembali menggunakan link Gemini default admin.',
+                text: 'App akan kembali menggunakan link default admin.',
                 icon: 'warning', showCancelButton: true,
                 confirmButtonText: 'YA, PADAM', cancelButtonText: 'BATAL',
                 confirmButtonColor: '#DC2626'
@@ -2565,12 +2619,12 @@
                 linkAISendiri = '';
                 try { localStorage.removeItem('erph_link_ai_' + user.email); } catch (e) {}
                 paparStatusLinkAI();
-                Swal.fire('Siap', 'Link sendiri dipadam. Kembali kepada link default admin (Gemini).', 'success');
+                Swal.fire('Siap', 'Link sendiri dipadam. Kembali kepada link default admin.', 'success');
             } else Swal.fire('Ralat', res ? res.message : 'Gagal padam link', 'error');
         }
         function bukaGeminiRPH() {
             const url = linkAISendiri || ((typeof CONFIG !== 'undefined' && CONFIG.GEMINI_RPH_URL) || '');
-            if (!url) return Swal.fire('Info', 'Link Gemini belum ditetapkan pada baris ke-6 index.html.', 'warning');
+            if (!url) return Swal.fire('Info', 'Link penjana AI belum ditetapkan pada baris ke-6 index.html.', 'warning');
             window.open(url, '_blank', 'noopener');
         }
 

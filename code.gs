@@ -1423,21 +1423,50 @@ function backendGetPublicMatrix(data) {
 }
 
 /* Thumbnail muka pertama fail untuk kad Sejarah Hantaran / panel ketua.
-   Guna thumbnail rasmi Drive; cache 6 jam ikut masa kemas kini fail. */
+   DriveApp.getThumbnail() kerap pulang kosong untuk PDF/DOCX, jadi guna
+   thumbnailLink Drive API v3 (token skrip sendiri) dan ambil imejnya;
+   getThumbnail kekal sebagai sandaran. Cache 6 jam ikut masa kemas kini. */
 function backendGetThumbnails(data) {
   const ids = (data && data.ids) || [];
   const thumbnails = {};
   const cache = CacheService.getScriptCache();
+  const token = ScriptApp.getOAuthToken();
+  const kepala = { Authorization: 'Bearer ' + token };
   ids.slice(0, 24).forEach(function(id) {
     try {
       const fail = DriveApp.getFileById(String(id));
-      const kunci = 'thumb_' + id + '_' + fail.getLastUpdated().getTime();
+      const kunci = 'thumb2_' + id + '_' + fail.getLastUpdated().getTime();
       let url = cache.get(kunci);
       if (!url) {
-        const blob = fail.getThumbnail();
-        if (!blob) { thumbnails[id] = null; return; }
-        url = 'data:' + (blob.getContentType() || 'image/png') + ';base64,' +
-              Utilities.base64Encode(blob.getBytes());
+        // 1) thumbnailLink rasmi Drive API
+        try {
+          const meta = UrlFetchApp.fetch(
+            'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) +
+            '?fields=thumbnailLink,hasThumbnail',
+            { headers: kepala, muteHttpExceptions: true });
+          if (meta.getResponseCode() === 200) {
+            const info = JSON.parse(meta.getContentText());
+            if (info.thumbnailLink) {
+              const pautan = info.thumbnailLink.replace(/=s\d+$/, '=s600');
+              const imej = UrlFetchApp.fetch(pautan,
+                { headers: kepala, muteHttpExceptions: true });
+              if (imej.getResponseCode() === 200) {
+                const blob = imej.getBlob();
+                url = 'data:' + (blob.getContentType() || 'image/png') + ';base64,' +
+                      Utilities.base64Encode(blob.getBytes());
+              }
+            }
+          }
+        } catch (e) {}
+        // 2) Sandaran: thumbnail terbina DriveApp
+        if (!url) {
+          const blob2 = fail.getThumbnail();
+          if (blob2) {
+            url = 'data:' + (blob2.getContentType() || 'image/png') + ';base64,' +
+                  Utilities.base64Encode(blob2.getBytes());
+          }
+        }
+        if (!url) { thumbnails[id] = null; return; }
         try { cache.put(kunci, url, 21600); } catch (e) {}
       }
       thumbnails[id] = url;
