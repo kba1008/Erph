@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
     <script>const CONFIG = { // BARIS 5: LINK WEB APP | BARIS 6: LINK GEMINI JANA RPH AI
-        API_URL: "https://script.google.com/macros/s/AKfycbwN8HIeQxO4VnWoC_7Yq3x6Vd1M1YI5Q1eGpvIVR-jncfpy2DaDLDNjkzNLeU1vf06I2Q/exec",
+        API_URL: "https://script.google.com/macros/s/AKfycbyMaTYjpuUY_eDDd9rnWOdiTj6HsbP9MCvfaXPR0kbKBBUN9z-sM1MTiYnwzzoND1gECg/exec",
         GEMINI_RPH_URL: "https://share.gemini.google/qBrBRenIQcKw"
     };</script>
     <meta charset="UTF-8">
@@ -16,7 +16,7 @@
     <!-- ADOBE PDF VIEWER SDK -->
     <!-- GOOGLE SIGN-IN CLIENT -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <link rel="stylesheet" href="style.css?v=20261221-putih1">
+    <link rel="stylesheet" href="style.css?v=20261221-popup-3d1">
 </head>
 <body class="tema-korporat">
 
@@ -34,10 +34,11 @@
             <button class="tahniah-btn" onclick="tutupPopupTahniah()">🎉 TERIMA KASIH</button>
         </div>
     </div>
-    <div id="loading" class="loading-overlay">
-        <div class="text-center">
-            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-pink-500 mb-4"></div>
-            <p class="font-black text-xl text-white tracking-[0.2em] animate-pulse" id="loadText">SEDANG MEMPROSES...</p>
+    <div id="loading" class="loading-overlay" role="status" aria-live="polite">
+        <div class="kad-loading-3d">
+            <div class="gelung-loading-3d" aria-hidden="true"></div>
+            <p id="loadText">SEDANG MEMPROSES...</p>
+            <small>Sila tunggu sebentar…</small>
         </div>
     </div>
 
@@ -425,7 +426,7 @@
         </div>
     </main>
 
-    <script src="app.js?v=20261221-putih1"></script>
+    <script src="app.js?v=20261221-popup-3d1"></script>
 
     <!-- BUTANG DASHBOARD UTAMA: sentiasa ada pada setiap paparan -->
     <button id="btnDashboardUtama" type="button" onclick="bukaDashboardUtama()" title="Buka Dashboard Utama">

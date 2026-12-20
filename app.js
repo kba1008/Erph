@@ -106,6 +106,14 @@
                 else pilihan = { title: args[0], text: args[1], icon: args[2] };
                 pilihan.showClass = { popup: 'popup-timbul', ...(pilihan.showClass || {}) };
                 pilihan.hideClass = { popup: 'popup-tenggelam', ...(pilihan.hideClass || {}) };
+                // Semua popup timbul di TENGAH skrin, bukan di bawah halaman.
+                if (!pilihan.position) pilihan.position = 'center';
+                if (pilihan.heightAuto === undefined) pilihan.heightAuto = false;
+                // Semua pemberitahuan jadi popup timbul 3D epoxy di tengah.
+                pilihan.customClass = { ...(pilihan.customClass || {}),
+                    popup: ((pilihan.customClass && pilihan.customClass.popup) || '') + ' popup-3d',
+                    confirmButton: ((pilihan.customClass && pilihan.customClass.confirmButton) || '') + ' butang-popup-3d',
+                    cancelButton: ((pilihan.customClass && pilihan.customClass.cancelButton) || '') + ' butang-popup-3d' };
                 if (pilihan.input && !pilihan.icon) pilihan.icon = 'question';
                 if (!pilihan.confirmButtonText) pilihan.confirmButtonText = pilihan.input ? 'SIMPAN' : 'OK';
                 if (pilihan.showCancelButton && !pilihan.cancelButtonText) pilihan.cancelButtonText = 'Batal';
@@ -668,7 +676,7 @@
                     const weeks = await runAPI('getWeeks', { group: user.activeGroup, role: 'GURU', userName: user.name });
                     if(!weeks) return;
                     const cont = document.getElementById('weekList');
-                    cont.innerHTML = weeks.length ? "" : "<p class='text-xs text-red-500 col-span-2'>Tiada folder.</p>";
+                    cont.innerHTML = weeks.length ? "" : "<p class='mesej-kosong-3d col-span-2'>Tiada folder.</p>";
                     weeks.forEach(wObj => {
                         let w = typeof wObj === 'string' ? wObj : wObj.name;
                         let status = wObj.status || 'DEFAULT';
@@ -798,9 +806,8 @@
                     // Save Order
                     const newOrder = Array.from(container.children).map(c => c.getAttribute('data-week'));
                     
-                    // Call API without blocking UI too much, just small toast
-                    const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
-                    Toast.fire({ icon: 'info', title: 'Menyimpan susunan...' });
+                    // Popup kecil di tengah skrin, hilang sendiri
+                    Swal.fire({ icon: 'info', title: 'Menyimpan susunan...', showConfirmButton: false, timer: 1600 });
                     
                     runAPI('reorderWeeks', { group: user.activeGroup, order: newOrder });
                 }
@@ -1229,12 +1236,12 @@
 
             const res = await runAPI('getTeacherFiles', { group: user.activeGroup, week: weekName, userName: user.name });
 
-            if(!res || res.status === "error") return cont.innerHTML = `<p class='text-xs text-red-500'>Tiada folder.</p>`;
+            if(!res || res.status === "error") return cont.innerHTML = `<p class='mesej-kosong-3d'>Tiada folder.</p>`;
             
             // Update Cumulative Score Display
             document.getElementById('myWeeklyStars').innerText = res.cumulativeScore || 0;
 
-            if(res.files.length === 0) return cont.innerHTML = `<p class='text-xs text-gray-500 italic'>Belum ada fail dihantar.</p>`;
+            if(res.files.length === 0) return cont.innerHTML = `<p class='mesej-kosong-3d'>Belum ada fail dihantar.</p>`;
 
             cont.innerHTML = "";
             res.files.forEach(f => {
@@ -1324,7 +1331,7 @@
             grid.innerHTML = "";
 
             if(res.data.length === 0) {
-                 grid.innerHTML = "<p class='text-xs text-gray-500 col-span-2'>Tiada cikgu berdaftar.</p>";
+                 grid.innerHTML = "<p class='mesej-kosong-3d col-span-2'>Tiada cikgu berdaftar.</p>";
                  return;
             }
 
@@ -1385,7 +1392,7 @@
             cont.innerHTML = "";
 
             if(teacher.files.length === 0) {
-                cont.innerHTML = "<p class='text-center text-gray-400 italic py-10'>Tiada fail dimuat naik.</p>";
+                cont.innerHTML = "<p class='mesej-kosong-3d'>Tiada fail dimuat naik.</p>";
                 return;
             }
 
@@ -1973,8 +1980,9 @@
             medan.value = senarai.sah.concat(senarai.tidakSah).join(', ');
             semakSenaraiEmel();
             paparStatusEmelPilihan();
-            const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2200 });
-            Toast.fire({ icon: 'success', title: email + (peranan === 'admin' ? ' ditambah sebagai Admin' : ' ditambah sebagai Ahli') });
+            Swal.fire({ icon: 'success', title: 'Berjaya Ditambah',
+                text: email + (peranan === 'admin' ? ' ditambah sebagai Admin.' : ' ditambah sebagai Ahli.'),
+                showConfirmButton: false, timer: 2200 });
         }
 
         function resetMasterForm() {
@@ -3185,6 +3193,9 @@
                 a.href = url; a.download = SE.nama.replace(/\.[^.]+$/, '') + '.pdf';
                 document.body.appendChild(a); a.click(); a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 4000);
+                Swal.fire({ icon: 'success', title: 'Muat Turun Siap',
+                    text: 'Fail PDF sedang dimuat turun ke peranti anda.',
+                    showConfirmButton: false, timer: 2200 });
             } catch (err) { Swal.fire('Ralat', err.message, 'error'); }
             showLoading(false);
         }

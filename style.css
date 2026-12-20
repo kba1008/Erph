@@ -1850,3 +1850,146 @@ input[type="file"]::file-selector-button{
     background:linear-gradient(145deg,#38BDF8,#2563EB 60%,#1D4ED8);color:#fff;font-weight:800;cursor:pointer;
     box-shadow:0 1px 0 rgba(255,255,255,.75) inset,0 4px 0 rgba(30,58,138,.3),0 12px 20px -10px rgba(37,99,235,.6);
 }
+
+/* ---------- semua popup timbul di TENGAH skrin ----------
+   Punca popup di bawah: peraturan body.tema-korporat>*{position:relative}
+   mengatasi position:fixed bekas popup, jadi bekas itu mengalir selepas
+   kandungan halaman. Peraturan di bawah memulangkan kedudukan tetap
+   untuk bekas popup, loading, modal tetap dan navigasi melekat. */
+body.tema-korporat>.swal2-container{
+    position:fixed!important;inset:0!important;z-index:10050!important;
+    display:grid!important;place-items:center!important;
+    padding:18px!important;overflow-y:auto!important;
+}
+.swal2-popup{
+    margin:auto!important;max-height:calc(100dvh - 36px)!important;overflow-y:auto!important;
+}
+body.tema-korporat>.loading-overlay{
+    position:fixed!important;inset:0!important;z-index:9999!important;
+}
+body.tema-korporat>.fixed{position:fixed!important}
+body.tema-korporat>.glass-nav{position:sticky!important;top:0!important;z-index:60!important}
+
+/* ---------- SEMUA pemberitahuan: popup timbul 3D epoxy ----------
+   Setiap Swal.fire melalui pembalut mendapat kelas popup-3d:
+   bingkai gradien cyan-biru-ungu, pantulan kaca, bayang berlapis,
+   ikon timbul dan butang epoxy. Loading, mesej kosong, amaran
+   borang dan status kekal turut dijadikan kad timbul 3D. */
+.swal2-container{
+    background:rgba(226,236,248,.62)!important;backdrop-filter:blur(9px) saturate(1.25)!important;
+    -webkit-backdrop-filter:blur(9px) saturate(1.25)!important;
+}
+.swal2-popup.popup-3d{
+    position:relative!important;border-radius:28px!important;
+    border:2.5px solid transparent!important;
+    background:
+        linear-gradient(180deg,#FFFFFF,#F4F9FF) padding-box,
+        linear-gradient(135deg,#22D3EE,#2563EB 42%,#7C3AED 78%,#EC4899) border-box!important;
+    box-shadow:
+        0 2px 0 rgba(255,255,255,.95) inset,
+        0 -18px 34px rgba(219,234,254,.55) inset,
+        0 10px 0 rgba(30,58,138,.14),
+        0 42px 84px -28px rgba(30,64,175,.62),
+        0 18px 38px -18px rgba(2,132,199,.5)!important;
+}
+.swal2-popup.popup-3d::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(112deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.18) 34%,transparent 58%);
+}
+.swal2-popup.popup-3d>*{position:relative}
+.swal2-popup.popup-3d .swal2-icon{
+    border-width:4px!important;
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -12px 22px rgba(15,35,75,.10) inset,
+               0 6px 0 rgba(15,35,75,.14),0 22px 36px -16px rgba(30,64,175,.55)!important;
+}
+.swal2-popup.popup-3d .swal2-title{color:var(--navy)!important;font-weight:900!important}
+.swal2-popup.popup-3d .swal2-html-container{color:#3E5069!important;font-weight:600!important}
+.swal2-popup.popup-3d .butang-popup-3d{
+    border-radius:16px!important;font-weight:900!important;letter-spacing:.04em!important;
+    border:1px solid rgba(255,255,255,.7)!important;box-shadow:var(--epoxy)!important;
+    transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+}
+.swal2-popup.popup-3d .butang-popup-3d:hover{transform:translateY(-2px)!important;filter:brightness(1.06)}
+.swal2-popup.popup-3d .butang-popup-3d:active{transform:translateY(3px)!important}
+.swal2-popup.popup-3d .swal2-confirm{
+    background:linear-gradient(145deg,#38BDF8,#2563EB 56%,#1E40AF)!important;color:#fff!important;
+}
+.swal2-popup.popup-3d .swal2-cancel{
+    background:linear-gradient(180deg,#FFFFFF,#E2E8F0)!important;color:#334155!important;
+    border:1px solid #CBD5E1!important;
+}
+.swal2-popup.popup-3d .swal2-deny{
+    background:linear-gradient(145deg,#F87171,#DC2626 60%,#B91C1C)!important;color:#fff!important;
+}
+.swal2-popup.popup-3d .swal2-input,.swal2-popup.popup-3d .swal2-textarea,
+.swal2-popup.popup-3d .swal2-select{
+    background:linear-gradient(180deg,#FFFFFF,#F8FBFF)!important;color:var(--teks)!important;
+    border:1.5px solid var(--garis2)!important;border-radius:15px!important;
+    box-shadow:0 2px 0 rgba(30,64,175,.06) inset,0 10px 20px -14px rgba(30,64,175,.4)!important;
+}
+.swal2-popup.popup-3d .swal2-input:focus,.swal2-popup.popup-3d .swal2-textarea:focus{
+    border-color:#06B6D4!important;box-shadow:0 0 0 4px rgba(6,182,212,.22)!important;
+}
+.swal2-popup.popup-3d .swal2-validation-message{
+    background:linear-gradient(180deg,#FFF1F2,#FFE4E6)!important;color:#9F1239!important;
+    border:1px solid #FDA4AF!important;border-radius:13px!important;font-weight:800!important;
+    box-shadow:0 1px 0 #fff inset,0 12px 22px -14px rgba(190,18,60,.5)!important;
+}
+.swal2-popup.popup-3d .swal2-close{
+    color:#52657C!important;border-radius:50%!important;
+    box-shadow:0 1px 0 #fff inset,0 8px 16px -8px rgba(30,64,175,.45)!important;
+}
+.swal2-timer-progress-bar{background:linear-gradient(90deg,#06B6D4,#2563EB,#7C3AED)!important}
+
+/* pemberitahuan proses: kad popup loading 3D di tengah */
+.kad-loading-3d{
+    width:min(420px,calc(100vw - 36px));text-align:center;padding:34px 42px 28px;border-radius:28px;color:var(--navy);
+    border:2.5px solid transparent;
+    background:
+        linear-gradient(180deg,#FFFFFF,#F0F9FF) padding-box,
+        linear-gradient(135deg,#22D3EE,#2563EB 48%,#7C3AED) border-box;
+    box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 10px 0 rgba(30,58,138,.13),
+               0 42px 84px -28px rgba(30,64,175,.6);
+    animation:popupTimbul .45s cubic-bezier(.2,1.5,.35,1) both;
+}
+.gelung-loading-3d{
+    width:72px;height:72px;margin:0 auto 18px;border-radius:50%;
+    border:7px solid rgba(37,99,235,.16);border-top-color:#06B6D4;border-right-color:#2563EB;
+    border-bottom-color:#7C3AED;
+    box-shadow:0 1px 0 #fff inset,0 18px 30px -14px rgba(2,132,199,.65);
+    animation:gelungPusing .85s linear infinite;
+}
+@keyframes gelungPusing{to{transform:rotate(360deg)}}
+.kad-loading-3d #loadText{
+    margin:0;font-size:17px;font-weight:900;letter-spacing:.14em;color:var(--navy)!important;
+}
+.kad-loading-3d small{display:block;margin-top:7px;font-size:12.5px;font-weight:700;color:#52657C}
+
+/* mesej keadaan kosong / amaran borang / status kekal: kad timbul 3D */
+.lb-kosong,.mesej-kosong-3d{
+    text-align:center!important;color:#3E5069!important;font-weight:800!important;
+    background:linear-gradient(180deg,#FFFFFF,#F4F9FF)!important;
+    border:1.5px dashed #93C5FD!important;border-radius:18px!important;
+    padding:20px 16px!important;
+    box-shadow:0 1px 0 #fff inset,0 6px 0 rgba(30,58,138,.08),
+               0 18px 32px -20px rgba(30,64,175,.45)!important;
+}
+#mGAmaranEmel{
+    background:linear-gradient(180deg,#FFF7F7,#FFE4E6)!important;
+    border:1.5px solid #FDA4AF!important;border-radius:16px!important;
+    box-shadow:0 1px 0 #fff inset,0 6px 0 rgba(159,18,57,.12),
+               0 18px 32px -20px rgba(190,18,60,.5)!important;
+}
+.dropdown-emel-kosong{
+    color:#52657C!important;font-weight:800!important;text-align:center!important;
+    background:linear-gradient(180deg,#FFFFFF,#F4F9FF)!important;border-radius:14px!important;
+    box-shadow:0 1px 0 #fff inset,0 12px 22px -16px rgba(30,64,175,.4)!important;
+}
+.info-ketua,.kad-ai-status{
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 5px 0 rgba(30,58,138,.10),
+               0 16px 28px -18px rgba(30,64,175,.45)!important;
+}
+@media(prefers-reduced-motion:reduce){
+    .kad-loading-3d{animation:none!important}
+    .gelung-loading-3d{animation-duration:2.4s!important}
+}
