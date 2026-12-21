@@ -1223,10 +1223,15 @@
             if(!wk) return Swal.fire("Info", "Sila pilih MINGGU dahulu.", "warning");
             if(files.length === 0) return Swal.fire("Info", "Sila pilih sekurang-kurangnya satu FAIL RPH.", "warning");
 
-            showLoading(true, "MENGESAHKAN AKAUN DELIMa SECARA SENYAP...");
-            window.delimaHantarDisahkan = await sahkanDelimaSenyap();
-            showLoading(false);
-            
+            // Ping akaun Google DELIMa berjalan selari di belakang
+            // tabir — muat naik TIDAK menunggu ping ini, jadi guru
+            // langsung tidak terganggu atau tertunggu (ping senyap
+            // boleh mengambil masa sehingga beberapa saat).
+            window.delimaHantarDisahkan = false;
+            sahkanDelimaSenyap()
+                .then(nilai => { window.delimaHantarDisahkan = !!nilai; })
+                .catch(() => {});
+
             let success = 0;
             let errors = [];
             

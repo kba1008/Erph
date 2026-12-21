@@ -2196,3 +2196,72 @@ body.tema-korporat>.popup-login-overlay,.popup-login-overlay{
     .butang-delima{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.kad-popup-login{animation:none!important}}
+
+/* Aliran kerja banner: infografik, bukan butang */
+.hero .aliran-kerja{display:flex;align-items:stretch;gap:8px;margin-top:24px;padding:18px;
+  border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(239,246,255,.78));
+  border:1px solid rgba(147,197,253,.55);
+  box-shadow:0 18px 38px -24px rgba(29,78,216,.45),inset 0 1px 0 #fff}
+.hero .langkah-aliran{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.hero .medalion-aliran{position:relative;flex:0 0 52px;width:52px;height:52px;border-radius:18px;
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 12px 22px -10px rgba(15,23,42,.55),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -5px 9px rgba(15,23,42,.22)}
+.hero .medalion-aliran .material-icons{font-size:27px;filter:drop-shadow(0 2px 2px rgba(15,23,42,.3))}
+.hero .medalion-aliran i{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;
+  display:grid;place-items:center;background:#fff;color:#1D4ED8;font-size:11px;font-weight:900;font-style:normal;
+  border:2px solid #DBEAFE;box-shadow:0 5px 10px -4px rgba(15,23,42,.45)}
+.hero .medalion-aliran.biru{background:linear-gradient(145deg,#38BDF8,#1D4ED8)}
+.hero .medalion-aliran.cyan{background:linear-gradient(145deg,#2DD4BF,#0284C7)}
+.hero .medalion-aliran.emas{background:linear-gradient(145deg,#FBBF24,#F97316)}
+.hero .medalion-aliran.ungu{background:linear-gradient(145deg,#A78BFA,#7C3AED)}
+.hero .langkah-aliran strong{display:block;color:#0B2452;font-size:14.5px;line-height:1.25}
+.hero .langkah-aliran small{display:block;color:#526B8C;font-size:11.5px;line-height:1.45;margin-top:3px}
+.hero .anak-panah-aliran{align-self:center;color:#60A5FA;font-size:21px;flex:0 0 auto}
+@media(max-width:900px){
+  .hero .aliran-kerja{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding:16px}
+  .hero .anak-panah-aliran{display:none}
+}
+@media(max-width:480px){
+  .hero .aliran-kerja{grid-template-columns:1fr;gap:14px}
+  .hero .langkah-aliran{gap:11px}
+  .hero .medalion-aliran{flex-basis:46px;width:46px;height:46px;border-radius:15px}
+}
+
+/* Panel Master tersusun: lesen penuh, markah penuh,
+   pengguna + kumpulan sebelah-menyebelah, selebihnya penuh */
+@media(min-width:1024px){
+  #masterPanel.active-tab{display:grid!important;grid-template-columns:1fr 1fr!important;
+    gap:22px!important;align-items:start!important}
+  #masterPanel.active-tab>h2{grid-column:1/-1!important;margin-bottom:0!important}
+  #masterPanel.active-tab>div{margin-bottom:0!important;min-width:0!important}
+  #masterPanel.active-tab>div:nth-of-type(1),
+  #masterPanel.active-tab>div:nth-of-type(2),
+  #masterPanel.active-tab>div:nth-of-type(5),
+  #masterPanel.active-tab>div:nth-of-type(6){grid-column:1/-1!important}
+  #masterPanel.active-tab>div:nth-of-type(6) .space-y-4{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
+  #masterPanel.active-tab>div:nth-of-type(6) .space-y-4>*{margin-top:0!important}
+}
+#senaraiAspekMarkah{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:14px!important}
+.aspek-markah{display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:10px!important;padding:16px!important;text-align:left!important;min-width:0!important}
+.aspek-markah span{flex:none!important}
+.aspek-markah b{font-size:14px!important;line-height:1.35!important}
+.aspek-markah small{font-size:11.5px!important;line-height:1.5!important;min-height:34px}
+.aspek-markah input{width:100%!important;box-sizing:border-box!important;padding:11px!important}
+.aspek-markah em{text-align:center!important}
+#masterUserList{height:auto!important;max-height:430px!important}
+#masterGroupList{max-height:430px;overflow:auto;padding-right:4px}
+@media(max-width:1100px){
+  #senaraiAspekMarkah{grid-template-columns:repeat(3,1fr)!important}
+}
+@media(max-width:700px){
+  #senaraiAspekMarkah{grid-template-columns:repeat(2,1fr)!important}
+  .aspek-markah small{min-height:0}
+}
+@media(max-width:430px){
+  #senaraiAspekMarkah{grid-template-columns:1fr!important}
+}
+#masterPanel.active-tab>div:nth-of-type(4),#masterPanel.active-tab>div:nth-of-type(5){
+  background:linear-gradient(180deg,#FFFFFF,#F2F7FF);border:1.5px solid var(--garis);
+  border-radius:18px;padding:20px;box-shadow:var(--bayang-kad)}
