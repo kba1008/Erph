@@ -141,6 +141,71 @@
                 localStorage.setItem('erph_last_session', 'user');
             } catch (e) {}
         }
+        // --- POPUP LOG MASUK / DAFTAR TIMBUL 3D ---
+        function sudahLogMasuk() {
+            try {
+                return !!(localStorage.getItem('erph_session') ||
+                          localStorage.getItem('erph_master_session') ||
+                          (typeof user !== 'undefined' && user && user.email));
+            } catch (e) { return false; }
+        }
+        function bukaPopupLogMasuk() {
+            const overlay = document.getElementById('popupLoginOverlay');
+            const kad = document.getElementById('loginSection');
+            const btn = document.getElementById('btnPopupLogin');
+            if (overlay) overlay.classList.remove('hidden');
+            if (kad) kad.style.display = '';
+            if (btn) btn.classList.add('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function tutupPopupLogMasuk(lihatDahulu) {
+            const overlay = document.getElementById('popupLoginOverlay');
+            const kad = document.getElementById('loginSection');
+            const btn = document.getElementById('btnPopupLogin');
+            if (overlay) overlay.classList.add('hidden');
+            if (kad) kad.style.display = 'none';
+            document.body.style.overflow = '';
+            // Jika belum log masuk, butang Log Masuk kekal pada navigasi
+            if (btn) btn.classList.toggle('hidden', !lihatDahulu || sudahLogMasuk());
+            if (typeof kemasKiniHadapan === 'function') kemasKiniHadapan();
+        }
+        // Rekod log masuk Google sebenar untuk peringatan aktiviti DELIMa.
+        // Aktiviti dalam app (hantar RPH dll.) berjalan melalui akaun
+        // pelayan app, BUKAN akaun guru, jadi ia tidak dikira Google
+        // sebagai aktiviti akaun DELIMa guru. Yang dikira ialah log
+        // masuk Google sebenar dan penggunaan Portal DELIMa/Gmail.
+        function rekodLogMasukGoogle(emel) {
+            try {
+                localStorage.setItem('erph_delima_log_masuk', JSON.stringify(
+                    { email: String(emel || '').toLowerCase(), masa: Date.now() }));
+            } catch (e) {}
+        }
+        function semakPeringatanDelima() {
+            try {
+                const emel = String((user && user.email) || '').toLowerCase();
+                if (!emel.endsWith('@moe-dl.edu.my')) return;
+                const rekod = JSON.parse(localStorage.getItem('erph_delima_log_masuk') || 'null');
+                const masa = rekod && rekod.email === emel ? Number(rekod.masa || 0) : 0;
+                const hari = masa ? Math.floor((Date.now() - masa) / 86400000) : 999;
+                if (hari < 6) return;
+                const ingat = Number(localStorage.getItem('erph_delima_ingat') || 0);
+                if (Date.now() - ingat < 86400000) return;
+                localStorage.setItem('erph_delima_ingat', String(Date.now()));
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Kekalkan Akaun DELIMa Aktif',
+                    html: '<div style="text-align:left;font-size:14px;line-height:1.65">' +
+                        'Log masuk Google terakhir yang direkod app ini ialah <b>' +
+                        (masa ? hari + ' hari lalu' : 'belum direkod') + '</b>.<br><br>' +
+                        'Cukup log masuk akaun DELIMa anda secara berkala supaya akaun kekal aktif. ' +
+                        'Setiap hantaran fail RPH juga ping akaun Google anda secara senyap.</div>',
+                    showCancelButton: true,
+                    confirmButtonText: 'FAHAM',
+                    cancelButtonText: 'NANTI'
+                });
+            } catch (e) {}
+        }
+
         // Satu laluan masuk untuk log masuk biasa, Google dan auto log masuk
         // selepas daftar: popup berjaya, simpan sesi, terus ke pilihan kumpulan.
         function masukSelepasLogMasuk(res, tajuk, teks) {
@@ -157,7 +222,7 @@
                 groups: res.groups || []
             };
             simpanSesiPengguna();
-            document.getElementById('loginSection').style.display = 'none';
+            tutupPopupLogMasuk(false);
             document.getElementById('logoutBtn').classList.remove('hidden');
             document.getElementById('changePassBtn').classList.remove('hidden');
             showGroupSelection();
@@ -170,7 +235,7 @@
             } catch (e) {}
             const overlay = document.getElementById('lesenTamatOverlay');
             if (overlay) overlay.remove();
-            document.getElementById('loginSection').style.display = 'none';
+            tutupPopupLogMasuk(false);
             document.getElementById('masterPanel').classList.add('active-tab');
             document.getElementById('logoutBtn').classList.remove('hidden');
             fetchMasterData();
@@ -350,6 +415,9 @@
         document.addEventListener('keydown', function(e) {
             const overlay = document.getElementById('overlayDashboard');
             if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) tutupDashboardUtama();
+            const popupLogin = document.getElementById('popupLoginOverlay');
+            if (e.key === 'Escape' && popupLogin && !popupLogin.classList.contains('hidden') && !sudahLogMasuk())
+                tutupPopupLogMasuk(true);
         });
 
         // Papan pendahulu hanya pada paparan hadapan; sembunyi selepas log masuk.
@@ -359,7 +427,7 @@
             const ck = document.getElementById('checklistAwam');
             const dalamOverlay = lb && lb.parentNode && lb.parentNode.id === 'ruangDashboard';
             if (dalamOverlay) return;
-            const sembunyi = login && login.style.display === 'none';
+            const sembunyi = sudahLogMasuk();
             if (lb) lb.style.display = sembunyi ? 'none' : '';
             if (ck) ck.style.display = sembunyi ? 'none' : '';
         }
@@ -371,6 +439,9 @@
             if (!localStorage.getItem('erph_session') && !localStorage.getItem('erph_master_session')) {
                 muatLeaderboardAwam();
                 muatChecklistAwam();
+                bukaPopupLogMasuk();
+            } else {
+                setTimeout(semakPeringatanDelima, 1800);
             }
         });
 
@@ -418,7 +489,7 @@
                     if (!s.email) s.email = s.ic; delete s.ic;
                     user = s;
                     document.addEventListener("DOMContentLoaded", () => {
-                        document.getElementById('loginSection').style.display = 'none';
+                        tutupPopupLogMasuk(false);
                         document.getElementById('logoutBtn').classList.remove('hidden');
                         document.getElementById('changePassBtn').classList.remove('hidden');
                         const kumpulanAktif = (user.groups || []).find(g => g.group === user.activeGroup);
@@ -467,6 +538,7 @@
                 runAPI('googleLogin', { email: email, name: name, credential: response.credential }).then(res => {
                      showLoading(false);
                      if (res && res.found) {
+                          rekodLogMasukGoogle(email);
                           masukSelepasLogMasuk(res, `Selamat Datang, ${res.name}!`, 'Log masuk Google berjaya.');
                      } else {
                          Swal.fire("Akses Ditolak", res ? res.message : "Sila cuba lagi.", "error");
@@ -533,6 +605,19 @@
         }
 
         function doLogout() {
+            // Log masuk Google DELIMa ialah aktiviti sebenar akaun.
+            // Keluar di sini menamatkan sesi app dan mematikan pilihan
+            // automatik Google, supaya log masuk seterusnya ialah klik
+            // log masuk Google yang segar pada akaun DELIMa guru.
+            try {
+                if (window.google && google.accounts && google.accounts.id &&
+                    google.accounts.id.disableAutoSelect) {
+                    google.accounts.id.disableAutoSelect();
+                }
+            } catch (e) {}
+            try {
+                localStorage.setItem('erph_delima_log_keluar', String(Date.now()));
+            } catch (e) {}
             localStorage.removeItem('erph_session');
             localStorage.removeItem('erph_master_session');
             localStorage.removeItem('erph_last_session');
@@ -822,25 +907,66 @@
             document.getElementById('switchRoleBtn').classList.add('hidden');
 
             const list = document.getElementById('groupListContainer');
-            list.innerHTML = "";
-            if(user.groups.length === 0) {
-                list.innerHTML = "<div class='text-center space-y-4'>" +
-                    "<p class='text-indigo-900 font-black text-lg'>Anda sudah log masuk.</p>" +
-                    "<p class='text-slate-600 font-semibold text-sm'>Emel anda belum dimasukkan ke dalam mana-mana kumpulan. " +
-                    "Sila maklumkan Admin. Selepas Admin selesai, tekan butang di bawah — tidak perlu log keluar.</p>" +
-                    "<button type='button' onclick='semakSemulaKumpulan()' class='bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg hover:bg-indigo-500 transition-all'>SEMAK SEMULA KUMPULAN</button></div>";
+            const namaSelamat = lbEsc(user.name || 'Pengguna');
+            const emelSelamat = lbEsc(user.email || '-');
+            if (user.groups.length === 0) {
+                list.innerHTML =
+                    "<div class='kad-belum-kumpulan'>" +
+                      "<div class='lencana-masuk'><span class='material-icons'>check_circle</span> Anda sudah log masuk</div>" +
+                      "<div class='ikon-belum-kumpulan' aria-hidden='true'><span class='material-icons'>hourglass_top</span></div>" +
+                      "<h3>Selamat datang, " + namaSelamat + "</h3>" +
+                      "<p class='teks-belum-kumpulan'>Emel anda belum dimasukkan ke dalam mana-mana kumpulan. " +
+                      "Maklumkan Admin emel di bawah supaya Admin dapat memasukkan anda ke kumpulan yang betul.</p>" +
+                      "<div class='pil-emel-saya'><span class='material-icons'>alternate_email</span><b>" + emelSelamat + "</b></div>" +
+                      "<div class='langkah-kumpulan'>" +
+                        "<div class='langkah siap'><span>1</span><b>Log masuk berjaya</b><small>Akaun anda sudah disahkan</small></div>" +
+                        "<div class='langkah kini'><span>2</span><b>Admin masukkan emel</b><small>Admin tag emel anda ke kumpulan</small></div>" +
+                        "<div class='langkah'><span>3</span><b>Semak semula</b><small>Tidak perlu log keluar</small></div>" +
+                      "</div>" +
+                      "<div class='tindakan-kumpulan'>" +
+                        "<button type='button' onclick='salinEmelSaya()' class='butang-salin-emel'>" +
+                        "<span class='material-icons'>content_copy</span> SALIN EMEL</button>" +
+                        "<button type='button' onclick='semakSemulaKumpulan()' class='butang-semak-kumpulan'>" +
+                        "<span class='material-icons'>refresh</span> SEMAK SEMULA KUMPULAN</button>" +
+                      "</div>" +
+                    "</div>";
                 return;
             }
+            list.innerHTML = "<p class='salam-kumpulan'>Selamat datang, <b>" + namaSelamat +
+                "</b>. Anda mempunyai <b>" + user.groups.length + " kumpulan</b> — tekan kad kumpulan untuk masuk.</p>";
             user.groups.forEach(g => {
-               let roleLabel = g.role === 'ADMIN_KUMPULAN' ? 'ADMIN' : 'GURU';
-               let color = g.role === 'ADMIN_KUMPULAN' ? 'bg-indigo-50 text-indigo-900 border-indigo-200' : 'bg-green-50 text-green-800 border-green-200';
-               
-               list.innerHTML += `
-               <div onclick="selectGroup('${g.group}', '${g.role}')" class="${color} border-2 p-5 rounded-2xl cursor-pointer hover:shadow-lg hover:scale-[1.02] transition-all flex justify-between items-center">
-                   <span class="font-black uppercase tracking-tight text-lg">${g.group}</span>
-                   <span class="text-xs font-bold px-3 py-1 bg-white rounded-full shadow-sm tracking-wide">${roleLabel}</span>
-               </div>`;
+               const admin = g.role === 'ADMIN_KUMPULAN';
+               const roleLabel = admin ? 'ADMIN KUMPULAN' : 'GURU';
+               const ikon = admin ? 'admin_panel_settings' : 'school';
+               const kad = document.createElement('button');
+               kad.type = 'button';
+               kad.className = 'kad-pilih-kumpulan' + (admin ? ' admin' : ' guru');
+               kad.innerHTML =
+                   "<span class='ikon-pilih-kumpulan'><span class='material-icons'>" + ikon + "</span></span>" +
+                   "<span class='info-pilih-kumpulan'><b>" + lbEsc(g.group) + "</b>" +
+                   "<small>" + (admin ? 'Semak RPH, bintang dan ulasan guru' : 'Hantar dan urus RPH mingguan anda') + "</small></span>" +
+                   "<span class='lencana-peranan'>" + roleLabel + "</span>" +
+                   "<span class='material-icons anak-panah-kumpulan'>arrow_forward_ios</span>";
+               kad.addEventListener('click', () => selectGroup(g.group, g.role));
+               list.appendChild(kad);
             });
+        }
+
+        async function salinEmelSaya() {
+            const emel = user.email || '';
+            if (!emel) return Swal.fire('Tiada Emel', 'Emel akaun tidak dijumpai. Sila log keluar dan log masuk semula.', 'warning');
+            try {
+                await navigator.clipboard.writeText(emel);
+            } catch (e) {
+                const kotak = document.createElement('textarea');
+                kotak.value = emel; kotak.style.position = 'fixed'; kotak.style.opacity = '0';
+                document.body.appendChild(kotak); kotak.select();
+                try { document.execCommand('copy'); } catch (e2) {}
+                kotak.remove();
+            }
+            Swal.fire({ icon: 'success', title: 'Emel Disalin',
+                text: emel + ' sudah disalin. Hantar emel ini kepada Admin untuk dimasukkan ke kumpulan.',
+                showConfirmButton: false, timer: 2600 });
         }
 
         async function semakSemulaKumpulan() {
@@ -988,7 +1114,9 @@
             document.getElementById('tahniahBilFail').innerText = bilFail + ' fail';
             document.getElementById('tahniahMinggu').innerText = minggu || '-';
             document.getElementById('tahniahSub').innerText =
-                bilFail + ' fail RPH anda berjaya dihantar ke folder ' + (minggu || 'minggu ini') + '.';
+                bilFail + ' fail RPH anda berjaya dihantar ke folder ' + (minggu || 'minggu ini') +
+                (window.delimaHantarDisahkan ?
+                    ' Akaun DELIMa anda turut disahkan log masuk secara senyap untuk hantaran ini.' : '');
             kad.querySelectorAll('.konfeti').forEach(k => k.remove());
             const warna = ['#FACC15', '#38BDF8', '#F472B6', '#4ADE80', '#fff', '#FB923C'];
             for (let i = 0; i < 64; i++) {
@@ -1010,6 +1138,83 @@
             if (sejarah) sejarah.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
+        // Pengesahan DELIMa senyap sebelum hantar fail: Google
+        // log masuk automatik (auto sign-in) tanpa popup dan tanpa
+        // mengganggu guru, selagi sesi Google DELIMa guru aktif
+        // dalam pelayar. Jika Google tidak benarkan senyap (sesi
+        // tamat atau perlu klik), fail TETAP dihantar seperti
+        // biasa — guru tidak diganggu sama sekali.
+        function sahkanDelimaSenyap() {
+            return new Promise(resolve => {
+                const emelSaya = String((user && user.email) || '').toLowerCase();
+                const config = document.getElementById('g_id_onload');
+                const clientId = config && config.dataset ? config.dataset.client_id : '';
+                if (!emelSaya || !clientId ||
+                    !(window.google && google.accounts && google.accounts.id &&
+                      google.accounts.id.prompt)) {
+                    resolve(false);
+                    return;
+                }
+                let selesai = false;
+                const tamat = nilai => {
+                    if (selesai) return;
+                    selesai = true;
+                    try {
+                        google.accounts.id.initialize({
+                            client_id: clientId, callback: handleCredentialResponse,
+                            context: 'signin', ux_mode: 'popup', auto_prompt: false
+                        });
+                    } catch (e) {}
+                    resolve(nilai);
+                };
+                const pemasa = setTimeout(() => tamat(false), 6000);
+                try {
+                    google.accounts.id.initialize({
+                        client_id: clientId,
+                        context: 'signin',
+                        ux_mode: 'popup',
+                        auto_select: true,
+                        login_hint: emelSaya,
+                        callback: async response => {
+                            clearTimeout(pemasa);
+                            try {
+                                const payload = decodeJwtResponse(response.credential);
+                                const emel = String(payload.email || '').toLowerCase();
+                                if (emel !== emelSaya) { tamat(false); return; }
+                                const res = await runAPI('googleLogin', {
+                                    email: emel, name: payload.name || user.name,
+                                    credential: response.credential
+                                });
+                                if (res && res.found &&
+                                    String(res.email || emel).toLowerCase() === emelSaya) {
+                                    rekodLogMasukGoogle(emel);
+                                    tamat(true);
+                                } else {
+                                    tamat(false);
+                                }
+                            } catch (e) {
+                                tamat(false);
+                            }
+                        }
+                    });
+                    google.accounts.id.prompt(notification => {
+                        try {
+                            if (notification &&
+                                ((notification.isNotDisplayed && notification.isNotDisplayed()) ||
+                                 (notification.isSkippedMoment && notification.isSkippedMoment()) ||
+                                 (notification.isDismissedMoment && notification.isDismissedMoment()))) {
+                                clearTimeout(pemasa);
+                                tamat(false);
+                            }
+                        } catch (e) {}
+                    });
+                } catch (e) {
+                    clearTimeout(pemasa);
+                    tamat(false);
+                }
+            });
+        }
+
         async function uploadRPH() {
             const wk = document.getElementById('selectedWeek').value;
             const fileInput = document.getElementById('fileInp');
@@ -1017,6 +1222,10 @@
             
             if(!wk) return Swal.fire("Info", "Sila pilih MINGGU dahulu.", "warning");
             if(files.length === 0) return Swal.fire("Info", "Sila pilih sekurang-kurangnya satu FAIL RPH.", "warning");
+
+            showLoading(true, "MENGESAHKAN AKAUN DELIMa SECARA SENYAP...");
+            window.delimaHantarDisahkan = await sahkanDelimaSenyap();
+            showLoading(false);
             
             let success = 0;
             let errors = [];
